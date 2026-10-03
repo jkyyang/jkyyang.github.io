@@ -1,14 +1,9 @@
 import type { NextConfig } from "next";
 
+// GitHub Pages serves plain files, so the site is exported and images are not resized on request.
 const nextConfig: NextConfig = {
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-      },
-    ],
-  },
+  output: "export",
+  images: { unoptimized: true },
 };
 
 export default nextConfig;

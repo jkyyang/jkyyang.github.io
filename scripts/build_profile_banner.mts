@@ -1,0 +1,46 @@
+// Draws the GitHub profile banner from the homepage's map and train.
+// Usage: node scripts/build_profile_banner.mts <output.svg>
+import { readFileSync, writeFileSync } from "node:fs";
+import { flight } from "../src/lib/flight.ts";
+import { findRoute } from "../src/lib/rail.ts";
+
+const read = (path: string) => readFileSync(new URL(`../public/${path}`, import.meta.url), "utf8");
+const network = JSON.parse(read("rail/network.json"));
+const lines = read("rail/network.svg").match(/ d="([^"]+)"/)![1];
+const train = read("art/train.svg").replace(/^<svg[^>]*>|<\/svg>\s*$/g, "");
+const [from, to] = ["Vancouver", "Hamilton"];
+const rail = findRoute(network, from, to)!;
+const air = flight(network, from, to);
+
+const city = (name: string) => {
+  const [, x, y] = network.cities[name];
+  const end = x > 700;
+  return `<circle cx="${x}" cy="${y}" r="8" fill="#fff" stroke="#0e1a30" stroke-width="4"/>
+<text x="${end ? x + 22 : x - 20}" y="${y + 7}" text-anchor="${end ? "start" : "end"}">${name}</text>`;
+};
+
+writeFileSync(
+  process.argv[2],
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-90 100 1180 480" width="1180" height="480">
+<style>
+text{font:600 25px "Helvetica Neue",Arial,sans-serif;fill:#fff;stroke:#0e1a30;stroke-width:6;stroke-linejoin:round;paint-order:stroke}
+.route{stroke-dasharray:1;animation:draw 2.4s ease-out}
+.plane{offset-path:path("${air.path}");offset-distance:50%;animation:ride 3s ease-out}
+.train{animation:arrive 4s cubic-bezier(.1,.7,.2,1)}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes ride{from{offset-distance:0%}}
+@keyframes arrive{from{transform:translateX(-1300px)}}
+@media (prefers-reduced-motion:reduce){.route,.plane,.train{animation:none}}
+</style>
+<rect x="-90" y="100" width="1180" height="480" fill="#0f5bd0"/>
+<path fill="none" stroke="#fff" stroke-opacity=".55" stroke-linejoin="round" d="${lines}"/>
+<g fill="none" stroke-linejoin="round"><path stroke="#0e1a30" stroke-width="9" d="${rail.path}"/>
+<path class="route" pathLength="1" stroke="#ffcb1f" stroke-width="4.5" d="${rail.path}"/>
+<path stroke="#fff" stroke-width="3" stroke-dasharray="9 7" d="${air.path}"/></g>
+${city(from)}
+${city(to)}
+<path class="plane" fill="#fff" stroke="#0e1a30" stroke-width="4" stroke-linejoin="round" d="M35 0C30-5 22-5 16-5H8L-10-34H-18L-8-5H-22L-30-14H-35L-31 0L-35 14H-30L-22 5H-8L-18 34H-10L8 5H16C22 5 30 5 35 0Z"/>
+<g transform="translate(-90 499.5) scale(.62)"><path fill="#0e1a30" d="M0 114h1910v16H0z"/><path fill="#c3cbd6" d="M0 109h1910v5H0z"/><g class="train">${train}</g></g>
+</svg>
+`,
+);

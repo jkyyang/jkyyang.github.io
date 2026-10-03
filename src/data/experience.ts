@@ -1,37 +1,29 @@
-export interface Experience {
-  date: string;
+export interface Entry {
+  dates: string;
   title: string;
-  company: string;
-  studio?: string;
-  description?: string;
-  advisor?: string;
-  manager?: string;
-  companyUrl?: string;
-  studioUrl?: string;
+  place: string;
+  url?: string;
+  detail?: string;
 }
 
-export const experienceData: Experience[] = [
-      {
-    date: "Sept 2023 - Apr 2024",
-    title: "Research Intern",
-    company: "National University of Singapore Research Institute",
-    // studio: "Every Day Design Studio",
-    // description:
-      // "Developed novel algorithms for causal structure learning in reinforcement learning settings",
-    // advisor: "",
-    // companyUrl: "https://www.sfu.ca/siat.html",
-    // studioUrl: "http://eds.siat.sfu.ca/",
-  }
-  ,
+export const experience: Entry[] = [
   {
-    date: "Jun 2023 - Oct 2023",
-    title: "Research Intern",
-    company: "SIAT @ Simon Fraser University",
-    studio: "Every Day Design Studio",
-    // description:
-      // "Developed novel algorithms for causal structure learning in reinforcement learning settings",
-    advisor: "Ron Wakkary",
-    companyUrl: "https://www.sfu.ca/siat.html",
-    studioUrl: "http://eds.siat.sfu.ca/",
-  }
+    dates: "Jan 2026 – Dec 2026",
+    title: "Data Engineer Intern",
+    place: "Procor (UTLX, Marmon Rail)",
+    detail: "Data pipelines, internal web tools and AI automation in Python, TypeScript, SQL and Azure.",
+  },
+  {
+    dates: "Jun – Sep 2023, Sep 2024 – Jan 2025",
+    title: "Full-Stack, Cloud and IoT Developer Intern",
+    place: "Everyday Design Studio, Simon Fraser University",
+    url: "http://eds.siat.sfu.ca/",
+    detail: "Worked on TurnerBox. Advisor: Ron Wakkary",
+  },
+  {
+    dates: "Sep 2023 – May 2024",
+    title: "Research Intern, Computer Vision",
+    place: "National University of Singapore Research Institute",
+    detail: "Trained 3D Gaussian Splatting models and built the Python tools around them.",
+  },
 ];

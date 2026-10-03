@@ -1,22 +1,42 @@
-export interface Portfolio {
+export interface Project {
   title: string;
-  description: string;
-  technologies?: string[];
-  imageUrl?: string;
-  projectUrl?: string;
-  codeUrl?: string;
+  summary: string;
+  detail: string;
+  technologies: string;
+  image: { src: string; width: number; height: number; alt: string };
+  links: { label: string; url: string }[];
 }
 
-export const portfolioData: Portfolio[] = [
-  // Example entry
+export const projects: Project[] = [
   {
-    title: "Turner Box Discovery",
-    description:
-      "A framework for discovering causal relationships in high-dimensional time series data using state-of-the-art machine learning techniques.",
-    technologies: ["Python", "PyTorch", "React"],
-    projectUrl: "https://project-demo.com",
-    imageUrl:
-      "https://images.unsplash.com/photo-1561622539-dffbfc2008fd?q=80&w=2076&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    codeUrl: "https://github.com/username/project",
+    title: "VisNARN",
+    summary: "A route planner for the North American rail network.",
+    detail:
+      "Type a start and a destination and it finds a route over real track, shows which railroads carry it, and offers alternatives with fewer interchanges or a shorter distance. The map at the top of this page is a small version of it.",
+    technologies: "TypeScript, Node.js, PostgreSQL, Vercel",
+    image: {
+      src: "/images/visnarn.webp",
+      width: 1350,
+      height: 780,
+      alt: "VisNARN at night: a yellow 743 km route from Taylor, Texas to North Little Rock, Arkansas",
+    },
+    links: [
+      { label: "Open the planner", url: "https://visnarn.vercel.app" },
+      { label: "Code", url: "https://github.com/jkyyang/VisNarn" },
+    ],
+  },
+  {
+    title: "TurnerBox",
+    summary: "A camera box that watches a garden, designed for bees as well as people.",
+    detail:
+      "Made with the Everyday Design Studio at Simon Fraser University. I worked on the camera firmware, the server and the dashboard, and cut the time to update a box's settings from 8 hours to 2 minutes.",
+    technologies: "ESP32-CAM, MQTT, Django, React, AWS",
+    image: {
+      src: "/images/turnerbox.webp",
+      width: 1218,
+      height: 913,
+      alt: "A bright red TurnerBox sitting on a plant pot among flowers and long grass",
+    },
+    links: [{ label: "Visit TurnerBox", url: "https://turnerbox.info" }],
   },
 ];

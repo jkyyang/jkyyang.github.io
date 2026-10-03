@@ -3,25 +3,67 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: var(--source-serif-font), Georgia, serif;
+@layer base {
+  a:focus-visible,
+  select:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
 }
 
-/* Elements marked with serif class or font-serif will use Source Serif */
-.font-serif,
-.serif {
-  font-family: ui-serif, var(--font-pt-serif), var(--font-noto-serif), Georgia,
-    serif;
+@layer components {
+  .page {
+    @apply mx-auto w-full max-w-[1200px] px-5 sm:px-8;
+  }
+  .link {
+    @apply underline decoration-1 underline-offset-4 hover:decoration-2;
+  }
 }
 
-/* Elements marked with sans or font-sans will use Geist */
-.font-sans,
-.sans {
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+.route {
+  stroke-dasharray: 1;
+  animation: draw 1.6s ease-out;
+}
+
+/* The map's train or plane rides its route and stops halfway. */
+.vehicle {
+  offset-distance: 50%;
+  offset-rotate: auto;
+  animation: ride 2.4s ease-out;
+}
+
+.train {
+  animation: arrive 3s cubic-bezier(0.1, 0.7, 0.2, 1);
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ride {
+  from {
+    offset-distance: 0%;
+  }
+}
+
+@keyframes arrive {
+  from {
+    transform: translateX(-100vw);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route,
+  .vehicle,
+  .train {
+    animation: none;
+  }
 }

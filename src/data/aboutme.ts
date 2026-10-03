@@ -1,38 +1,16 @@
-export interface AboutMe {
-  name: string;
-  title: string;
-  institution: string;
-  description: string;
-  email: string;
-  imageUrl?: string;
-  blogUrl?: string;
-  cvUrl?: string;
-  googleScholarUrl?: string;
-  twitterUsername?: string;
-  githubUsername?: string;
-  linkedinUsername?: string;
-  funDescription?: string; // Gets placed in the left sidebar
-  secretDescription?: string; // Gets placed in the bottom
-  altName?: string;
-  institutionUrl?: string;
-}
-
-export const aboutMe: AboutMe = {
+export const aboutMe = {
   name: "Jack Yang",
-  title: "Master of Engineering Student",
-  institution: "McMaster University",
-  // Note that links work in the description
-  description:
-  "I’m a first-year M.Eng. student at McMaster University. I focus on HCI-driven IoT systems, building AI-enhanced interfaces and sensing workflows that support real-time collaboration, decision making, and meaningful human-AI interaction.",
+  fullName: "Jiaqi (Jack) Yang",
+  // TODO(human): rewrite this sentence in your own words. It is the first thing a visitor reads.
+  intro:
+    "I build software for people who have to make sense of messy systems: rail networks, data pipelines, a garden full of sensors.",
+  status:
+    "I'm finishing an M.Eng. in computer science at McMaster University, where I also do human-computer interaction research. I'm looking for a full-time software, data or AI engineering role from May 2027.",
+  fan: "I'm also a train and plane fan, so the map can do both.",
   email: "jackyyang320@gmail.com",
-  // imageUrl:
-  //   "https://images.unsplash.com/photo-1581481615985-ba4775734a9b?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-  googleScholarUrl: "https://scholar.google.ca/citations?user=KqMkTxcAAAAJ",
-  githubUsername: "jkyyang",
-  linkedinUsername: "jkyyang",
-  // blogUrl: "https://",
-  // cvUrl: "https://",
-  institutionUrl: "https://www.mcmaster.ca",
-  // altName: "",
-  // secretDescription: "I like dogs.",
+  links: [
+    { label: "GitHub", url: "https://github.com/jkyyang" },
+    { label: "LinkedIn", url: "https://www.linkedin.com/in/jkyyang" },
+    { label: "Google Scholar", url: "https://scholar.google.ca/citations?user=KqMkTxcAAAAJ" },
+  ],
 };

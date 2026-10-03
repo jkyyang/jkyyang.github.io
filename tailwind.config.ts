@@ -1,17 +1,17 @@
 import type { Config } from "tailwindcss";
 
 export default {
-  content: [
-    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
-  ],
+  content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
+        sky: "#0f5bd0",
+        livery: "#ffcb1f", // the yellow of the train and the plane's tail
+        ink: "#0e1a30",
+        muted: "#4d586b",
+        rule: "#d5dae3",
       },
+      fontFamily: { sans: ["var(--font-barlow)", "system-ui", "sans-serif"] },
     },
   },
   plugins: [],

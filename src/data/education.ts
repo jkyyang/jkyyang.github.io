@@ -1,31 +1,16 @@
-export interface Education {
-  year: string;
-  institution: string;
-  degree: string;
-  advisor?: string;
-  thesis?: string;
-  thesisUrl?: string;
-  advisorUrl?: string;
-  labUrl?: string;
-}
+import type { Entry } from "./experience";
 
-export const educationData: Education[] = [
-  // If you don't want to show education, just make the array empty.
+export const education: Entry[] = [
   {
-    year: "2025—Present",
-    institution: "McMaster University",
-    degree: "Master of Engineering in Computer Science",
-    advisor: "Prof. Irene Ye Yuan",
-    labUrl: "https://esilab.cas.mcmaster.ca/",
-
+    dates: "2025 – 2027",
+    title: "M.Eng., Computer Science",
+    place: "McMaster University",
+    url: "https://www.mcmaster.ca",
+    detail: "Advisor: Prof. Irene Ye Yuan",
   },
   {
-    year: "2019-2024",
-    institution: "Sichuan University",
-    degree: "B.S. in Computer Science",
-    // advisor: "Prof. Yanbing Yang",
-    // thesis: "Algorithmic Approaches to Causal Discovery",
-    // Optional links to thesis
-    // thesisUrl: "https://dspace.mit.edu/handle/1721.1/149111"
+    dates: "2019 – 2024",
+    title: "B.Eng., Computer Science",
+    place: "Sichuan University",
   },
 ];
