@@ -30,7 +30,6 @@ export default function Home() {
             <h1 className="text-5xl font-semibold leading-none sm:text-6xl">{aboutMe.name}</h1>
             <p className="mt-6 max-w-[26ch] text-2xl font-medium leading-snug sm:text-[28px]">{aboutMe.intro}</p>
             <p className="mt-6 max-w-[52ch] text-lg">{aboutMe.status}</p>
-            <p className="mt-4 max-w-[52ch] text-lg">{aboutMe.fan}</p>
             <p className="mt-6 flex flex-wrap gap-x-6 text-lg font-medium">
               {aboutMe.links.map((link) => (
                 <a key={link.url} href={link.url} className="link py-2">
