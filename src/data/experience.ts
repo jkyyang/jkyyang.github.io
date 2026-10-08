@@ -4,6 +4,8 @@ export interface Entry {
   place: string;
   url?: string;
   detail?: string;
+  /** File name in public/crests, without the extension. */
+  crest?: string;
 }
 
 export const experience: Entry[] = [
@@ -18,12 +20,14 @@ export const experience: Entry[] = [
     title: "Full-Stack, Cloud and IoT Developer Intern",
     place: "Everyday Design Studio, Simon Fraser University",
     url: "http://eds.siat.sfu.ca/",
+    crest: "sfu",
     detail: "Worked on TurnerBox. Advisor: Ron Wakkary",
   },
   {
     dates: "Sep 2023 – May 2024",
     title: "Research Intern, Computer Vision",
     place: "National University of Singapore Research Institute",
+    crest: "nus",
     detail: "Trained 3D Gaussian Splatting models and built the Python tools around them.",
   },
 ];

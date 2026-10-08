@@ -6,11 +6,13 @@ export const education: Entry[] = [
     title: "M.Eng., Computer Science",
     place: "McMaster University",
     url: "https://www.mcmaster.ca",
+    crest: "mcmaster",
     detail: "Advisor: Prof. Irene Ye Yuan",
   },
   {
     dates: "2019 – 2024",
     title: "B.Eng., Computer Science",
     place: "Sichuan University",
+    crest: "sichuan",
   },
 ];
