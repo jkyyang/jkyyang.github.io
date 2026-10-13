@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ContactForm } from "@/components/contact-form";
 import { RouteMap } from "@/components/route-map";
 import { Timeline } from "@/components/timeline";
 import { aboutMe } from "@/data/aboutme";
@@ -117,15 +118,22 @@ export default function Home() {
 
       <footer id="contact" className="overflow-hidden bg-sky py-14 text-white">
         <div className="page">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/art/plane.svg" alt="" className="mb-6 ml-auto w-full max-w-[560px]" />
-          <h2 className="text-xl font-medium">Get in touch</h2>
-          <a
-            href={`mailto:${aboutMe.email}`}
-            className="link mt-2 inline-block text-[clamp(1.5rem,6vw,3.25rem)] font-semibold leading-tight"
-          >
-            {aboutMe.email}
-          </a>
+          <div className={aboutMe.formUrl ? "grid gap-12 lg:grid-cols-2 lg:gap-20" : ""}>
+            <div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/art/plane.svg" alt="" className="mb-6 ml-auto w-full max-w-[560px]" />
+              <h2 className="text-xl font-medium">Get in touch</h2>
+              <a
+                href={`mailto:${aboutMe.email}`}
+                className={`link mt-2 inline-block font-semibold leading-tight ${
+                  aboutMe.formUrl ? "text-[clamp(1.5rem,6vw,2.5rem)]" : "text-[clamp(1.5rem,6vw,3.25rem)]"
+                }`}
+              >
+                {aboutMe.email}
+              </a>
+            </div>
+            {aboutMe.formUrl && <ContactForm url={aboutMe.formUrl} />}
+          </div>
           <p className="mt-10 text-base">
             © {new Date().getFullYear()} {aboutMe.fullName}. Rail map drawn from the North American Rail Network, US
             Bureau of Transportation Statistics.

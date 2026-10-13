@@ -24,7 +24,11 @@ export function Timeline({ title, entries }: { title: string; entries: Entry[] }
             {entry.crest && (
               // The place name is already in the text, so the crest is decoration.
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={`/crests/${entry.crest}.webp`} alt="" className="h-16 w-16 flex-none object-contain" />
+              <img
+                src={`/crests/${entry.crest}`}
+                alt=""
+                className={`flex-none object-contain ${entry.wideCrest ? "mt-1 w-24 sm:w-36" : "h-16 w-16"}`}
+              />
             )}
           </li>
         ))}
