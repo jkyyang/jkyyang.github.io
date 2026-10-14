@@ -30,13 +30,9 @@ CITIES = {
 }
 
 
-def project(lon, lat, lon0=-97, lat0=42, p1=28, p2=54):
-    """Albers equal-area conic, sphere of radius 1."""
-    lon, lat, lon0, lat0, p1, p2 = map(np.radians, (lon, lat, lon0, lat0, p1, p2))
-    n = (np.sin(p1) + np.sin(p2)) / 2
-    c = np.cos(p1) ** 2 + 2 * n * np.sin(p1)
-    r, r0 = np.sqrt(c - 2 * n * np.sin(lat)) / n, np.sqrt(c - 2 * n * np.sin(lat0)) / n
-    return r * np.sin(n * (lon - lon0)), -(r0 - r * np.cos(n * (lon - lon0)))
+def project(lon, lat):
+    """Mercator, as on most web maps, so a great-circle flight shows its familiar curve."""
+    return np.radians(lon), -np.log(np.tan(np.pi / 4 + np.radians(lat) / 2))
 
 
 def simplify(points):

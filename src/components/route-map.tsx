@@ -5,7 +5,7 @@ import { flight } from "@/lib/flight";
 import { findRoute, type Network } from "@/lib/rail";
 
 const WIDTH = 1000;
-const HEIGHT = 1041;
+const HEIGHT = 915;
 const INK = "#0e1a30";
 const YELLOW = "#ffcb1f";
 

@@ -21,7 +21,7 @@ const city = (name: string) => {
 
 writeFileSync(
   process.argv[2],
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-90 100 1180 480" width="1180" height="480">
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-90 160 1180 480" width="1180" height="480">
 <style>
 text{font:600 25px "Helvetica Neue",Arial,sans-serif;fill:#fff;stroke:#0e1a30;stroke-width:6;stroke-linejoin:round;paint-order:stroke}
 .route{stroke-dasharray:1;animation:draw 2.4s ease-out}
@@ -32,7 +32,7 @@ text{font:600 25px "Helvetica Neue",Arial,sans-serif;fill:#fff;stroke:#0e1a30;st
 @keyframes arrive{from{transform:translateX(-1300px)}}
 @media (prefers-reduced-motion:reduce){.route,.plane,.train{animation:none}}
 </style>
-<rect x="-90" y="100" width="1180" height="480" fill="#0f5bd0"/>
+<rect x="-90" y="160" width="1180" height="480" fill="#0f5bd0"/>
 <path fill="none" stroke="#fff" stroke-opacity=".55" stroke-linejoin="round" d="${lines}"/>
 <g fill="none" stroke-linejoin="round"><path stroke="#0e1a30" stroke-width="9" d="${rail.path}"/>
 <path class="route" pathLength="1" stroke="#ffcb1f" stroke-width="4.5" d="${rail.path}"/>
@@ -40,7 +40,7 @@ text{font:600 25px "Helvetica Neue",Arial,sans-serif;fill:#fff;stroke:#0e1a30;st
 ${city(from)}
 ${city(to)}
 <path class="plane" fill="#fff" stroke="#0e1a30" stroke-width="4" stroke-linejoin="round" d="M35 0C30-5 22-5 16-5H8L-10-34H-18L-8-5H-22L-30-14H-35L-31 0L-35 14H-30L-22 5H-8L-18 34H-10L8 5H16C22 5 30 5 35 0Z"/>
-<g transform="translate(-90 499.5) scale(.62)"><path fill="#0e1a30" d="M0 114h1910v16H0z"/><path fill="#c3cbd6" d="M0 109h1910v5H0z"/><g class="train">${train}</g></g>
+<g transform="translate(-90 559.5) scale(.62)"><path fill="#0e1a30" d="M0 114h1910v16H0z"/><path fill="#c3cbd6" d="M0 109h1910v5H0z"/><g class="train">${train}</g></g>
 </svg>
 `,
 );
