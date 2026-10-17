@@ -84,14 +84,6 @@ export default function Home() {
                     </a>
                   </h3>
                   <p className="mt-3">{paper.summary}</p>
-                  <p className="mt-3 text-base">
-                    {paper.authors.map((author, i) => (
-                      <span key={author}>
-                        {i > 0 && ", "}
-                        {author === "Jiaqi Yang" ? <b className="font-semibold">{author}</b> : author}
-                      </span>
-                    ))}
-                  </p>
                 </li>
               ))}
             </ol>
