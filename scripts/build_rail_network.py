@@ -19,11 +19,11 @@ MERGE_KM = 6      # junctions closer than this become one point
 STUB_KM = 60      # dead ends shorter than this are dropped
 TOLERANCE = 0.35  # line simplification, in drawing units
 WIDTH = 1000
-CITIES = {
+CITIES = {  # San Francisco is the end of the main line, across the bay in Oakland
     "Vancouver": (-123.1, 49.27), "Calgary": (-114.06, 51.04), "Edmonton": (-113.5, 53.55),
     "Winnipeg": (-97.14, 49.89), "Hamilton": (-79.87, 43.26), "Toronto": (-79.38, 43.65),
     "Montreal": (-73.57, 45.5), "Halifax": (-63.57, 44.65), "Seattle": (-122.33, 47.6),
-    "San Francisco Bay": (-122.27, 37.8), "Los Angeles": (-118.24, 34.05), "Denver": (-104.99, 39.75),
+    "San Francisco": (-122.27, 37.8), "Los Angeles": (-118.24, 34.05), "Denver": (-104.99, 39.75),
     "Chicago": (-87.65, 41.85), "Kansas City": (-94.58, 39.1), "Dallas": (-96.8, 32.78),
     "Houston": (-95.36, 29.76), "New Orleans": (-90.07, 29.95), "Atlanta": (-84.39, 33.75),
     "Miami": (-80.2, 25.78), "New York": (-74.05, 40.73),

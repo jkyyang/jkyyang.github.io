@@ -16,10 +16,72 @@
 
 @layer components {
   .page {
-    @apply mx-auto w-full max-w-[1200px] px-5 sm:px-8;
+    padding-inline: clamp(20px, 4vw, 80px);
   }
   .link {
     @apply underline decoration-1 underline-offset-4 hover:decoration-2;
+  }
+}
+
+/* Split-flap cards. Each card is two halves; a leaf falls over the join when the letter changes. */
+.flaps {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  container-type: inline-size;
+}
+
+.flap-type,
+.flap {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: 500;
+}
+
+.flap {
+  position: relative;
+  aspect-ratio: 0.64;
+  container-type: size;
+  perspective: 200px;
+  color: #fff;
+}
+
+.flap-top,
+.flap-bottom {
+  position: absolute;
+  inset-inline: 0;
+  height: 50%;
+  overflow: hidden;
+  text-align: center;
+  white-space: pre;
+  font-size: 74cqh;
+  line-height: 100cqh;
+}
+
+.flap-top {
+  top: 0;
+  border-radius: 2px 2px 0 0;
+  background: #30343d;
+  box-shadow: inset 0 -1px #05080f;
+}
+
+.flap-bottom {
+  bottom: 0;
+  border-radius: 0 0 2px 2px;
+  background: #23262d;
+  line-height: 0;
+  box-shadow: inset 0 1px #05080f;
+}
+
+.flap-leaf {
+  position: absolute;
+  inset: 0;
+  transform-origin: center;
+  animation: fall 38ms linear forwards;
+}
+
+@keyframes fall {
+  to {
+    transform: rotateX(-90deg);
   }
 }
 

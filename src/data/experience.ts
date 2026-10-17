@@ -3,9 +3,11 @@ export interface Entry {
   title: string;
   place: string;
   url?: string;
-  detail?: string;
+  /** Keywords. A company shows its field, a school shows the projects. Both show the tasks. */
+  keywords: { label: "Field" | "Project" | "Tasks"; words: string[] }[];
+  advisor?: string;
   /** File name in public/crests. */
-  crest?: string;
+  crest: string;
   /** The logo is a line of text, so it needs more width than a crest. */
   wideCrest?: boolean;
 }
@@ -17,7 +19,10 @@ export const experience: Entry[] = [
     place: "Procor (UTLX, Marmon Rail)",
     crest: "procor.svg",
     wideCrest: true,
-    detail: "Data pipelines, internal web tools and AI automation in Python, TypeScript, SQL and Azure.",
+    keywords: [
+      { label: "Field", words: ["Rail tank car leasing", "Railcar repair"] },
+      { label: "Tasks", words: ["Data pipelines", "Database migration", "Internal web tools", "AI automation"] },
+    ],
   },
   {
     dates: "Jun – Sep 2023, Sep 2024 – Jan 2025",
@@ -25,13 +30,20 @@ export const experience: Entry[] = [
     place: "Everyday Design Studio, Simon Fraser University",
     url: "http://eds.siat.sfu.ca/",
     crest: "sfu.webp",
-    detail: "Worked on TurnerBox. Advisor: Ron Wakkary",
+    advisor: "Ron Wakkary",
+    keywords: [
+      { label: "Project", words: ["TurnerBox", "Wildlife cameras", "Design for bees"] },
+      { label: "Tasks", words: ["Camera firmware", "Django API", "React dashboard", "AWS deployment"] },
+    ],
   },
   {
     dates: "Sep 2023 – May 2024",
     title: "Research Intern, Computer Vision",
     place: "National University of Singapore Research Institute",
     crest: "nus.webp",
-    detail: "Trained 3D Gaussian Splatting models and built the Python tools around them.",
+    keywords: [
+      { label: "Project", words: ["3D Gaussian Splatting", "Real-time rendering"] },
+      { label: "Tasks", words: ["Model training", "Depth preprocessing", "Point-cloud filtering", "Batch evaluation"] },
+    ],
   },
 ];
