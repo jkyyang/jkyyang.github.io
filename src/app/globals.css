@@ -19,7 +19,7 @@
     padding-inline: clamp(20px, 4vw, 80px);
   }
   .link {
-    @apply underline decoration-1 underline-offset-4 hover:decoration-2;
+    @apply font-semibold hover:underline hover:decoration-2 hover:underline-offset-4;
   }
 }
 
@@ -85,20 +85,145 @@
   }
 }
 
+/* A new line on the map is drawn from its first city to its last. */
 .route {
-  stroke-dasharray: 1;
-  animation: draw 1.6s ease-out;
+  stroke-dasharray: 1 1;
+  animation: draw 1.3s cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-/* The map's train or plane rides its route and stops halfway. */
-.vehicle {
-  offset-distance: 50%;
-  offset-rotate: auto;
-  animation: ride 2.4s ease-out;
+.fade {
+  animation: fade 0.9s ease-out;
 }
 
-.train {
-  animation: arrive 3s cubic-bezier(0.1, 0.7, 0.2, 1);
+.city {
+  cursor: pointer;
+}
+
+.dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+
+.city:hover .dot {
+  transform: scale(1.5);
+}
+
+/* The side view: the old vehicle pulls out to the right as the new one brakes in from the left. */
+.arrives {
+  animation: arrive 1.7s cubic-bezier(0.12, 0.75, 0.2, 1);
+}
+
+.leaves {
+  animation: leave 0.95s cubic-bezier(0.6, 0, 0.9, 0.5) forwards;
+}
+
+.floats {
+  animation: float 7s ease-in-out infinite alternate;
+}
+
+.journey {
+  --at: 0;
+  position: relative;
+  height: 44px;
+  margin-inline: 6px;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.journey-line,
+.journey-done {
+  position: absolute;
+  inset-inline: 0;
+  top: 12px;
+  height: 4px;
+  background: rgb(255 255 255 / 0.28);
+}
+
+.journey-done {
+  background: #fff;
+  transform: scaleX(var(--at));
+  transform-origin: left;
+}
+
+.stop {
+  position: absolute;
+  top: 9px;
+  width: 0;
+}
+
+.stop::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: theme("colors.ink");
+}
+
+.stop span {
+  position: absolute;
+  top: 17px;
+  white-space: nowrap;
+}
+
+.journey-now {
+  position: absolute;
+  inset: 0;
+  transform: translateX(calc(var(--at) * 100%));
+}
+
+.journey-now::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: -13px;
+  width: 26px;
+  height: 18px;
+  border: 3px solid theme("colors.ink");
+  border-radius: 6px;
+  background: #fff;
+}
+
+/* The vehicle picker. */
+.pick {
+  display: block;
+  min-width: 0;
+  cursor: pointer;
+  background: #1b2942;
+}
+
+.pick:hover {
+  background: #2b3b59;
+}
+
+.pick:has(:checked) {
+  background: #fff;
+  color: theme("colors.ink");
+}
+
+.pick:has(:focus-visible) {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.pick-art {
+  display: block;
+  height: clamp(32px, 5svh, 48px);
+  background-color: #cfe5f5;
+  background-repeat: no-repeat;
+}
+
+.pick-art.train {
+  background-size: auto 96%;
+  background-position: right 4px bottom -2px;
+}
+
+.pick-art.plane {
+  background-size: contain;
+  background-position: center;
 }
 
 @keyframes draw {
@@ -110,9 +235,9 @@
   }
 }
 
-@keyframes ride {
+@keyframes fade {
   from {
-    offset-distance: 0%;
+    opacity: 0;
   }
 }
 
@@ -122,10 +247,35 @@
   }
 }
 
+@keyframes leave {
+  to {
+    transform: translateX(110vw);
+  }
+}
+
+@keyframes float {
+  from {
+    transform: translateY(3%) rotate(-0.8deg);
+  }
+  to {
+    transform: translateY(-3%) rotate(0.6deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .route,
-  .vehicle,
-  .train {
+  .fade,
+  .arrives,
+  .leaves,
+  .floats {
     animation: none;
+  }
+
+  .leaves {
+    display: none;
+  }
+
+  .scene * {
+    transition: none;
   }
 }

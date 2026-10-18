@@ -1,0 +1,453 @@
+/* Two lines on one time axis. --line is the solid colour of a line, --pale the part of it still ahead. */
+.work {
+  --line: #0f5bd0;
+  --pale: #c3d6f3;
+}
+
+.study {
+  --line: #2b7a52;
+  --pale: #c6ddd1;
+}
+
+.board {
+  overflow-x: clip;
+  overflow-y: clip;
+  padding-inline: clamp(20px, 4vw, 80px);
+}
+
+.plan {
+  position: relative;
+  font-size: clamp(16px, 0.55vw + 8.5px, 24px);
+  line-height: 1.45;
+}
+
+.plan h2 {
+  font-size: clamp(1.875rem, 3vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--line);
+}
+
+.about h3 {
+  font-size: 1.375em;
+  font-weight: 600;
+  line-height: 1.22;
+  text-wrap: balance;
+}
+
+.about > img {
+  height: 3.5em;
+  width: auto;
+  max-width: 9em;
+  object-fit: contain;
+  object-position: left;
+  margin-bottom: 0.75em;
+}
+
+.about > .wideCrest {
+  width: 10.5em;
+  max-width: none;
+}
+
+.about > p {
+  margin-top: 0.3em;
+}
+
+.place {
+  font-size: 1.0625em;
+  font-weight: 500;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.place a {
+  display: inline-block;
+  margin-block: -0.65em;
+  padding-block: 0.65em;
+  font-weight: 600;
+  color: var(--line);
+}
+
+.place a:hover {
+  color: #0e1a30;
+}
+
+.keywords {
+  display: grid;
+  gap: 0.6em;
+  margin-top: 0.9em;
+}
+
+.keywords > div {
+  display: grid;
+  grid-template-columns: 4.1em 1fr;
+  align-items: baseline;
+}
+
+.keywords h4 {
+  color: #4d586b;
+}
+
+.keywords li {
+  font-weight: 500;
+}
+
+/* A closed station is quieter, never unreadable. */
+.entry {
+  position: relative;
+  transition: color 0.35s;
+}
+
+.entry[data-closed] {
+  color: #5d687b;
+}
+
+.about > img,
+.run > img {
+  transform-origin: bottom;
+  transition: transform 0.55s cubic-bezier(0.25, 1.5, 0.5, 1);
+}
+
+.entry[data-closed] .about > img,
+.run > img[data-closed] {
+  transform: perspective(300px) rotateX(90deg);
+}
+
+.car {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
+.car svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: #fff;
+  stroke: #0e1a30;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.car .roof {
+  fill: var(--line);
+  stroke: none;
+}
+
+.car .glass {
+  fill: #0e1a30;
+  stroke: none;
+}
+
+.car .vent {
+  fill: #fff;
+  opacity: 0.55;
+  stroke: none;
+}
+
+/* Tall: one line down the left. */
+@media (max-width: 1199.98px) {
+  .tracks,
+  .post {
+    display: none;
+  }
+
+  .plan > section {
+    position: relative;
+    padding-left: 48px;
+  }
+
+  .plan > section::before {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--line);
+  }
+
+  .plan > .below::before {
+    bottom: 64px;
+  }
+
+  .plan h2 {
+    padding-block: 56px 28px;
+  }
+
+  .below h2 {
+    padding-top: 8px;
+  }
+
+  .entry {
+    padding-bottom: 64px;
+  }
+
+  .rail {
+    position: absolute;
+    left: -43px;
+    top: 28px;
+    bottom: 48px;
+    display: flex;
+    width: 14px;
+    flex-direction: column;
+    gap: 26px;
+  }
+
+  .rail > i {
+    position: relative;
+    flex: 1;
+    background: var(--pale);
+  }
+
+  .rail > i > i {
+    position: absolute;
+    inset: 0;
+    background: var(--line);
+    transform-origin: top;
+  }
+
+  .rail > i::after {
+    content: "";
+    position: absolute;
+    left: -5px;
+    top: -12px;
+    width: 24px;
+    height: 24px;
+    border: 4px solid #0e1a30;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.45s cubic-bezier(0.3, 1.9, 0.5, 1);
+  }
+
+  .entry[data-closed] .rail > i::after {
+    transform: scale(0.5);
+  }
+
+  .down {
+    position: absolute;
+    left: -36px;
+    top: 28px;
+    z-index: 1;
+  }
+
+  .down .car {
+    width: 41px;
+    height: 19px;
+    margin: -9.5px 0 0 -20.5px;
+  }
+}
+
+@media (min-width: 700px) and (max-width: 1199.98px) {
+  .entry {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 40px;
+  }
+
+  .keywords {
+    align-content: start;
+    margin-top: 0;
+  }
+}
+
+/* Wide: the axis runs across, with work above the tracks and study below. */
+@media (min-width: 1200px) {
+  .plan {
+    --unit: calc(100cqw / 900);
+    container-type: inline-size;
+    padding-block: clamp(56px, 5vw, 96px);
+  }
+
+  .above,
+  .below {
+    --unit: calc(100cqw / 900);
+    --gap: 1.5em;
+    position: relative;
+  }
+
+  .above h2 {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+
+  /* In the open ground over its own line. */
+  .below h2 {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 45 * var(--unit));
+  }
+
+  .above > ol,
+  .below > ol {
+    display: grid;
+  }
+
+  .entry {
+    grid-area: 1 / 1;
+    width: calc(var(--width) * var(--unit));
+    margin-left: calc(var(--at) * var(--unit));
+    padding-inline: 1.1em;
+  }
+
+  .back {
+    padding-inline: 0 1.1em;
+  }
+
+  .rail,
+  .down {
+    display: none;
+  }
+
+  .post {
+    position: absolute;
+    left: 0;
+    width: 3px;
+    margin-left: -1.5px;
+    background: var(--line);
+    transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
+  .back .post {
+    left: 100%;
+  }
+
+  .above .post {
+    top: 0;
+    bottom: calc(-1 * var(--y) * var(--unit) - var(--gap));
+    transform-origin: bottom;
+  }
+
+  .below .post {
+    top: calc((var(--y) - 132) * var(--unit));
+    bottom: 0;
+    transform-origin: top;
+  }
+
+  .entry[data-closed] .post {
+    transform: scaleY(0);
+  }
+
+  .below .entry {
+    padding-top: 0.6em;
+  }
+
+  /* The arm runs out from the post once it is up. */
+  .above .entry {
+    padding-top: 1.1em;
+  }
+
+  .above .entry::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 1.1em;
+    top: 0;
+    height: 3px;
+    background: var(--line);
+    transform-origin: left;
+    transition: transform 0.45s 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
+  .above .back::before {
+    right: 0;
+    transform-origin: right;
+  }
+
+  .above .entry[data-closed]::before {
+    transform: scaleX(0);
+  }
+
+  /* Over the posts, so they run in under the stations. */
+  .tracks {
+    position: relative;
+    z-index: 1;
+    aspect-ratio: 900 / 132;
+    margin-top: 1.5em;
+  }
+
+  .tracks > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .tracks text {
+    fill: #4d586b;
+    font-size: 11.5px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tick {
+    stroke: #d5dae3;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .track {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 2.4;
+  }
+
+  .run {
+    --unit: calc(100cqw / 900);
+    position: absolute;
+    left: calc(var(--x) * var(--unit));
+    top: calc((var(--y) - 4) * var(--unit));
+    width: calc(var(--length) * var(--unit));
+    height: calc(8 * var(--unit));
+    background: var(--pale);
+  }
+
+  .run > i {
+    position: absolute;
+    inset: 0;
+    background: var(--line);
+    transform-origin: left;
+  }
+
+  .stop,
+  .end {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: calc(16 * var(--unit));
+    height: calc(16 * var(--unit));
+    margin: calc(-8 * var(--unit));
+    border: calc(2.4 * var(--unit)) solid #0e1a30;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.45s cubic-bezier(0.3, 1.9, 0.5, 1);
+  }
+
+  .stop[data-closed] {
+    transform: scale(0.6);
+  }
+
+  .end {
+    left: 100%;
+    transform: scale(0.6);
+  }
+
+  .run > img {
+    position: absolute;
+    left: calc(-7 * var(--unit));
+    top: calc(16 * var(--unit));
+    height: calc(14 * var(--unit));
+    max-width: none;
+    transform-origin: top;
+  }
+
+  .tracks .car {
+    --unit: calc(100cqw / 900);
+    width: calc(26 * var(--unit));
+    height: calc(12 * var(--unit));
+    margin: calc(-6 * var(--unit)) 0 0 calc(-13 * var(--unit));
+  }
+}

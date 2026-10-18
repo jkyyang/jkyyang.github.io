@@ -3,6 +3,8 @@ export interface Project {
   summary: string;
   detail: string;
   technologies: string;
+  /** Where it was made. The logo is a file in public/crests. */
+  madeAt?: { text: string; logo: string };
   image: { src: string; width: number; height: number; alt: string };
   links: { label: string; url: string }[];
 }
@@ -14,6 +16,7 @@ export const projects: Project[] = [
     detail:
       "Type a start and a destination and it finds a route over real track, shows which railroads carry it, and offers alternatives with fewer interchanges or a shorter distance. The map at the top of this page is a small version of it.",
     technologies: "TypeScript, Node.js, PostgreSQL, Vercel",
+    madeAt: { text: "Developed at Procor (UTLX, Marmon Rail)", logo: "procor.svg" },
     image: {
       src: "/images/visnarn.webp",
       width: 1350,
@@ -29,8 +32,9 @@ export const projects: Project[] = [
     title: "TurnerBox",
     summary: "A camera box that watches a garden, designed for bees as well as people.",
     detail:
-      "Made with the Everyday Design Studio at Simon Fraser University. I worked on the camera firmware, the server and the dashboard, and cut the time to update a box's settings from 8 hours to 2 minutes.",
+      "I worked on the camera firmware, the server and the dashboard, and cut the time to update a box's settings from 8 hours to 2 minutes.",
     technologies: "ESP32-CAM, MQTT, Django, React, AWS",
+    madeAt: { text: "Developed at Everyday Design Studio, Simon Fraser University", logo: "sfu.webp" },
     image: {
       src: "/images/turnerbox.webp",
       width: 1218,

@@ -47,7 +47,7 @@ export function ContactForm({ url }: { url: string }) {
         </label>
         {/* Hidden from people. Bots fill it in, and the form service then drops the message. */}
         <input name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-        <button className="h-12 justify-self-start bg-livery px-7 text-lg font-semibold text-ink hover:bg-white">
+        <button className="h-12 justify-self-start bg-ink px-7 text-lg font-semibold hover:bg-white hover:text-ink">
           {status === "sending" ? "Sending…" : "Send message"}
         </button>
       </fieldset>

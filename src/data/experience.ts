@@ -1,5 +1,8 @@
 export interface Entry {
+  /** The dates as printed. */
   dates: string;
+  /** The same dates for the diagram, "2026-01" or "2019". A year alone is drawn at the middle of that year. */
+  runs: { start: string; end: string }[];
   title: string;
   place: string;
   url?: string;
@@ -15,6 +18,7 @@ export interface Entry {
 export const experience: Entry[] = [
   {
     dates: "Jan 2026 – Dec 2026",
+    runs: [{ start: "2026-01", end: "2026-12" }],
     title: "Data Engineer Intern",
     place: "Procor (UTLX, Marmon Rail)",
     crest: "procor.svg",
@@ -26,6 +30,10 @@ export const experience: Entry[] = [
   },
   {
     dates: "Jun – Sep 2023, Sep 2024 – Jan 2025",
+    runs: [
+      { start: "2023-06", end: "2023-09" },
+      { start: "2024-09", end: "2025-01" },
+    ],
     title: "Full-Stack, Cloud and IoT Developer Intern",
     place: "Everyday Design Studio, Simon Fraser University",
     url: "http://eds.siat.sfu.ca/",
@@ -38,6 +46,7 @@ export const experience: Entry[] = [
   },
   {
     dates: "Sep 2023 – May 2024",
+    runs: [{ start: "2023-09", end: "2024-05" }],
     title: "Research Intern, Computer Vision",
     place: "National University of Singapore Research Institute",
     crest: "nus.webp",

@@ -58,22 +58,25 @@ export function Flaps({ text, length }: { text: string; length: number }) {
   );
 }
 
-/** The same cards as SVG, for a city's name on the map. `x` is the edge nearest the city. */
-export function FlapLabel({ text, x, y, end }: { text: string; x: number; y: number; end: boolean }) {
+const CARD = { w: 16, h: 26, gap: 2, edge: 4 };
+export const LABEL_HEIGHT = CARD.h + 2 * CARD.edge;
+export const labelWidth = (text: string) => text.length * (CARD.w + CARD.gap) - CARD.gap + 2 * CARD.edge;
+
+/** The same cards as SVG, for a city's name on the map. `x` and `y` are the top left corner. */
+export function FlapLabel({ text, x, y, size }: { text: string; x: number; y: number; size: number }) {
   const { shown } = useFlaps(text.toUpperCase());
-  const [w, h, gap] = [21, 34, 2.5];
-  const left = end ? x - shown.length * (w + gap) + gap : x;
+  const { w, h, gap, edge } = CARD;
   return (
-    <g>
-      <rect x={left - 5} y={y - 5} width={shown.length * (w + gap) - gap + 10} height={h + 10} fill="#05080f" rx="3" />
+    <g transform={`translate(${x} ${y}) scale(${size})`}>
+      <rect width={labelWidth(shown)} height={LABEL_HEIGHT} fill="#05080f" rx="3" />
       {[...shown].map((letter, i) => (
-        <g key={i} transform={`translate(${left + i * (w + gap)} ${y})`}>
-          <rect width={w} height={h} rx="2" fill="#23262d" />
-          <rect width={w} height={h / 2} rx="2" fill="#30343d" />
-          <text x={w / 2} y={h / 2 + 9} textAnchor="middle" className="flap-type" fontSize="25" fill="#fff">
+        <g key={i} transform={`translate(${edge + i * (w + gap)} ${edge})`}>
+          <rect width={w} height={h} rx="1.5" fill="#23262d" />
+          <rect width={w} height={h / 2} rx="1.5" fill="#30343d" />
+          <text x={w / 2} y={h / 2 + 7} textAnchor="middle" className="flap-type" fontSize="19" fill="#fff">
             {letter}
           </text>
-          <rect y={h / 2 - 0.75} width={w} height="1.5" fill="#05080f" />
+          <rect y={h / 2 - 0.6} width={w} height="1.2" fill="#05080f" />
         </g>
       ))}
     </g>

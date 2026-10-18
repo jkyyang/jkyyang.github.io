@@ -6,7 +6,7 @@ export default {
     extend: {
       colors: {
         sky: "#0f5bd0",
-        livery: "#ffcb1f", // the yellow of the train and the plane's tail
+        land: "#2b7a52", // the map's land; white text on it passes 4.5:1
         ink: "#0e1a30",
         muted: "#4d586b",
         rule: "#d5dae3",

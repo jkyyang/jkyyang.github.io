@@ -21,18 +21,18 @@ export default function Home() {
       <header className="flex flex-col overflow-hidden bg-sky text-white lg:min-h-svh">
         <nav className="page relative z-10 flex flex-wrap gap-x-6 pt-3 lg:justify-end" aria-label="Main">
           {nav.map((item) => (
-            <a key={item.href} href={item.href} className="py-2 font-medium hover:underline">
+            <a key={item.href} href={item.href} className="flex h-11 items-center font-semibold hover:underline hover:decoration-2 hover:underline-offset-8">
               {item.label}
             </a>
           ))}
         </nav>
         <RouteMap>
-          <h1 className="text-[clamp(2.75rem,min(6vw,11svh),8rem)] font-semibold leading-none">{aboutMe.name}</h1>
-          <p className="mt-5 text-[clamp(1.375rem,min(2.2vw,3.8svh),3rem)] font-medium leading-snug">{aboutMe.intro}</p>
-          <p className="mt-4 max-w-[60ch] text-[clamp(1.0625rem,min(1.25vw,2.3svh),1.625rem)] leading-normal">{aboutMe.status}</p>
-          <p className="mt-2 flex flex-wrap gap-x-6 text-lg font-medium">
+          <h1 className="text-[clamp(2.75rem,min(6vw,10svh),8rem)] font-semibold leading-none">{aboutMe.name}</h1>
+          <p className="mt-[min(1.25rem,1.8svh)] text-[clamp(1.3125rem,min(2.2vw,3.1svh),3rem)] font-medium leading-snug">{aboutMe.intro}</p>
+          <p className="mt-[min(1rem,1.5svh)] max-w-[60ch] text-[clamp(1rem,min(1.25vw,2.1svh),1.625rem)] leading-normal">{aboutMe.status}</p>
+          <p className="mt-5 flex flex-wrap gap-0.5 font-semibold">
             {aboutMe.links.map((link) => (
-              <a key={link.url} href={link.url} className="link py-2">
+              <a key={link.url} href={link.url} className="flex h-11 items-center bg-ink px-4 hover:bg-white hover:text-ink">
                 {link.label}
               </a>
             ))}
@@ -57,9 +57,20 @@ export default function Home() {
                 <p className="mt-4 text-[clamp(1.25rem,1.8vw,2rem)] font-medium leading-snug">{project.summary}</p>
                 <p className="mt-4 max-w-[62ch]">{project.detail}</p>
                 <p className="mt-4 text-muted">{project.technologies}</p>
-                <p className="mt-3 flex flex-wrap gap-x-6 font-medium text-sky">
-                  {project.links.map((link) => (
-                    <a key={link.url} href={link.url} className="link py-2">
+                {project.madeAt && (
+                  <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-medium">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/crests/${project.madeAt.logo}`} alt="" className="h-10 w-auto" />
+                    {project.madeAt.text}
+                  </p>
+                )}
+                <p className="mt-7 flex flex-wrap gap-0.5 text-lg font-semibold text-white">
+                  {project.links.map((link, i) => (
+                    <a
+                      key={link.url}
+                      href={link.url}
+                      className={`flex h-12 items-center px-6 ${i ? "bg-ink hover:bg-sky" : "bg-sky hover:bg-ink"}`}
+                    >
                       {link.label}
                     </a>
                   ))}
@@ -69,56 +80,68 @@ export default function Home() {
           ))}
         </div>
 
-        <section id="papers" className="bg-livery py-14 lg:py-20">
-          <div className="page">
-            <h2 className="text-[clamp(1.875rem,3vw,3.25rem)] font-semibold leading-tight">Papers</h2>
-            <ol className="mt-8 grid gap-x-10 gap-y-10 lg:grid-cols-3">
-              {publications.map((paper) => (
-                <li key={paper.url} className="border-t-2 border-ink pt-5">
-                  <p className="font-medium">
-                    {paper.venue}, {paper.year}
-                  </p>
-                  <h3 className="mt-2 text-2xl font-semibold leading-snug">
-                    <a href={paper.url} className="hover:underline">
-                      {paper.title}
+        <section id="papers" className="bg-land text-white lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,9fr)]">
+          <h2 className="page pt-12 text-[clamp(1.875rem,3vw,3.25rem)] font-semibold leading-tight lg:pr-0 lg:pt-14">Papers</h2>
+          <ol className="grid lg:grid-cols-3 lg:grid-rows-[auto_1fr]">
+            {publications.map((paper) => (
+              <li
+                key={paper.url}
+                className="relative border-white/30 lg:row-span-2 lg:grid lg:grid-rows-subgrid px-[clamp(20px,4vw,80px)] py-9 hover:bg-[#1f5d3e] max-lg:[&+li]:border-t lg:border-l lg:px-[clamp(24px,2.2vw,48px)] lg:py-16"
+              >
+                <p className="font-medium">
+                  {paper.venue}, {paper.year}
+                </p>
+                <div className="mt-3">
+                  <h3 className="text-balance text-[clamp(1.375rem,1.75vw,2.125rem)] font-semibold leading-[1.22]">
+                    {/* The link covers the whole tile. */}
+                    <a
+                      href={paper.url}
+                      className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-[3px] focus-visible:after:-outline-offset-8"
+                    >
+                      {/* Keeps "Long-form" on one line. */}
+                      {paper.title.split(/(\S+-\S+)/).map((part, i) => (
+                        <span key={i} className={i % 2 ? "whitespace-nowrap" : ""}>
+                          {part}
+                        </span>
+                      ))}
                     </a>
                   </h3>
-                  <p className="mt-3">{paper.summary}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
+                  <p className="mt-4">{paper.summary}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </section>
 
-        <div id="experience" className="page grid gap-x-10 gap-y-14 py-14 lg:py-20 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <Timeline title="Experience" entries={experience} columns="md:grid-cols-3" />
-          <Timeline title="Education" entries={education} columns="md:grid-cols-2" />
-        </div>
+        <Timeline experience={experience} education={education} today={new Date().toISOString().slice(0, 10)} />
       </main>
 
-      <footer id="contact" className="overflow-hidden bg-sky py-14 text-white">
-        <div className="page">
-          <div className={aboutMe.formUrl ? "grid gap-12 lg:grid-cols-2 lg:gap-20" : ""}>
-            <div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/art/plane.svg" alt="" className="mb-6 ml-auto w-full max-w-[560px]" />
-              <h2 className="text-xl font-medium">Get in touch</h2>
-              <a
-                href={`mailto:${aboutMe.email}`}
-                className={`link mt-2 inline-block font-semibold leading-tight ${
-                  aboutMe.formUrl ? "text-[clamp(1.5rem,6vw,2.5rem)]" : "text-[clamp(1.5rem,6vw,3.25rem)]"
-                }`}
-              >
-                {aboutMe.email}
-              </a>
-            </div>
-            {aboutMe.formUrl && <ContactForm url={aboutMe.formUrl} />}
+      <footer id="contact" className="bg-sky text-white">
+        <div className={`page py-14 lg:py-20 ${aboutMe.formUrl ? "grid gap-12 lg:grid-cols-2 lg:gap-20" : ""}`}>
+          <div>
+            <h2 className="text-[clamp(1.875rem,3vw,3.25rem)] font-semibold leading-tight">Get in touch</h2>
+            <a
+              href={`mailto:${aboutMe.email}`}
+              className={`mt-3 inline-block py-2 font-semibold leading-none tracking-[-0.01em] decoration-[0.06em] underline-offset-[0.14em] hover:underline ${
+                aboutMe.formUrl ? "text-[clamp(1.5rem,3.4vw,4.5rem)]" : "text-[7.6vw] lg:text-[clamp(1.5rem,7.9vw,13rem)]"
+              }`}
+            >
+              {aboutMe.email}
+            </a>
           </div>
-          <p className="mt-10 text-base">
-            © {new Date().getFullYear()} {aboutMe.fullName}. Rail map drawn from the North American Rail Network, US
-            Bureau of Transportation Statistics.
-          </p>
+          {aboutMe.formUrl && <ContactForm url={aboutMe.formUrl} />}
         </div>
+        <p className="grid gap-0.5 text-[clamp(1.25rem,1.8vw,2rem)] font-semibold sm:grid-cols-3">
+          {aboutMe.links.map((link) => (
+            <a key={link.url} href={link.url} className="page flex h-16 items-center bg-ink hover:bg-white hover:text-ink lg:h-24">
+              {link.label}
+            </a>
+          ))}
+        </p>
+        <p className="page py-5 text-base">
+          © {new Date().getFullYear()} {aboutMe.fullName}. Map drawn from Natural Earth and the North American Rail Network, US Bureau
+          of Transportation Statistics.
+        </p>
       </footer>
     </>
   );
