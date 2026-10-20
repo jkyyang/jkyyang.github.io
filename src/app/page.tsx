@@ -57,11 +57,11 @@ export default function Home() {
                 <p className="mt-4 text-[clamp(1.25rem,1.8vw,2rem)] font-medium leading-snug">{project.summary}</p>
                 <p className="mt-4 max-w-[62ch]">{project.detail}</p>
                 <p className="mt-4 text-muted">{project.technologies}</p>
-                {project.madeAt && (
+                {project.credit && (
                   <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-medium">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/crests/${project.madeAt.logo}`} alt="" className="h-10 w-auto" />
-                    {project.madeAt.text}
+                    <img src={`/crests/${project.credit.logo}`} alt="" className="h-10 w-auto" />
+                    {project.credit.text}
                   </p>
                 )}
                 <p className="mt-7 flex flex-wrap gap-0.5 text-lg font-semibold text-white">
