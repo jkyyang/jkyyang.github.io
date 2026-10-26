@@ -2,7 +2,7 @@
 
 # jkyyang.github.io
 
-Jack Yang's homepage. The first screen is a small transport game: pick a train or a plane, pick two cities, and it runs. Trains follow the real Class I rail network. Planes fly the great circle.
+Jack Yang's homepage. The first screen is a small transport game: a city has cargo to send, and you choose a train (cheap, slow) or a plane (fast, costly) to get it there in time. Trains follow the real Class I rail network. Planes fly the great circle.
 
 **[Open the site](https://jkyyang.github.io)**
 
@@ -22,7 +22,7 @@ Pushing to `main` deploys to GitHub Pages. Built with Next.js, React and Tailwin
 |---|---|
 | Any text on the page | `src/data/` |
 | The list of vehicles and their map colours | `src/data/vehicles.ts` |
-| Speeds, the clock and the vehicles running at the start | `src/lib/game.ts` |
+| Cargo, pay, costs and speeds | `src/lib/game.ts` |
 | How vehicles move | `src/lib/use-game.ts`, `src/lib/track.ts` |
 | How routes are found | `src/lib/rail.ts` (trains), `src/lib/flight.ts` (planes) |
 | The split-flap cards | `src/components/flaps.tsx` |

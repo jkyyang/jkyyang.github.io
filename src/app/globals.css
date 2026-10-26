@@ -25,10 +25,8 @@
 
 /* Split-flap cards. Each card is two halves; a leaf falls over the join when the letter changes. */
 .flaps {
-  display: grid;
+  display: flex;
   gap: 2px;
-  width: 100%;
-  container-type: inline-size;
 }
 
 .flap-type,
@@ -39,6 +37,8 @@
 
 .flap {
   position: relative;
+  flex: none;
+  width: clamp(20px, 1.6vw, 32px);
   aspect-ratio: 0.64;
   container-type: size;
   perspective: 200px;
@@ -95,18 +95,9 @@
   animation: fade 0.9s ease-out;
 }
 
-.city {
-  cursor: pointer;
-}
-
-.dot {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.6, 1);
-}
-
-.city:hover .dot {
-  transform: scale(1.5);
+/* The pay rises from the city it was earned in. */
+.paid {
+  animation: rise 2.4s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
 }
 
 /* The side view: the old vehicle pulls out to the right as the new one brakes in from the left. */
@@ -122,110 +113,6 @@
   animation: float 7s ease-in-out infinite alternate;
 }
 
-.journey {
-  --at: 0;
-  position: relative;
-  height: 44px;
-  margin-inline: 6px;
-  font-size: 15px;
-  line-height: 1;
-}
-
-.journey-line,
-.journey-done {
-  position: absolute;
-  inset-inline: 0;
-  top: 12px;
-  height: 4px;
-  background: rgb(255 255 255 / 0.28);
-}
-
-.journey-done {
-  background: #fff;
-  transform: scaleX(var(--at));
-  transform-origin: left;
-}
-
-.stop {
-  position: absolute;
-  top: 9px;
-  width: 0;
-}
-
-.stop::before {
-  content: "";
-  position: absolute;
-  left: -5px;
-  width: 10px;
-  height: 10px;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: theme("colors.ink");
-}
-
-.stop span {
-  position: absolute;
-  top: 17px;
-  white-space: nowrap;
-}
-
-.journey-now {
-  position: absolute;
-  inset: 0;
-  transform: translateX(calc(var(--at) * 100%));
-}
-
-.journey-now::before {
-  content: "";
-  position: absolute;
-  top: 5px;
-  left: -13px;
-  width: 26px;
-  height: 18px;
-  border: 3px solid theme("colors.ink");
-  border-radius: 6px;
-  background: #fff;
-}
-
-/* The vehicle picker. */
-.pick {
-  display: block;
-  min-width: 0;
-  cursor: pointer;
-  background: #1b2942;
-}
-
-.pick:hover {
-  background: #2b3b59;
-}
-
-.pick:has(:checked) {
-  background: #fff;
-  color: theme("colors.ink");
-}
-
-.pick:has(:focus-visible) {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
-}
-
-.pick-art {
-  display: block;
-  height: clamp(32px, 5svh, 48px);
-  background-color: #cfe5f5;
-  background-repeat: no-repeat;
-}
-
-.pick-art.train {
-  background-size: auto 96%;
-  background-position: right 4px bottom -2px;
-}
-
-.pick-art.plane {
-  background-size: contain;
-  background-position: center;
-}
-
 @keyframes draw {
   from {
     stroke-dashoffset: 1;
@@ -238,6 +125,21 @@
 @keyframes fade {
   from {
     opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  25%,
+  75% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-70px);
   }
 }
 
@@ -278,4 +180,42 @@
   .scene * {
     transition: none;
   }
+}
+
+/* The two ways to carry a job. */
+.choice {
+  min-width: 0;
+  background: #1b2942;
+}
+
+.choice:has(:checked) {
+  background: #fff;
+  color: theme("colors.ink");
+}
+
+.choice:has(input:focus-visible) {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.choice-art {
+  display: block;
+  height: clamp(44px, 7svh, 84px);
+  background-color: #cfe5f5;
+  background-repeat: no-repeat;
+}
+
+.choice-art.train {
+  background-size: auto 92%;
+  background-position: right 10px bottom;
+}
+
+.choice-art.plane {
+  background-size: auto 92%;
+  background-position: center;
+}
+
+button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
 }

@@ -2,8 +2,8 @@ import type { Entry } from "./experience";
 
 export const education: Entry[] = [
   {
-    dates: "2025 – 2027",
-    runs: [{ start: "2025", end: "2027" }],
+    dates: "Jan 2025 – Apr 2027",
+    runs: [{ start: "2025-01", end: "2027-04" }],
     title: "M.Eng., Computer Science",
     place: "McMaster University",
     url: "https://www.mcmaster.ca",
@@ -15,8 +15,8 @@ export const education: Entry[] = [
     ],
   },
   {
-    dates: "2019 – 2024",
-    runs: [{ start: "2019", end: "2024" }],
+    dates: "Sep 2019 – Aug 2024",
+    runs: [{ start: "2019-09", end: "2024-08" }],
     title: "B.Eng., Computer Science",
     place: "Sichuan University",
     crest: "sichuan.webp",

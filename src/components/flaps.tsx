@@ -36,10 +36,10 @@ export function useFlaps(text: string) {
 }
 
 /** A row of split-flap cards. Decorative: put the same words in readable text beside it. */
-export function Flaps({ text, length }: { text: string; length: number }) {
-  const { shown, before } = useFlaps(text.toUpperCase().slice(0, length).padEnd(length));
+export function Flaps({ text }: { text: string }) {
+  const { shown, before } = useFlaps(text.toUpperCase());
   return (
-    <span className="flaps" style={{ gridTemplateColumns: `repeat(${length}, minmax(0, 1fr))` }} aria-hidden="true">
+    <span className="flaps" aria-hidden="true">
       {[...shown].map((letter, i) => {
         const old = before[i] ?? " ";
         return (

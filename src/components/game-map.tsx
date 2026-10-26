@@ -2,7 +2,7 @@
 
 import { FlapLabel, labelWidth, LABEL_HEIGHT } from "@/components/flaps";
 import { vehicleById, type Vehicle } from "@/data/vehicles";
-import { type Service, type Trip } from "@/lib/game";
+import type { Job, Service, Trip } from "@/lib/game";
 import type { Network } from "@/lib/rail";
 import type { Track } from "@/lib/track";
 
@@ -51,10 +51,10 @@ function placeLabel(city: string, x: number, y: number, track: Track, size: numb
   return best;
 }
 
-function Line({ service, trip, active, size }: { service: Service; trip: Trip; active: boolean; size: number }) {
-  const { kind, line } = vehicleById(service.vehicle);
+/** `rank`: the job on offer, a job on its way, or a vehicle that is only passing. */
+function Line({ vehicle, trip, rank, size }: { vehicle: Vehicle; trip: Trip; rank: "offer" | "job" | "other"; size: number }) {
   const { d } = trip.track;
-  if (kind === "plane") {
+  if (vehicle.kind === "plane") {
     return (
       <path
         d={d}
@@ -62,16 +62,20 @@ function Line({ service, trip, active, size }: { service: Service; trip: Trip; a
         fill="none"
         stroke="#fff"
         strokeLinecap="round"
-        strokeOpacity={active ? 1 : 0.8}
-        strokeWidth={(active ? 4 : 2.8) * size}
-        strokeDasharray={`${1 * size} ${7.5 * size}`}
+        strokeOpacity={rank === "other" ? 0.5 : 1}
+        strokeWidth={(rank === "offer" ? 4.4 : 2.6) * size}
+        strokeDasharray={`${1 * size} ${8 * size}`}
       />
     );
   }
+  if (rank === "other") {
+    return <path d={d} fill="none" stroke="#fff" strokeOpacity="0.6" strokeWidth={2.2 * size} strokeLinejoin="round" />;
+  }
+  const wide = rank === "offer" ? 1 : 0.6;
   return (
     <g fill="none" strokeLinejoin="round" strokeLinecap="round">
-      <path d={d} className="route" pathLength={1} stroke="#fff" strokeWidth={(active ? 9 : 5) * size} />
-      <path d={d} className="route" pathLength={1} stroke={line} strokeWidth={(active ? 5 : 2.6) * size} />
+      <path d={d} className="route" pathLength={1} stroke="#fff" strokeWidth={9 * wide * size} />
+      <path d={d} className="route" pathLength={1} stroke={vehicle.line} strokeWidth={5 * wide * size} />
     </g>
   );
 }
@@ -109,25 +113,22 @@ export function GameMap(props: {
   network: Network | null;
   services: Service[];
   trips: Map<number, Trip>;
-  active: Service;
+  job: Job;
+  vehicle: Vehicle;
+  offer: Trip | null;
+  paid: { id: number; city: string; text: string }[];
   size: number;
   label: string;
-  onCity: (city: string) => void;
-  onService: (id: number) => void;
 }) {
-  const { network, services, trips, active, size } = props;
-  const trip = trips.get(active.id);
-  // The chosen line goes on top of the others, and planes above trains.
-  const lines = [...services].sort((a, b) => Number(a.id === active.id) - Number(b.id === active.id));
+  const { network, services, trips, job, vehicle, offer, size } = props;
   const flying = (s: Service) => Number(vehicleById(s.vehicle).kind === "plane");
   const pieces = [...services].sort((a, b) => flying(a) - flying(b) || a.id - b.id);
 
-  const isEnd = (city: string) => city === active.from || city === active.to;
   const names: { city: string; box: Box }[] = [];
-  if (network && trip) {
-    for (const city of [active.from, active.to]) {
+  if (network && offer) {
+    for (const city of [job.from, job.to]) {
       const [, x, y] = network.cities[city];
-      names.push({ city, box: placeLabel(city, x, y, trip.track, size, names.map((n) => n.box)) });
+      names.push({ city, box: placeLabel(city, x, y, offer.track, size, names.map((n) => n.box)) });
     }
   }
 
@@ -139,58 +140,53 @@ export function GameMap(props: {
       aria-label={props.label}
     >
       <image href="/rail/land.svg" x="-191" y="-300" width="2091" height="1700" />
-      <image href="/rail/network.svg" width="1000" height="915" opacity="0.42" />
-      {lines.map((service) => {
-        const its = trips.get(service.id);
+      <image href="/rail/network.svg" width="1000" height="915" opacity="0.2" />
+      {services.map((service) => {
+        const trip = trips.get(service.id);
         return (
-          its && (
+          trip && (
             <Line
-              key={`${service.id}|${service.vehicle}|${service.from}|${service.to}`}
-              service={service}
-              trip={its}
-              active={service.id === active.id}
+              key={service.id}
+              vehicle={vehicleById(service.vehicle)}
+              trip={trip}
+              rank={service.job ? "job" : "other"}
               size={size}
             />
           )
         );
       })}
+      {offer && <Line key={`${vehicle.kind}|${job.from}|${job.to}`} vehicle={vehicle} trip={offer} rank="offer" size={size} />}
       {network &&
-        Object.entries(network.cities)
-          .sort(([a], [b]) => Number(isEnd(a)) - Number(isEnd(b)))
-          .map(([city, [, x, y]]) => {
-          const end = isEnd(city);
+        Object.entries(network.cities).map(([city, [, x, y]]) => {
+          const end = city === job.from || city === job.to;
           return (
-            // The From and To lists below do the same job for the keyboard.
-            <g key={city} className="city" onClick={() => props.onCity(city)}>
-              <title>{city}</title>
-              <circle cx={x} cy={y} r={15 * size} fill="transparent" />
-              <circle
-                className="dot"
-                cx={x}
-                cy={y}
-                r={(end ? 8.5 : 4.5) * size}
-                fill="#fff"
-                stroke={INK}
-                strokeWidth={(end ? 4 : 2) * size}
-              />
-            </g>
+            <circle
+              key={city}
+              cx={x}
+              cy={y}
+              r={(end ? 8.5 : 3.4) * size}
+              fill="#fff"
+              stroke={INK}
+              strokeWidth={end ? 4 * size : 0}
+            />
           );
         })}
       {pieces.map((service) => (
-        <g
-          key={`${service.id}|${service.vehicle}`}
-          data-service={service.id}
-          className="cursor-pointer"
-          onClick={() => props.onService(service.id)}
-        >
+        <g key={service.id} data-service={service.id}>
           {trips.has(service.id) && <Pieces vehicle={vehicleById(service.vehicle)} />}
         </g>
       ))}
-      <g pointerEvents="none">
-        {names.map(({ city, box }, i) => (
-          <FlapLabel key={i} text={city} x={box.x} y={box.y} size={size} />
+      {names.map(({ city, box }, i) => (
+        <FlapLabel key={i} text={city} x={box.x} y={box.y} size={size} />
+      ))}
+      {network &&
+        props.paid.map(({ id, city, text }) => (
+          <g key={id} transform={`translate(${network.cities[city][1]} ${network.cities[city][2]}) scale(${size})`}>
+            <text className="paid" textAnchor="middle" fontSize="30" fontWeight="600" fill="#fff" stroke={INK} strokeWidth="7" strokeLinejoin="round" paintOrder="stroke">
+              {text}
+            </text>
+          </g>
         ))}
-      </g>
     </svg>
   );
 }

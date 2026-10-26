@@ -68,6 +68,3 @@ export function covered(t: number): number {
   if (t > 1 - RAMP) return 1 - covered(1 - t);
   return (t - RAMP / 2) / (1 - RAMP);
 }
-
-/** Speed at the same moment, from 0 when standing to 1 when cruising. */
-export const speedAt = (t: number) => Math.max(0, Math.min(1, t / RAMP, (1 - t) / RAMP));

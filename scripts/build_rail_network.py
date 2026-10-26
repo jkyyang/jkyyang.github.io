@@ -238,6 +238,6 @@ def outline(name, smallest):
 
 (OUT / "land.svg").write_text(
     f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{WEST:.0f} {NORTH} {EAST - WEST:.0f} {SOUTH - NORTH}">'
-    f'<path fill="#2b7a52" fill-rule="evenodd" d="{outline("land.json", 6)}"/>'
-    f'<path fill="#0f5bd0" d="{outline("lakes.json", 25)}"/></svg>')
+    f'<path fill="#2b7a52" fill-rule="evenodd" d="{outline("land.json", 40)}"/>'
+    f'<path fill="#0f5bd0" d="{outline("lakes.json", 350)}"/></svg>')
 print("land.svg", (OUT / "land.svg").stat().st_size // 1000, "KB, viewBox", round(WEST), NORTH, round(EAST - WEST), SOUTH - NORTH)

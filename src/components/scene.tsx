@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 import type { Vehicle } from "@/data/vehicles";
 
-/** The chosen vehicle from the side. The land passes at the speed the vehicle has on the map. */
-export function Scene({ vehicle }: { vehicle: Vehicle }) {
-  const [leaving, setLeaving] = useState<Vehicle | null>(null);
-  const [shown, setShown] = useState(vehicle);
-  if (shown.id !== vehicle.id) {
+/** The chosen vehicle from the side. When it is sent (`turn` goes up) it pulls out and the next one comes in. */
+export function Scene({ vehicle, turn }: { vehicle: Vehicle; turn: number }) {
+  const now = { vehicle, key: `${vehicle.id}${turn}` };
+  const [leaving, setLeaving] = useState<typeof now | null>(null);
+  const [shown, setShown] = useState(now);
+  if (shown.key !== now.key) {
     setLeaving(shown);
-    setShown(vehicle);
+    setShown(now);
   }
   useEffect(() => {
     if (!leaving) return;
@@ -38,8 +39,8 @@ export function Scene({ vehicle }: { vehicle: Vehicle }) {
       <div className={`absolute inset-0 transition-opacity duration-1000 ${flying ? "" : "opacity-0"}`}>
         <Layer name="clouds" />
       </div>
-      {leaving && leaving.id !== vehicle.id && <Runner key={leaving.id} vehicle={leaving} className="leaves" />}
-      <Runner key={vehicle.id} vehicle={vehicle} className="arrives" />
+      {leaving && <Runner key={`${leaving.key}out`} vehicle={leaving.vehicle} className="leaves" />}
+      <Runner key={now.key} vehicle={vehicle} className="arrives" />
     </div>
   );
 }

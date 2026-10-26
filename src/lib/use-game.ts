@@ -1,20 +1,19 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { vehicleById } from "@/data/vehicles";
-import { HOURS_PER_SECOND, tripKey, type Service, type Trip } from "./game";
-import { covered, pointAt, speedAt, type Track } from "./track";
+import { HOURS_PER_SECOND, type Service, type Trip } from "./game";
+import { covered, pointAt, type Track } from "./track";
 
 const CARS = 4; // a locomotive and three coaches
 const SPACING = 25;
 const DWELL = 1.6; // seconds at each end
-const START_HOUR = 8;
-/** How fast each scenery layer passes, in pixels per second at cruising speed. */
-const LAYERS: Record<string, number> = { far: 14, near: 90, track: 300, clouds: 36 };
+/** How fast each scenery layer passes, in pixels per second for a strip 120 pixels high. */
+const LAYERS: Record<string, number> = { far: 12, near: 70, track: 220, clouds: 34 };
 
 interface Run {
-  key: string;
   /** Hours since leaving. Below 0 the vehicle is still waiting. */
   hours: number;
   back: boolean;
+  done?: boolean;
 }
 
 function place(node: Element, track: Track, at: number, back: boolean, size: number, extra = "") {
@@ -47,78 +46,61 @@ function movePlane(group: Element, track: Track, share: number, back: boolean, s
   place(group.children[1], track, at, back, scale);
 }
 
-/** Runs every vehicle on the map, the journey line and the scenery from one clock. */
+/** Runs every vehicle on the map, and the scenery, from one clock. Calls `onArrive` when a job is done. */
 export function useGame(
   root: RefObject<HTMLElement | null>,
   services: Service[],
   trips: Map<number, Trip>,
-  active: number,
-  pace: number,
+  running: boolean,
   size: number,
+  onArrive: (service: Service, trip: Trip) => void,
 ) {
-  const state = useRef({ services, trips, active, pace, size });
+  const state = useRef({ services, trips, running, size, onArrive });
   const runs = useRef(new Map<number, Run>());
-  const clock = useRef(START_HOUR);
   const scroll = useRef<Record<string, number>>({});
   const redraw = useRef<() => void>(undefined);
 
   useEffect(() => {
-    state.current = { services, trips, active, pace, size };
+    state.current = { services, trips, running, size, onArrive };
     redraw.current?.();
-  }, [services, trips, active, pace, size]);
+  });
 
   useEffect(() => {
     const host = root.current;
     if (!host) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const step = (seconds: number) => {
       const now = state.current;
-      clock.current += seconds * HOURS_PER_SECOND;
-      let speed = 0;
-
       for (const service of now.services) {
         const trip = now.trips.get(service.id);
         if (!trip) continue;
-        const key = `${service.vehicle}|${tripKey(service)}`;
         let run = runs.current.get(service.id);
-        if (run?.key !== key) {
-          // A new trip waits for its line to be drawn. With motion off, show it on the way instead.
-          const head = service.head || (still.matches ? 0.45 : 0);
-          run = { key, hours: head ? head * trip.hours : -1.2 * HOURS_PER_SECOND, back: false };
+        if (!run) {
+          run = { hours: (service.head ?? 0) * trip.hours, back: false };
           runs.current.set(service.id, run);
         }
         run.hours += seconds * HOURS_PER_SECOND;
-        if (run.hours > trip.hours + DWELL * HOURS_PER_SECOND) {
+        if (service.job && run.hours >= trip.hours && !run.done) {
+          run.done = true;
+          now.onArrive(service, trip);
+        }
+        if (!service.job && run.hours > trip.hours + DWELL * HOURS_PER_SECOND) {
           run.hours = 0;
           run.back = !run.back;
         }
-        const time = run.hours / trip.hours;
-        const share = covered(time);
         const group = host.querySelector(`[data-service="${service.id}"]`);
-        if (group) {
-          const move = vehicleById(service.vehicle).kind === "train" ? moveTrain : movePlane;
-          move(group, trip.track, share, run.back, now.size);
-        }
-        if (service.id === now.active) {
-          speed = speedAt(time);
-          const along = run.back ? 1 - share : share;
-          host.querySelector<HTMLElement>("[data-journey]")?.style.setProperty("--at", along.toFixed(4));
-        }
+        if (!group?.children.length) continue;
+        const move = vehicleById(service.vehicle).kind === "train" ? moveTrain : movePlane;
+        move(group, trip.track, covered(run.hours / trip.hours), run.back, now.size);
       }
 
       host.querySelectorAll<HTMLElement>("[data-layer]").forEach((layer) => {
         const name = layer.dataset.layer!;
         const tile = layer.clientHeight * 8; // every tile is 1600 by 200
-        const passed = (scroll.current[name] ?? 0) + (LAYERS[name] * speed * seconds * layer.clientHeight) / 120;
+        const passed = (scroll.current[name] ?? 0) + (LAYERS[name] * seconds * layer.clientHeight) / 120;
         scroll.current[name] = passed % tile;
         layer.style.transform = `translate3d(${-scroll.current[name]}px,0,0)`;
       });
-
-      const face = host.querySelector("[data-clock]");
-      const hour = Math.floor(clock.current % 24);
-      const text = `Day ${Math.floor(clock.current / 24) + 1}, ${String(hour).padStart(2, "0")}:00`;
-      if (face && face.textContent !== text) face.textContent = text;
     };
     redraw.current = () => step(0);
     step(0);
@@ -127,9 +109,9 @@ export function useGame(
     let before = 0;
     const tick = (time: number) => {
       // A tab that was hidden comes back with a long gap. Don't jump ahead.
-      const seconds = Math.min(0.05, (time - before) / 1000);
+      const seconds = Math.max(0, Math.min(0.05, (time - before) / 1000));
       before = time;
-      if (state.current.pace > 0) step(seconds * state.current.pace);
+      if (state.current.running) step(seconds);
       frame = requestAnimationFrame(tick);
     };
     const watch = new IntersectionObserver(([entry]) => {
