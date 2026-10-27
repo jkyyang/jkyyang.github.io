@@ -33,7 +33,7 @@ export function Resume() {
       </nav>
 
       <main>
-        <section id="about" className={`${styles.section} page py-16 lg:pb-24 lg:pt-28`}>
+        <section id="about" data-screen className={`${styles.section} page flex flex-col justify-center py-14`}>
           <h1 className="text-[clamp(2.25rem,3.4vw,4rem)] font-semibold leading-none">{aboutMe.name}</h1>
           <p className="mt-6 max-w-[34em] text-[clamp(1.25rem,1.6vw,1.875rem)] font-medium leading-snug">{aboutMe.intro}</p>
           <p className="mt-5 max-w-[62ch] leading-relaxed text-muted">{aboutMe.status}</p>
@@ -46,13 +46,11 @@ export function Resume() {
           </p>
         </section>
 
-        <div className="border-t border-rule">
-          <Timeline experience={experience} education={education} today={new Date().toISOString().slice(0, 10)} />
-        </div>
+        <Timeline experience={experience} education={education} today={new Date().toISOString().slice(0, 10)} />
 
-        <section id="papers" className={`${styles.section} bg-land text-white`}>
-          <h2 className="page pt-14 text-[clamp(1.625rem,2.2vw,2.5rem)] font-semibold leading-tight lg:pt-20">Papers</h2>
-          <ol className="grid gap-y-10 px-[clamp(20px,4vw,80px)] pb-16 pt-9 lg:grid-cols-3 lg:gap-x-[5vw] lg:pb-24">
+        <section id="papers" data-screen className={`${styles.section} flex flex-col justify-center bg-land py-14 text-white`}>
+          <h2 className="page text-[clamp(1.625rem,2.2vw,2.5rem)] font-semibold leading-tight">Papers</h2>
+          <ol className="grid gap-y-10 px-[clamp(20px,4vw,80px)] pt-9 lg:grid-cols-3 lg:gap-x-[5vw]">
             {publications.map((paper) => (
               <li key={paper.url}>
                 <p className="opacity-90">
@@ -70,10 +68,10 @@ export function Resume() {
         </section>
 
         {/* The picture changes sides from one project to the next. */}
-        <section id="projects" className={styles.section}>
+        <section id="projects" className={styles.anchor}>
           <h2 className="sr-only">Projects</h2>
           {projects.map(({ title, summary, detail, technologies, credit, image, links }, i) => (
-            <article key={title} className={`grid lg:min-h-[min(36vw,74svh)] ${i % 2 ? "lg:grid-cols-[5fr_7fr]" : "lg:grid-cols-[7fr_5fr]"}`}>
+            <article key={title} data-screen className={`${styles.section} grid max-lg:grid-rows-[auto_1fr] ${i % 2 ? "lg:grid-cols-[5fr_7fr]" : "lg:grid-cols-[7fr_5fr]"}`}>
               <div className={`relative ${i % 2 ? "lg:order-last" : ""}`}>
                 <Image {...image} alt={image.alt} className="h-auto w-full lg:absolute lg:inset-0 lg:h-full lg:object-cover lg:object-left" />
               </div>
@@ -116,7 +114,7 @@ export function Resume() {
         </section>
       </main>
 
-      <footer id="contact" className={`${styles.section} bg-sky text-white`}>
+      <footer id="contact" data-screen className={`${styles.anchor} bg-sky text-white`}>
         <div className={`page py-16 lg:py-24 ${aboutMe.formUrl ? "grid gap-12 lg:grid-cols-2 lg:gap-20" : ""}`}>
           <div>
             <h2 className="text-[clamp(1.625rem,2.2vw,2.5rem)] font-semibold leading-tight">Get in touch</h2>

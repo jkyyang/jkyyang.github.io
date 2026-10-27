@@ -1,6 +1,5 @@
 "use client";
 
-import { FlapLabel, labelWidth, LABEL_HEIGHT } from "@/components/flaps";
 import { airports } from "@/data/airports";
 import { vehicleById, type Vehicle } from "@/data/vehicles";
 import type { Order, Service, Trip } from "@/lib/game";
@@ -19,10 +18,14 @@ const overlap = (a: Box, b: Box) =>
   Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
   Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
 
+/** Names are plain white type. These are estimates, close enough to place them. */
+const labelWidth = (text: string) => text.length * 9.4;
+const LABEL_HEIGHT = 18;
+
 /** Puts a city's name where it hides the least of the route and stays on the map. */
 function placeLabel(city: string, x: number, y: number, track: Track, size: number, taken: Box[]): Box {
   const [w, h] = [labelWidth(city) * size, LABEL_HEIGHT * size];
-  const away = 17 * size;
+  const away = 11 * size;
   const spots = [
     [x - w / 2, y - away - h],
     [x - w / 2, y + away],
@@ -63,21 +66,20 @@ function Line({ plane, trip, size, service }: { plane: boolean; trip: Trip; size
     <g fill="none" stroke="#fff" strokeLinejoin="round">
       <g className="fade" opacity={service ? 0.55 : 1}>
         {plane ? (
-          <path d={d} strokeWidth={2.4 * size} />
+          <path d={d} strokeWidth={1.6 * size} />
         ) : (
           <>
-            <path d={d} stroke={INK} strokeWidth={5.4 * size} />
-            <path d={d} strokeWidth={3 * size} strokeDasharray={10 * size} />
+            <path d={d} stroke={INK} strokeWidth={3.4 * size} />
+            <path d={d} strokeWidth={1.8 * size} strokeDasharray={7 * size} />
           </>
         )}
       </g>
-      {service && <path d={d} data-line={service} pathLength={1} strokeWidth={(plane ? 2.4 : 3.6) * size} strokeDasharray="0 2" />}
+      {service && <path d={d} data-line={service} pathLength={1} strokeWidth={(plane ? 1.8 : 2.4) * size} strokeDasharray="0 2" />}
     </g>
   );
 }
 
-function Pieces({ vehicle, goods }: { vehicle: Vehicle; goods: string }) {
-  const load = <image href={`/art/orders/${goods}.svg`} x="-17" y="-34" width="34" height="34" />;
+function Pieces({ vehicle }: { vehicle: Vehicle }) {
   const outline = { stroke: INK, strokeWidth: 2.4, strokeLinejoin: "round" as const };
   if (vehicle.kind === "plane") {
     return (
@@ -87,7 +89,6 @@ function Pieces({ vehicle, goods }: { vehicle: Vehicle; goods: string }) {
           <path d={PLANE} fill={vehicle.body} {...outline} strokeWidth="4" />
           <path d="M-28-6 -38-18H-44L-39 0-44 18H-38L-28 6Z" fill={vehicle.nose} />
         </g>
-        {load}
       </>
     );
   }
@@ -103,7 +104,6 @@ function Pieces({ vehicle, goods }: { vehicle: Vehicle; goods: string }) {
           <path stroke={INK} strokeOpacity="0.35" strokeWidth="1.6" d="M-8 0H8" />
         </g>
       ))}
-      {load}
     </>
   );
 }
@@ -112,15 +112,15 @@ export function GameMap(props: {
   network: Network | null;
   services: Service[];
   trips: Map<number, Trip>;
+  /** The order a vehicle is held over, or null. */
   chosen: Order | null;
-  /** Both ways to carry the chosen order. */
-  ways: { vehicle: Vehicle; trip: Trip | null }[];
-  waiting: Order[];
+  held: Vehicle | null;
+  way: Trip | null;
+  /** Where the waiting orders' tags are, in map units, to keep names clear of them. */
+  tags: Box[];
   size: number;
-  /** The part of the map the ticket hides, in map units. */
-  hidden: Box | null;
 }) {
-  const { network, services, trips, chosen, ways, size } = props;
+  const { network, services, trips, chosen, held, way, size } = props;
   const flying = (s: Service) => Number(vehicleById(s.vehicle).kind === "plane");
   const pieces = [...services].sort((a, b) => flying(a) - flying(b) || a.id - b.id);
 
@@ -128,22 +128,15 @@ export function GameMap(props: {
   const labels: { text: string; box: Box }[] = [];
   const ports = new Map<string, [number, number]>();
   if (network) {
-    const taken = props.waiting.map(({ from }) => {
-      const [, x, y] = network.cities[from];
-      return { x: x - 34 * size, y: y - 76 * size, w: 68 * size, h: 76 * size };
-    });
-    if (props.hidden) taken.push(props.hidden);
+    const taken = [...props.tags];
     const label = (text: string, x: number, y: number, track: Track) => {
       const box = placeLabel(text, x, y, track, size, taken);
       labels.push({ text, box });
       taken.push(box);
     };
-    const [rail, air] = ways.map((way) => way.trip);
-    if (chosen && rail) {
-      for (const city of [chosen.to, chosen.from]) label(city, network.cities[city][1], network.cities[city][2], rail.track);
-    }
+    if (chosen && way) label(chosen.to, network.cities[chosen.to][1], network.cities[chosen.to][2], way.track);
     const flights = services.filter(flying).map(({ id, order }) => ({ order, trip: trips.get(id) }));
-    if (chosen && air) flights.unshift({ order: chosen, trip: air });
+    if (chosen && way && held?.kind === "plane") flights.unshift({ order: chosen, trip: way });
     for (const { order, trip } of flights) {
       for (const city of [order.to, order.from]) {
         const { code } = airports[city];
@@ -165,28 +158,29 @@ export function GameMap(props: {
         const trip = trips.get(service.id);
         return trip && <Line key={service.id} plane={flying(service) === 1} trip={trip} size={size} service={service.id} />;
       })}
-      {chosen &&
-        ways.map(({ vehicle, trip }) => trip && <Line key={`${chosen.id}${vehicle.kind}`} plane={vehicle.kind === "plane"} trip={trip} size={size} />)}
+      {chosen && way && <Line key={`${chosen.id}${held?.kind}`} plane={held?.kind === "plane"} trip={way} size={size} />}
       {network &&
         Object.entries(network.cities).map(([city, [, x, y]]) => {
           const end = city === chosen?.from || city === chosen?.to;
           return (
-            <circle key={city} cx={x} cy={y} r={(end ? 6 : 3.4) * size} fill="#fff" stroke={INK} strokeWidth={end ? 2.5 * size : 0} />
+            <circle key={city} cx={x} cy={y} r={(end ? 4.5 : 2.6) * size} fill="#fff" stroke={INK} strokeWidth={end ? 1.8 * size : 0} />
           );
         })}
       {[...ports].map(([code, [x, y]]) => (
         <g key={code} transform={`translate(${x} ${y}) scale(${size})`}>
-          <rect x="-10" y="-10" width="20" height="20" fill={INK} stroke="#fff" strokeWidth="2" />
-          <path d={PLANE} fill="#fff" transform="rotate(-90) scale(0.165)" />
+          <rect x="-7" y="-7" width="14" height="14" fill={INK} stroke="#fff" strokeWidth="1.4" />
+          <path d={PLANE} fill="#fff" transform="rotate(-90) scale(0.115)" />
         </g>
       ))}
       {pieces.map((service) => (
         <g key={service.id} data-service={service.id}>
-          {trips.has(service.id) && <Pieces vehicle={vehicleById(service.vehicle)} goods={service.order.goods} />}
+          {trips.has(service.id) && <Pieces vehicle={vehicleById(service.vehicle)} />}
         </g>
       ))}
       {labels.map(({ text, box }, i) => (
-        <FlapLabel key={i} text={text} x={box.x} y={box.y} size={size} />
+        <text key={i} x={box.x + box.w / 2} y={box.y + 14 * size} textAnchor="middle" fontSize={16 * size} fontWeight="600" fill="#fff">
+          {text}
+        </text>
       ))}
     </svg>
   );

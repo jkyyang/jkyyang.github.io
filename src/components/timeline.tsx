@@ -8,14 +8,13 @@ import styles from "./timeline.module.css";
 const FIRST_YEAR = 2019;
 const YEARS = 9;
 const WIDTH = YEARS * 100;
-const HEIGHT = 132;
+const HEIGHT = 108;
 
-// Work runs above, study below. Three months of track is as long as the two work tracks are apart,
+// Study runs above, work below. Three months of track is as long as the two work tracks are apart,
 // so the crossings between them are at 45 degrees.
-const UPPER = 16;
-const WORK = 41;
-const STUDY = 99;
-/** The study line comes down the page margin. */
+const STUDY = 30;
+const WORK = 74;
+const LOWER = 99;
 
 const CARS = 3;
 const CAR = 26;
@@ -103,9 +102,9 @@ function plan(experience: Entry[], education: Entry[]) {
 
   const study = runsOf(education, "study");
   const work = runsOf(experience, "work");
-  // Two jobs at once: the later one takes the upper track.
+  // Two jobs at once: the later one takes the lower track.
   work.forEach((run, i) => {
-    if (i && work[i - 1].y === WORK && work[i - 1].to > run.from) run.y = UPPER;
+    if (i && work[i - 1].y === WORK && work[i - 1].to > run.from) run.y = LOWER;
   });
 
   // Both trains come in from the left edge of the page.
@@ -129,7 +128,7 @@ function plan(experience: Entry[], education: Entry[]) {
     workStart: work[0].from,
     workEnd,
     studyEnd,
-    junction: work[0].from - (STUDY - WORK),
+    junction: work[0].from - (WORK - STUDY),
     /** The work track from where it leaves the study line to its last curve. */
     branch: workTrack.d.replace(/^M[^L]*L/, "M").replace(/L[^L]*$/, ""),
     approach: lay([...start, [studyEnd, STUDY]]).d,
@@ -188,24 +187,23 @@ export function Timeline(props: { experience: Entry[]; education: Entry[]; today
   }, [experience, education]);
 
   return (
-    <div id="experience" ref={root} className={styles.board}>
+    <div id="experience" data-screen ref={root} className={styles.board}>
       <div className={styles.plan}>
-        <section className={`${styles.above} ${styles.work}`}>
-          <h2>Experience</h2>
-          <Entries entries={experience} runs={runs.filter((run) => run.line === "work")} />
+        <section className={`${styles.above} ${styles.study}`}>
+          <h2>Education</h2>
+          <Entries entries={education} runs={runs.filter((run) => run.line === "study")} />
         </section>
 
         <div className={styles.tracks} aria-hidden="true">
           <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`}>
             {Array.from({ length: YEARS }, (_, i) => {
               const x = i * 100;
-              // A post can stand on a year. Before the first job the ground over the study line belongs to its heading.
+              // A post can stand on a year.
               const post = runs.find((run) => run.from === x && !run.again);
-              const top = x + 100 < drawing.workStart ? STUDY : post?.line === "work" ? post.y : 0;
               return (
                 <g key={i}>
-                  <path className={styles.tick} d={`M${x} ${top}V${post?.line === "study" ? STUDY : HEIGHT}`} />
-                  <text x={x + 6} y={HEIGHT - 3}>
+                  <path className={styles.tick} d={`M${x} ${post?.line === "study" ? STUDY : 0}V${post?.line === "work" ? post.y : HEIGHT}`} />
+                  <text x={x + 6} y={12}>
                     {FIRST_YEAR + i}
                   </text>
                 </g>
@@ -243,9 +241,9 @@ export function Timeline(props: { experience: Entry[]; education: Entry[]; today
           )}
         </div>
 
-        <section className={`${styles.below} ${styles.study}`}>
-          <h2>Education</h2>
-          <Entries entries={education} runs={runs.filter((run) => run.line === "study")} />
+        <section className={`${styles.below} ${styles.work}`}>
+          <h2>Experience</h2>
+          <Entries entries={experience} runs={runs.filter((run) => run.line === "work")} />
         </section>
       </div>
     </div>
@@ -278,10 +276,10 @@ function Entries({ entries, runs }: { entries: Entry[]; runs: Plan["runs"] }) {
                 </i>
               ))}
             </span>
-            {line === "work" && i === 0 && (
+            {line === "study" && i === 0 && (
               <span className={styles.down} aria-hidden="true">
                 {Array.from({ length: CARS }, (_, car) => (
-                  <Car key={car} line="work" index={car} transform={`translateY(${-44 * car - 34}px) rotate(90deg)`} />
+                  <Car key={car} line="study" index={car} transform={`translateY(${-44 * car - 34}px) rotate(90deg)`} />
                 ))}
               </span>
             )}
@@ -456,7 +454,7 @@ function runDown(board: HTMLElement) {
   const train = board.querySelector<HTMLElement>(`.${styles.down}`)!;
   const cars = [...train.children] as HTMLElement[];
   const rest = cars.map((car) => car.style.transform);
-  const education = board.querySelector(`.${styles.below}`)!;
+  const second = board.querySelector(`.${styles.below}`)!;
   const entries = [...board.querySelectorAll<HTMLElement>(`.${styles.entry}`)];
   const bars = [...board.querySelectorAll<HTMLElement>("[data-bar]")];
 
@@ -476,7 +474,7 @@ function runDown(board: HTMLElement) {
       return { top: top - origin, bottom: bottom - origin };
     };
     return {
-      education: span(education).top,
+      second: span(second).top,
       stations: entries.map((entry) => span(entry.querySelector(`.${styles.rail}`)!).top),
       bars: bars.map((bar) => span(bar.parentElement!)),
       end: span(bars[bars.length - 1].parentElement!).bottom,
@@ -487,7 +485,8 @@ function runDown(board: HTMLElement) {
     cars.forEach((car, i) => {
       const middle = y - 44 * i - 20;
       car.style.transform = `translateY(${middle.toFixed(2)}px) rotate(90deg)`;
-      car.classList.toggle(styles.study, middle > marks.education);
+      car.classList.toggle(styles.work, middle > marks.second);
+      car.classList.toggle(styles.study, middle <= marks.second);
     });
     furthest = Math.max(furthest, y);
     bars.forEach((bar, i) => {
@@ -533,7 +532,8 @@ function runDown(board: HTMLElement) {
     unwatch();
     cars.forEach((car, i) => {
       car.style.transform = rest[i];
-      car.classList.remove(styles.study);
+      car.classList.remove(styles.work);
+      car.classList.add(styles.study);
     });
     bars.forEach((bar) => bar.style.removeProperty("transform"));
     entries.forEach((entry) => close(entry, false));

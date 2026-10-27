@@ -4,9 +4,15 @@
   line-height: 1.5;
 }
 
-.section {
+.section,
+.anchor {
   scroll-margin-top: var(--bar);
   outline: none;
+}
+
+/* Each part fills the window under the bar. The page stops at each: src/components/modules.tsx. */
+.section {
+  min-height: calc(100svh - var(--bar));
 }
 
 .bar {

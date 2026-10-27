@@ -20,13 +20,6 @@ function place(node: Element, track: Track, at: number, size: number, extra = ""
   node.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)}) ${extra}rotate(${angle.toFixed(1)}) scale(${size.toFixed(3)})`);
 }
 
-/** What the vehicle carries rides above it, always upright. */
-function carry(node: Element, track: Track, at: number, size: number, up: number) {
-  const [x, y] = pointAt(track, at);
-  const out = Math.max(0, Math.min(1, at / 12, (track.length - at) / 12));
-  node.setAttribute("transform", `translate(${x.toFixed(2)} ${(y - up * size).toFixed(2)}) scale(${(size * out).toFixed(3)})`);
-}
-
 function moveTrain(group: Element, track: Track, share: number, size: number) {
   const spacing = SPACING * size;
   const lead = share * (track.length + CARS * spacing);
@@ -36,7 +29,6 @@ function moveTrain(group: Element, track: Track, share: number, size: number) {
     const out = Math.max(0, Math.min(1, at / 12, (track.length - at) / 12));
     place(group.children[i], track, at, size * out);
   }
-  carry(group.children[CARS], track, lead - spacing, size, 12);
 }
 
 function movePlane(group: Element, track: Track, share: number, size: number) {
@@ -46,7 +38,6 @@ function movePlane(group: Element, track: Track, share: number, size: number) {
   const at = share * track.length;
   place(group.children[0], track, at, scale * 0.92, `translate(${10 * lift} ${20 * lift}) `);
   place(group.children[1], track, at, scale);
-  carry(group.children[2], track, at, size, 22);
 }
 
 /** Runs every vehicle on the map from one clock. Calls `onArrive` when an order is delivered. */

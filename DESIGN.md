@@ -6,7 +6,8 @@ The one place for this site's rules. Read it before changing how anything looks,
 
 - Two modules: the **game**, then the **résumé**. Any scroll, swipe or arrow key goes the whole way from one to the other, however small or large the movement.
 - Résumé order: who I am and what I do, Experience (with Education), Papers, Projects, Contact.
-- The game always fits one screen exactly. The résumé scrolls normally, with generous space around each section. Nothing is cut off or scrolls sideways.
+- The page moves one screen at a time and holds at each: game, about, education with experience, papers, each project, contact. A part taller than the window scrolls freely inside. Nothing is cut off or scrolls sideways.
+- Education comes before experience, and on a computer both are on one screen.
 - Check at 1215×756, 1440×900, 1920×1000, 2560×1300, 1024×768, 820×1180, 390×844 and 390×664.
 
 ## Look
@@ -16,14 +17,14 @@ The one place for this site's rules. Read it before changing how anything looks,
 | Sky | `#0f5bd0` | Sea, main actions |
 | Land | `#2b7a52` | Land, the papers section |
 | Ink | `#0e1a30` | Text, bars, second actions |
-| White | `#ffffff` | Page, tickets |
+| White | `#ffffff` | Page, order tags |
 
-- Type is Barlow, kept modest: section headings about 32px at 1440 wide, text about 16px. No giant words. City names on the map and tickets are split-flap cards.
+- Type is Barlow, kept modest: section headings about 32px at 1440 wide, text about 16px. No giant words. Names on the map are small plain white type.
 - Keep it simple. If something can be left out, leave it out.
 - Projects alternate: picture left, then picture right. The profile links stand apart from the timeline.
 - Not used: yellow as an accent, cream or beige, red themes, gradients in the interface, underlined links, pill shapes, generic icons.
 - Real vehicles and landmarks keep their real colours, yellow included.
-- Things have weight: land has a side, tickets and buttons have a lower edge, orders bounce when they land. No flat stacked bands.
+- Keep it light: thin lines, small pieces, no heavy boxes, edges or shadows. Orders bounce when they land. No flat stacked bands.
 - `prefers-reduced-motion` stops the movement, and everything still works.
 
 ## Words
@@ -37,11 +38,11 @@ The one place for this site's rules. Read it before changing how anything looks,
 
 ## The game
 
-- The purpose is transport: pick an order, choose a vehicle, deliver in time.
-- Orders drop from the sky onto cities. There are three kinds: freight, passengers and private. The visitor picks which to take.
+- The purpose is transport: drag a train or a plane from the row at the bottom onto an order. Clicking one and then the other works too.
+- Orders are small white text tags that drop onto cities. No stickers or pictures. Any vehicle can take any order.
 - Every vehicle has its own speed and cost. In each group a faster vehicle costs more, and none is both faster and cheaper than another.
 - Speeds follow the real order. Planes are close to real cruise speeds, a few km/h apart where the real ones tie. Trains are scaled up from real averages. Money is made up.
-- Some orders are too urgent for any train. The rest are timed for one train of the right kind, so slower ones come late. Late orders pay half.
+- Some orders are too urgent for any train. The rest are timed for one train, so slower ones come late. Late orders pay half.
 - Trains follow the real rail network, from city to city. Planes fly the great circle, from airport to airport.
 - A railway line is drawn in dark and light blocks, as on OpenStreetMap, with the real bends kept. A flight is one thin solid great circle, as on Great Circle Mapper. On the way, the part travelled is bright and the rest faint, as in Flighty. No white casing, no dotted arcs.
 - A city is a round dot with its name. An airport is a square with a plane and its IATA code. Airports show only while a flight uses them.
@@ -54,9 +55,8 @@ The one place for this site's rules. Read it before changing how anything looks,
 |---|---|---|
 | Trains | 4200×130 | Side view, front at the right edge, wheels at y=109 |
 | Planes | 1100×260 | Side view, nose to the right |
-| Orders | 96×96 | Stand on y=92, ink outline, clear at 56px and distinct at 24px |
 | Stamps | 100×100 | Simple line drawings in one colour, a few strokes. One beside each job and school, in `public/art/marks/`, named after the crest file. Never in the game |
 
 - All drawings come from scripts in `scripts/`. Change the script, not the SVG.
-- No company logos on vehicles, orders or stamps. Transparent background, no `<text>`, ids that start with the file name.
+- Railway and airline vehicles carry their real names and emblems. Private jets, orders and stamps carry none. Transparent background, no `<text>`, ids that start with the file name.
 - A new vehicle needs a drawing, `speed` and `perKm`.

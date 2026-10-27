@@ -6,11 +6,9 @@ import { makeTrack, type Track } from "./track";
 type Role = Vehicle["role"];
 type Kind = Vehicle["kind"];
 
-/** Someone or something waiting in a city. Drawings: public/art/orders/<goods>.svg. */
+/** Someone or something waiting in a city. */
 export interface Order {
   id: number;
-  role: Role;
-  goods: string;
   name: string;
   from: string;
   to: string;
@@ -46,27 +44,22 @@ export const MAX_RUNNING = 5;
 export const MAX_WAITING = 3;
 
 const people = {
-  passenger: { students: "Students", skiers: "Skiers", hockeyfans: "Hockey fans", tourists: "Tourists", family: "A family", band: "A band" },
-  private: { filmstar: "A film star", executive: "An executive", surgeon: "A surgeon", chef: "A chef" },
+  passenger: ["Students", "Skiers", "Hockey fans", "Tourists", "A family", "A band"],
+  private: ["A film star", "An executive", "A surgeon", "A chef"],
 };
 
 /** What each city ships. The rest send parcels. */
-const freight: Record<string, [string, string]> = {
-  Vancouver: ["salmon", "Salmon"], Winnipeg: ["wheat", "Wheat"], Halifax: ["lobster", "Lobster"],
-  Miami: ["oranges", "Oranges"], Seattle: ["coffee", "Coffee"], Houston: ["spacesuits", "Spacesuits"],
-  Mississauga: ["medicine", "Medicine"], Toronto: ["books", "Books"], Montreal: ["bagels", "Bagels"],
-  "New Orleans": ["trumpets", "Trumpets"],
+const freight: Record<string, string> = {
+  Vancouver: "Salmon", Winnipeg: "Wheat", Halifax: "Lobster", Miami: "Oranges", Seattle: "Coffee", Houston: "Spacesuits",
+  Mississauga: "Medicine", Toronto: "Books", Montreal: "Bagels", "New Orleans": "Trumpets",
 };
 
-const fits = (role: Role, kind: Kind) =>
-  vehicles.filter((v) => v.kind === kind && v.role === (role === "private" && kind === "train" ? "passenger" : role));
-
-/** The trains and planes that can take each kind of order. */
-export const fleet: Record<Role, Record<Kind, Vehicle[]>> = {
-  passenger: { train: fits("passenger", "train"), plane: fits("passenger", "plane") },
-  freight: { train: fits("freight", "train"), plane: fits("freight", "plane") },
-  private: { train: fits("private", "train"), plane: fits("private", "plane") },
+/** Any vehicle can take any order. */
+export const fleet: Record<Kind, Vehicle[]> = {
+  train: vehicles.filter((v) => v.kind === "train"),
+  plane: vehicles.filter((v) => v.kind === "plane"),
 };
+const speeds = fleet.train.map((v) => v.speed);
 
 const routes = new Map<string, { track: Track; km: number } | null>();
 
@@ -96,24 +89,23 @@ export const serviceTrip = (network: Network, { vehicle, order }: Service) =>
 const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)];
 const ROLES: Role[] = ["freight", "passenger", "private"];
 
-/** The next order. It lands clear of the ones already waiting, and is of the kind least represented. */
-export function nextOrder(network: Network, id: number, waiting: Order[]): Order {
+/**
+ * The next order. `room` is what an order's tag needs on this screen, in map units: it lands clear of the others.
+ */
+export function nextOrder(network: Network, id: number, waiting: Order[], room: { w: number; h: number }): Order {
   const place = (city: string) => network.cities[city];
-  const apart = (a: string, b: string) => Math.hypot(place(a)[1] - place(b)[1], place(a)[2] - place(b)[2]);
+  const clear = (a: string, b: string) =>
+    Math.abs(place(a)[1] - place(b)[1]) > room.w || Math.abs(place(a)[2] - place(b)[2]) > room.h;
   const cities = Object.keys(network.cities);
-  const open = cities.filter((city) => waiting.every((o) => apart(city, o.from) > 105));
+  const open = cities.filter((city) => waiting.every((o) => clear(city, o.from)));
   const from = id === 1 ? "Vancouver" : pick(open.length ? open : cities);
   const far = cities.filter((city) => city !== from && flight(network, from, city).km > 900);
   const to = id === 1 ? "Mississauga" : pick(far);
 
-  const count = (role: Role) => waiting.filter((o) => o.role === role).length;
-  const least = Math.min(...ROLES.map(count));
-  const role = id <= 3 ? ROLES[id - 1] : pick(ROLES.filter((r) => count(r) === least));
-  const [goods, name] =
-    role === "freight" ? (freight[from] ?? ["parcels", "Parcels"]) : pick(Object.entries(people[role]));
+  const role = ROLES[(id - 1) % ROLES.length];
+  const name = role === "freight" ? (freight[from] ?? "Parcels") : pick(people[role]);
 
   const { km } = routeFor(network, "train", from, to)!;
-  const speeds = fleet[role].train.map((v) => v.speed);
   // Some orders are too urgent for any train. The rest are timed for one train, so slower ones come late.
   const urgent = id !== 1 && Math.random() < (role === "private" ? 0.75 : 0.45);
   const hours = urgent
@@ -121,7 +113,7 @@ export function nextOrder(network: Network, id: number, waiting: Order[]): Order
     : (km / (id === 1 ? Math.min(...speeds) : pick(speeds))) * 1.08;
   const { base, perKm } = PAY[role];
   return {
-    id, role, goods, name, from, to,
+    id, name, from, to,
     within: Math.max(8, Math.ceil(hours)),
     pay: Math.round((base + km * perKm) / 10) * 10,
   };

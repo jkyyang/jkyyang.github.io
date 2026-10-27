@@ -6,16 +6,24 @@ Writes public/art/vehicles/<id>.svg and public/art/scenery/<layer>.svg.
 Everything faces right. Trains are 4200 x 130 units, wheels on y=109, about 20 units to the metre, and long enough to
 cross an ultra-wide screen; freight trains mix shared cars from STOCK. Planes are 1100 x 260, and private jets fill
 about 60% of that. Scenery tiles are 1600 x 200 and repeat without a seam.
-Liveries follow the real vehicles, without their logos.
+Liveries follow the real vehicles. Their names and emblems are outlined paths in scripts/liveries/; private jets carry none.
 """
 import math
 import random
 import re
+import sys
 from pathlib import Path
+
+sys.dont_write_bytecode = True  # keeps __pycache__ out of scripts/liveries
+from liveries import asia_planes, na_planes, trains
 
 ART = Path(__file__).resolve().parent.parent / "public/art"
 WIDTH, RAIL = 4200, 109
 INK, GLASS, BAND = "#12161d", "#2f4055", "#1a1f27"
+# Names and emblems: on the body, on the fin (planes) and on the near engine (planes).
+MARKS = {**trains.MARKS, **asia_planes.MARKS, **na_planes.MARKS}
+FIN_MARKS = {**asia_planes.MARKS_UNDER, **na_planes.MARKS_UNDER}
+ENGINE_MARKS = na_planes.MARKS_OVER
 
 
 # ---------------------------------------------------------------- SVG helpers
@@ -186,7 +194,7 @@ def train(name, loco, cars, loco_width, car_width, gap=11, extra="", order=(0,),
     defs = SHADE + extra + "".join(define(f"car{i}", car) for i, car in enumerate(cars)) + define("joint", gangway(0, top, w=gap) + joint)
     body = ("".join(use(f"car{order[i % len(order)]}", start - (i + 1) * pitch) for i in range(count))
             + "".join(use("joint", start - i * pitch - gap) for i in range(first, count)))
-    save("vehicles", name, f"{WIDTH} 130", f"<defs>{defs}</defs>{body}{at(start, loco)}")
+    save("vehicles", name, f"{WIDTH} 130", f"<defs>{defs}</defs>{body}{at(start, loco)}{MARKS[name]}")
 
 
 # ---------------------------------------------------------------- Siemens Charger and Venture
@@ -397,7 +405,8 @@ def streetcar():
 
 car, cabin = streetcar()
 save("vehicles", "ttc", f"{WIDTH} 130", f"<defs>{SHADE}{GLAZE}{cabin}{define('car', car)}</defs>" + rect(0, 6, WIDTH, 1.8, "#2b323d")
-     + "".join(use("car", WIDTH - 670 - x) for x in (0, 742, 1484, 2420, 3162, 3904)))
+     + "".join(use("car", WIDTH - 670 - x) for x in (0, 742, 1484, 2420, 3162, 3904))
+     + MARKS["ttc"])
 
 # Rocky Mountaineer: navy and gold, a freight-style locomotive and coaches with a glass-domed upper deck.
 ROYAL, GOLD, BRONZE = "#17305f", "#c9a356", "#7a6750"
@@ -598,7 +607,7 @@ def freight(name, loco, units, order, cars):
                           + line("".join(f"M{x} 3v41" for x in range(10, w - 4, 7)), "#fff", .8, opacity=.16)) for n, w in ((40, 244), (53, 320)))
     defs = (SHADE + BARREL + define("truck", freight_truck()) + ribs + define("unit", loco)
             + "".join(define(key, cars[key][1]) for key in sorted(set(order))))
-    save("vehicles", name, f"{WIDTH} 130", f"<defs>{defs}</defs>{body}")
+    save("vehicles", name, f"{WIDTH} 130", f"<defs>{defs}</defs>{body}{MARKS[name]}")
 
 
 SLATE_BLUE, OXIDE, FOREST, STEEL_GREY, TTX = "#2f567f", "#8f3b30", "#2f6b4d", "#a9b1b8", "#dba23a"
@@ -723,8 +732,10 @@ def turbofan(x, y, r, length, paint, chevrons, dim=False):
 
 def airliner(name, frame, body=WHITE, paint="", fin=WHITE, tail="", engine=WHITE, tip=None, belly="", stabilizer=ALLOY, extra="", freighter=False):
     """`body`, `fin`, `engine`, `tip` are colours. `paint` is drawn on the hull and `tail` on the fin, in the same coordinates.
-    A freighter has no cabin windows, one crew door and a large cargo door ahead of the wing."""
+    The airline's name goes on the hull, behind the windows and doors, and its emblem over `tail`.
+    A freighter has no cabin windows and one crew door; its large cargo door is on the other side."""
     f = FRAMES[frame]
+    tail += FIN_MARKS.get(name, "")
     top, low = f["top"], f["low"]
     x0, x1, wy, step, high = f["cabin"]
     entrances = f["doors"][:1] if freighter else f["doors"]
@@ -736,8 +747,6 @@ def airliner(name, frame, body=WHITE, paint="", fin=WHITE, tail="", engine=WHITE
                     for x, y, w, h in entrances)
     if freighter:
         panes = ""
-        doors += (rect(836, top + 11, 98, 58, "none", 5, stroke="#1d2835", stroke_opacity=.55, stroke_width=1.2) + line(f"M838 {top + 17}h94", "#1d2835", .8, opacity=.4)
-                  + line("".join(f"M{x} {top + 65}v3" for x in range(846, 930, 11)), "#1d2835", 1.6, opacity=.5))
     ex, ey, er, el = f["engine"]
     cockpit = path(f["cockpit"], "#161c25") + path(f["cockpit"], "url(#glass)") + line(f["posts"], "#cfd6de" if frame != "a350" else "#3b4552", 1.4)
     pods = "".join(at(x, path("M24-3Q-6-6-24 1-4 6 24 4z", "#8792a0"), y) for x, y in f["track"])
@@ -759,40 +768,36 @@ def airliner(name, frame, body=WHITE, paint="", fin=WHITE, tail="", engine=WHITE
                 + rect(80, 0, 330, 200, "url(#edge)"))
          + hump + mast + keel
          + clip("hullshape", f["hull"], rect(70, top - 2, 1030, low - top + 6, body) + paint + rect(70, top, 1030, low - top, "url(#gloss)")
-                + line(f"M1050 {top}q14 45 0 {low - top}M860 {top}v{low - top}M700 {top}v{low - top}M330 {top}v{low - top}", "#000", .7, opacity=.13))
+                + line(f"M1050 {top}q14 45 0 {low - top}M860 {top}v{low - top}M700 {top}v{low - top}M330 {top}v{low - top}", "#000", .7, opacity=.13)
+                + MARKS[name])
          + line(panes, "#2c3948", 4.6, stroke_linecap="round") + doors + cockpit
          + path(f["tailplane"], stabilizer) + path(f["tailplane"], "url(#under)", opacity=.55)
          + path(f"M{ex - 38} {ey - er + 4}L{ex - 70} {ey - er - 5}H{ex - el - 20}V{ey - er + 14}z", "#a9b4c0")
-         + wing + turbofan(ex, ey, er, el, engine, chevrons))
+         + wing + turbofan(ex, ey, er, el, engine, chevrons) + ENGINE_MARKS.get(name, ""))
 
 
-# Air Canada: white over a black belly, black engines and fin. The rondelle becomes a plain red ring.
+# Air Canada: white over a black belly, black engines and fin.
 JET = "#17191d"
-airliner("aircanada", "737", paint=path("M1092 210C1070 224 1030 227 980 227H520C470 227 430 236 396 252H1092z", JET), belly=JET, fin=JET,
-         tail=circle(256, 92, 25, "none", stroke="#d8242b", stroke_width=6), engine=JET, tip=JET)
+airliner("aircanada", "737", paint=path("M1092 210C1070 224 1030 227 980 227H520C470 227 430 236 396 252H1092z", JET), belly=JET, fin=JET, engine=JET, tip=JET)
 
-# WestJet: white, with a teal and navy rear body and a fin of pale teal peaks.
+# WestJet: white, with a teal and navy rear body.
 TEAL, INDIGO = "#0f7c85", "#1c1f4c"
 airliner("westjet", "737", paint=path("M580 250C510 240 456 200 396 146H170V250z", TEAL) + path("M402 146H200L228 172 246 208 270 180H358z", INDIGO),
-         fin="#eef4f5", engine=WHITE, tip=INDIGO,
-         tail=path("M160 122L420 116V200H160z", INDIGO) + path("M160 96L232 66 256 92 330 62V0H160z", "#93c4c9") + path("M160 0H280V44L236 30 214 58 192 40 160 60z", TEAL))
+         fin="#eef4f5", engine=WHITE, tip=INDIGO)
 
-# Porter's Embraer E195-E2: plain white, a navy fin with a fine slanted weave.
-weave = "".join(f"M{x} {y}l16-9" for y in range(24, 190, 12) for x in range(120 + y % 24, 360, 26))
-airliner("porter", "e195", body="#f1f4f7", fin="#17234f", tail=line(weave, "#5b7fb8", 2.6, opacity=.75), engine="#eef1f5")
+# Porter's Embraer E195-E2: plain white, a navy fin.
+airliner("porter", "e195", body="#f1f4f7", fin="#17234f", engine="#eef1f5")
 
-# Delta: white over navy, navy engines, red facets on a navy fin.
+# Delta: white over navy, navy engines and fin.
 DELTA, MAROON = "#13224a", "#8c1531"
-airliner("delta", "a321", paint=path("M1092 206C1070 220 1036 224 990 224H470C420 224 380 232 340 250H1092z", DELTA), fin=DELTA,
-         tail=path("M112 38L180 38 240 116 226 170H140z", "#cc1b33") + path("M150 100L196 60 240 116 226 170H164z", MAROON)
-         + path("M122 70L166 82 176 112 172 170H160L162 118 126 88z", DELTA), engine=DELTA, tip=DELTA, belly=DELTA)
+airliner("delta", "a321", paint=path("M1092 206C1070 220 1036 224 990 224H470C420 224 380 232 340 250H1092z", DELTA), fin=DELTA, engine=DELTA, tip=DELTA, belly=DELTA)
 
-# United: white, a blue wave along the pale belly, and a tail that brightens towards its foot.
+# United: white, a blue wave along the pale belly.
 UNITED = "#0a45b5"
 airliner("united", "737",
          paint=path("M1092 212C1000 226 900 214 760 218 600 224 470 236 400 220 330 204 260 186 170 178V252H1092z", UNITED)
          + path("M1092 216C1000 231 900 220 760 224 600 230 470 244 400 230 330 216 260 198 170 190V252H1092z", "#c9d3de"), belly="#c9d3de",
-         fin=UNITED, tail=path("M150 190V104C210 66 300 84 420 150V190z", "#2f7fe0") + path("M150 190V136C210 104 290 112 420 168V190z", "#5aa8ee"),
+         fin=UNITED,
          engine=UNITED, tip=UNITED)
 
 # American: silver, with red and blue bars stepping across the fin.
@@ -808,7 +813,6 @@ airliner("american", "737", body="#d3dae1", engine="#d3dae1", tip="#d3dae1", fin
 
 # Alaska: white, a midnight-blue fin, and green and teal ribbons sweeping under the tail.
 airliner("alaska", "737", fin="#06305a", engine=WHITE, tip="#06305a",
-         tail=path("M160 128C230 112 310 124 420 160V200H160z", "#1c8fa6") + path("M160 142C230 126 310 136 420 168V200H160z", "#6db33f"),
          paint=path("M396 148C360 190 330 214 300 232H170V148z", "#06305a") + path("M396 148H414C384 196 352 226 326 240H300C334 216 364 190 396 148z", "#6db33f")
          + path("M414 148H428C402 196 372 230 348 246H326C352 226 384 196 414 148z", "#1c8fa6"))
 
@@ -824,44 +828,38 @@ MOHICAN, TRITON = "#15388f", "#3f9bdc"
 airliner("ana", "787", belly="#dde3ea",
          paint=path("M1092 206C900 210 720 208 560 206H60V240H1092z", "#dde3ea") + path("M1064 200C900 204 720 204 560 194 440 186 360 172 250 136H60V168C160 174 300 196 560 206 720 212 900 210 1064 205z", TRITON)
          + path("M1064 200C900 202 720 200 560 188 440 178 360 164 262 136H120C230 156 380 186 560 196 720 204 900 205 1064 203z", MOHICAN),
-         fin=MOHICAN, tail=path("M260 146L120 2H150L290 146z", "#fff") + path("M250 146L112 2H126L264 146z", TRITON))
+         fin=MOHICAN)
 
-# JAL: all white, a plain red disc on the fin.
-airliner("jal", "a350", fin=WHITE, tail=circle(158, 92, 27, "#c9151e"), tip=WHITE)
+# JAL: all white.
+airliner("jal", "a350", fin=WHITE, tip=WHITE)
 
-# Singapore Airlines: white, a gold and navy cheatline, a navy fin with a sweep of gold.
+# Singapore Airlines: white, a gold and navy cheatline, a navy fin.
 SIA, SIA_GOLD = "#13274d", "#e2a93b"
 airliner("singapore", "a350", fin=SIA, tip=SIA,
-         paint=path("M1080 196C900 190 500 190 78 176V184C500 200 900 200 1070 206z", SIA) + path("M1084 191C900 185 500 185 78 171V175C500 189 900 189 1080 195z", SIA_GOLD),
-         tail=path("M90 150C150 144 200 128 244 100L262 142H90z", SIA_GOLD) + path("M90 150C150 150 210 146 262 130V180H90z", SIA) + path("M108 78C140 78 164 66 182 46L190 60C172 82 144 92 112 92z", SIA_GOLD))
+         paint=path("M1080 196C900 190 500 190 78 176V184C500 200 900 200 1070 206z", SIA) + path("M1084 191C900 185 500 185 78 171V175C500 189 900 189 1080 195z", SIA_GOLD))
 
 # Cathay Pacific: white with a pale jade belly and a deep jade fin.
 JADE = "#0c5a60"
 airliner("cathay", "a350", fin=JADE, tip=WHITE, belly="#dde8e7",
-         paint=path("M1092 208C1000 216 900 210 760 206 500 200 300 196 78 176V240H1092z", "#dde8e7") + path("M1078 184C1060 196 1040 202 1012 204 1030 194 1040 188 1048 184z", JADE),
-         tail=path("M110 120C150 116 196 100 226 128L262 142V180H110z", "#0f6f74") + path("M112 146C150 150 190 140 236 150V166H112z", "#dfeae9"))
+         paint=path("M1092 208C1000 216 900 210 760 206 500 200 300 196 78 176V240H1092z", "#dde8e7"))
 
-# Korean Air: light blue above, a silver line, pale below.
+# Korean Air: light blue above, pale below.
 AZURE = "#68bde3"
 airliner("korean", "787", body=AZURE, fin=AZURE, engine="#e8edf1", belly="#e6ebef",
-         paint=path("M1092 212C1010 222 930 206 800 204 600 201 360 216 78 180V240H1092z", "#aab6c2") + path("M1092 216C1010 227 930 211 800 209 600 206 360 221 78 185V240H1092z", "#e6ebef"),
-         tail=path("M90 150V96C130 108 190 104 262 142V180H90z", "#2d86bd") + path("M90 160V122C130 130 190 126 262 146V180H90z", "#15457f"))
+         paint=path("M1092 212C1010 222 930 206 800 204 600 201 360 216 78 180V240H1092z", "#e6ebef"))
 
-# China Airlines: white, indigo and lavender along the belly, a pale lavender fin with soft plum-blossom pinks.
+# China Airlines: white, indigo and lavender along the belly, a pale lavender fin.
 PLUM, LILAC = "#3d3c86", "#a9a8d8"
 airliner("chinaairlines", "a350", fin="#f7f5fb", tip=PLUM, belly=PLUM,
          paint=path("M1092 194C1040 202 960 206 880 214 760 226 600 214 460 210 340 206 240 196 78 172V240H1092z", LILAC)
-         + path("M1092 200C1040 210 960 214 880 222 760 230 600 222 460 220 340 216 240 208 78 184V240H1092z", PLUM),
-         tail=path("M90 170V112C140 124 200 118 262 140V190H90z", "#cfcdea") + circle(150, 104, 30, "#f3b9cc", opacity=.8) + circle(178, 122, 24, "#e88dab", opacity=.8)
-         + circle(136, 128, 20, "#e27c9f", opacity=.75) + circle(162, 82, 16, "#f7cdd9", opacity=.9))
+         + path("M1092 200C1040 210 960 214 880 222 760 230 600 222 460 220 340 216 240 208 78 184V240H1092z", PLUM))
 
 # EVA Air: white over dark green with an orange line between; the green climbs the tail and turns to lime.
 EVA, ORANGE = "#0a5a3c", "#ee7a2b"
 airliner("eva", "787", belly=EVA, tip=WHITE,
          paint=path("M1092 203C1030 209 960 208 880 208H520C400 208 310 190 244 136H60V240H1092z", ORANGE)
          + path("M1092 207C1030 213 960 212 880 212H520C396 212 300 194 232 136H60V240H1092z", EVA) + path("M400 240C300 226 230 190 190 136H60V240z", "#17804c"),
-         fin="url(#lime)", tail=path("M268 150C240 146 226 136 214 124L108 4H90L112 60C140 110 170 140 200 170z", "#2f9d55", opacity=.55)
-         + circle(156, 86, 25, "#f1f6ec") + circle(156, 86, 21, "none", stroke=ORANGE, stroke_width=2.2),
+         fin="url(#lime)", tail=path("M268 150C240 146 226 136 214 124L108 4H90L112 60C140 110 170 140 200 170z", "#2f9d55", opacity=.55),
          extra=gradient("lime", (0, "#a9cf52", 1), (.45, "#4fae58", 1), (.85, "#17804c", 1)))
 
 # STARLUX: white, a black belly under a rose-gold line, and a charcoal tail with a fine weave.
@@ -870,21 +868,18 @@ lattice = "".join(f"M{x} 0l-130 180" for x in range(120, 440, 9)) + "".join(f"M{
 airliner("starlux", "a350", fin=CHAR, tip=CHAR, engine=CHAR, belly=CHAR,
          paint=rect(60, 130, 1040, 110, CHAR) + line(lattice, "#8a7a6c", .7, opacity=.35)
          + path("M1100 206L1092 210C1050 222 1000 224 920 225 760 227 600 216 480 213 372 210 300 194 250 130H1100z", ROSE)
-         + path("M1100 196L1092 200C1050 212 1000 214 920 216 760 220 600 208 480 206 380 204 310 190 262 130H1100z", WHITE),
-         tail=line(lattice, "#8a7a6c", .7, opacity=.4) + path("M124 62L176 50 192 70 140 82z", "#efe9e4") + path("M138 94L200 80 216 100 154 114z", ROSE))
+         + path("M1100 196L1092 200C1050 212 1000 214 920 216 760 220 600 208 480 206 380 204 310 190 262 130H1100z", WHITE))
 
-# Air China: white over grey, two dark-blue lines along the body, red feathers on a white fin.
+# Air China: white over grey, two dark-blue lines along the body.
 airliner("airchina", "787", belly="#c6ccd3", fin="#fafbfc",
          paint=path("M1092 200C900 204 500 206 78 180V240H1092z", "#c6ccd3") + path("M1092 193C900 196 500 197 78 170V177C500 204 900 203 1092 200z", "#1c3f86")
-         + path("M1092 204C900 208 500 209 78 183V185.500C500 211.500 900 210.500 1092 206.500z", "#1c3f86"),
-         tail=path("M136 122C120 88 140 56 188 52 158 68 148 90 156 122zM162 122C154 98 166 82 198 78 178 92 172 104 176 122z", "#d5202c"))
+         + path("M1092 204C900 208 500 209 78 183V185.500C500 211.500 900 210.500 1092 206.500z", "#1c3f86"))
 
-# Sichuan Airlines: white over grey, a red fin whose colour runs forward along the windows to a point; a white disc on the fin.
+# Sichuan Airlines: white over grey, a red fin whose colour runs forward along the windows to a point.
 CHILI = "#df1f27"
 airliner("sichuan", "a350", fin=CHILI, tip=CHILI, belly="#cfd6dd",
          paint=path("M1092 206C900 212 500 212 78 180V240H1092z", "#cfd6dd") + path("M968 192C760 190 520 189 420 176 340 164 290 150 262 136H60V190C300 198 620 200 968 192z", CHILI)
-         + path("M930 199C700 206 400 205 78 192V195C400 209 700 210 930 199z", "#b3141c"),
-         tail=circle(160, 86, 26, "#fff"))
+         + path("M930 199C700 206 400 205 78 192V195C400 209 700 210 930 199z", "#b3141c"))
 
 # ---------------------------------------------------------------- cargo planes
 
@@ -898,11 +893,9 @@ BROWN, GOLD = "#3a2418", "#f5a81c"
 airliner("ups", "787", freighter=True, fin=BROWN, engine=WHITE,
          paint=path("M70 130H740C600 144 420 160 306 240H70z", BROWN) + path("M800 134C640 150 470 178 360 240H300C400 164 560 146 740 134z", GOLD))
 
-# Cargojet: white with a red and a black line along the body; a black fin with fine lines, a gold ring and a red disc.
+# Cargojet: white with a red and a black line along the body and a black fin.
 airliner("cargojet", "787", freighter=True, fin="#14171d", engine=WHITE,
-         paint=line("M1096 190C1040 210 960 208 860 208H440C360 206 270 186 170 160", "#d3202f", 5) + line("M1096 197C1040 217 960 215 860 215H440C360 213 270 193 170 167", "#14171d", 4),
-         tail=line("".join(f"M90 {y}H200" for y in range(40, 150, 10)), "#cfd6de", 1.2, opacity=.55) + circle(178, 106, 28, "#14171d")
-         + circle(178, 106, 24, "none", stroke="#f0b429", stroke_width=4) + circle(178, 106, 16, "#d3202f"))
+         paint=line("M1096 190C1040 210 960 208 860 208H440C360 206 270 186 170 160", "#d3202f", 5) + line("M1096 197C1040 217 960 215 860 215H440C360 213 270 193 170 167", "#14171d", 4))
 
 
 # ---------------------------------------------------------------- private jets

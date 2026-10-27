@@ -281,7 +281,7 @@
   }
 }
 
-/* Wide: the axis runs across, with work above the tracks and study below. */
+/* Wide: the axis runs across, with study above the tracks and work below. */
 @media (min-width: 1200px) {
   .board {
     display: grid;
@@ -292,8 +292,8 @@
   .plan {
     --unit: calc(100cqw / 900);
     container-type: inline-size;
-    padding-block: 2.4em 2.8em;
-    font-size: clamp(14.5px, min(1.2vw, 1.9svh), 26px);
+    padding-block: 1em;
+    font-size: clamp(14px, min(1.15vw, 1.75svh), 24px);
     line-height: 1.4;
   }
 
@@ -318,7 +318,14 @@
   }
 
   .above .about {
-    padding-right: 0.7em;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 1.2em;
+  }
+
+  .above .marks {
+    grid-row: 1 / span 5;
+    align-self: start;
   }
 
   .about > p {
@@ -343,16 +350,14 @@
   }
 
   .above h2 {
-    position: absolute;
-    left: 0;
-    top: 0;
+    margin-bottom: 0.4em;
   }
 
-  /* In the open ground over its own line. */
+  /* The ground before the first job is free. */
   .below h2 {
     position: absolute;
     left: 0;
-    bottom: calc(100% + 45 * var(--unit));
+    top: 0.3em;
   }
 
   .above > ol,
@@ -396,7 +401,7 @@
   }
 
   .below .post {
-    top: calc((var(--y) - 132) * var(--unit));
+    top: calc((var(--y) - 108) * var(--unit));
     bottom: 0;
     transform-origin: top;
   }
@@ -439,7 +444,7 @@
   .tracks {
     position: relative;
     z-index: 1;
-    aspect-ratio: 900 / 132;
+    aspect-ratio: 900 / 108;
     margin-top: 1.2em;
   }
 
@@ -523,5 +528,50 @@
     width: calc(26 * var(--unit));
     height: calc(12 * var(--unit));
     margin: calc(-6 * var(--unit)) 0 0 calc(-13 * var(--unit));
+  }
+}
+
+/* A laptop's window: the same screen, closer together. */
+@media (min-width: 1200px) and (max-height: 799.98px) {
+  .plan {
+    padding-block: 0.4em;
+    line-height: 1.32;
+  }
+
+  .marks > img {
+    height: 2.2em;
+  }
+
+  .marks > .mark {
+    height: 3em;
+  }
+
+  .marks > .wideCrest {
+    width: 7em;
+  }
+
+  .marks {
+    margin-bottom: 0.2em;
+  }
+
+  .keywords {
+    gap: 0.15em;
+    margin-top: 0.35em;
+  }
+
+  .tracks {
+    margin-top: 0.5em;
+  }
+
+  .above h2 {
+    margin-bottom: 0.2em;
+  }
+
+  .above .entry {
+    padding-top: 0.7em;
+  }
+
+  .below .entry {
+    padding-top: 0.2em;
   }
 }

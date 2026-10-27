@@ -7,20 +7,19 @@ export interface Save {
   waiting: Order[];
   /** Vehicles on the way, with the hours each has been going. */
   services: Service[];
-  turns: { train: number; plane: number };
   /** Orders so far. */
   count: number;
 }
 
 /** Change the number when the shape of a save changes. Old saves are then ignored. */
-const KEY = "transport-game-1";
+const KEY = "transport-game-2";
 
 export function loadGame(): Save | null {
   try {
     const save: Save | null = JSON.parse(localStorage.getItem(KEY) ?? "null");
     const whole =
       save &&
-      [save.balance, save.delivered, save.count, save.turns?.train, save.turns?.plane].every(Number.isFinite) &&
+      [save.balance, save.delivered, save.count].every(Number.isFinite) &&
       [save.waiting, save.services].every(Array.isArray);
     return whole ? save : null;
   } catch {
