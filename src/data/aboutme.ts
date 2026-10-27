@@ -1,7 +1,5 @@
 export const aboutMe = {
   name: "Jack Yang",
-  /** A city from the game. Its stamp stands on the map and in the introduction. */
-  home: "Mississauga",
   fullName: "Jiaqi (Jack) Yang",
   // TODO(human): rewrite this sentence in your own words. It is the first thing a visitor reads.
   intro:

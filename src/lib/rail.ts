@@ -29,6 +29,38 @@ export function stretchCost(km: number, interchange: boolean): number {
   return interchange ? km + INTERCHANGE_KM : km;
 }
 
+/** Gives back the cheapest state first. A state may be in it twice; the dearer copy comes out later and is skipped. */
+class Heap {
+  private items: [cost: number, state: number][] = [];
+
+  push(state: number, cost: number) {
+    const { items } = this;
+    let i = items.push([cost, state]) - 1;
+    for (let up = (i - 1) >> 1; i > 0 && items[up][0] > items[i][0]; i = up, up = (i - 1) >> 1) {
+      [items[up], items[i]] = [items[i], items[up]];
+    }
+  }
+
+  pop(): number | undefined {
+    const { items } = this;
+    const top = items[0];
+    const last = items.pop();
+    if (items.length && last) {
+      items[0] = last;
+      for (let i = 0; ; ) {
+        const [l, r] = [2 * i + 1, 2 * i + 2];
+        let least = i;
+        if (l < items.length && items[l][0] < items[least][0]) least = l;
+        if (r < items.length && items[r][0] < items[least][0]) least = r;
+        if (least === i) break;
+        [items[i], items[least]] = [items[least], items[i]];
+        i = least;
+      }
+    }
+    return top?.[1];
+  }
+}
+
 /** Dijkstra over (junction, railroad) pairs, so that a change of railroad can carry a cost. */
 export function findRoute(network: Network, from: string, to: string): Route | null {
   const railroads = network.carriers.length;
@@ -42,17 +74,17 @@ export function findRoute(network: Network, from: string, to: string): Route | n
   });
 
   const cost = new Float64Array(network.nodes * railroads).fill(Infinity);
+  const done = new Uint8Array(cost.length);
   const cameBy = new Map<number, { state: number; edge: number }>();
-  const open = new Set<number>();
+  const open = new Heap();
   for (let r = 0; r < railroads; r++) {
     cost[start * railroads + r] = 0;
-    open.add(start * railroads + r);
+    open.push(start * railroads + r, 0);
   }
 
-  while (open.size > 0) {
-    let state = -1;
-    for (const s of open) if (state < 0 || cost[s] < cost[state]) state = s;
-    open.delete(state);
+  for (let state = open.pop(); state !== undefined; state = open.pop()) {
+    if (done[state]) continue;
+    done[state] = 1;
     const node = Math.floor(state / railroads);
     if (node === goal) return trace(network, state, cameBy);
 
@@ -66,7 +98,7 @@ export function findRoute(network: Network, from: string, to: string): Route | n
         if (total < cost[next]) {
           cost[next] = total;
           cameBy.set(next, { state, edge });
-          open.add(next);
+          open.push(next, total);
         }
       }
     }

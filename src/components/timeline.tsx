@@ -16,7 +16,6 @@ const UPPER = 16;
 const WORK = 41;
 const STUDY = 99;
 /** The study line comes down the page margin. */
-const MARGIN = -19.5;
 
 const CARS = 3;
 const CAR = 26;
@@ -109,10 +108,8 @@ function plan(experience: Entry[], education: Entry[]) {
     if (i && work[i - 1].y === WORK && work[i - 1].to > run.from) run.y = UPPER;
   });
 
-  const start: Corner[] = [
-    [MARGIN, -1500],
-    [MARGIN, STUDY, 26],
-  ];
+  // Both trains come in from the left edge of the page.
+  const start: Corner[] = [[-400, STUDY]];
   const corners: Corner[] = [...start];
   let y = STUDY;
   for (const run of work) {
@@ -134,7 +131,7 @@ function plan(experience: Entry[], education: Entry[]) {
     studyEnd,
     junction: work[0].from - (STUDY - WORK),
     /** The work track from where it leaves the study line to its last curve. */
-    branch: workTrack.d.replace(/^M[^L]*L[^L]*L/, "M").replace(/L[^L]*$/, ""),
+    branch: workTrack.d.replace(/^M[^L]*L/, "M").replace(/L[^L]*$/, ""),
     approach: lay([...start, [studyEnd, STUDY]]).d,
     tracks: { work: workTrack, study: lay([...start, [studyEnd + 100, STUDY]]) },
   };
@@ -289,9 +286,13 @@ function Entries({ entries, runs }: { entries: Entry[]; runs: Plan["runs"] }) {
               </span>
             )}
             <div className={styles.about}>
-              {/* The place name is in the text, so the crest is decoration. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/crests/${entry.crest}`} alt="" className={entry.wideCrest ? styles.wideCrest : ""} />
+              {/* The place name is in the text, so the crest and the stamp are decoration. */}
+              <div className={styles.marks}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/crests/${entry.crest}`} alt="" className={entry.wideCrest ? styles.wideCrest : ""} />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/art/marks/${entry.crest.split(".")[0]}.svg`} alt="" className={styles.mark} />
+              </div>
               <h3>{entry.title}</h3>
               <p className={styles.place}>{entry.url ? <a href={entry.url}>{entry.place}</a> : entry.place}</p>
               <p>{entry.dates}</p>

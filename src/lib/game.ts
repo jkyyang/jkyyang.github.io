@@ -43,7 +43,7 @@ const PAY: Record<Role, { base: number; perKm: number }> = {
 };
 export const HOURS_PER_SECOND = 1;
 export const MAX_RUNNING = 5;
-export const MAX_WAITING = 4;
+export const MAX_WAITING = 3;
 
 const people = {
   passenger: { students: "Students", skiers: "Skiers", hockeyfans: "Hockey fans", tourists: "Tourists", family: "A family", band: "A band" },
@@ -126,9 +126,6 @@ export function nextOrder(network: Network, id: number, waiting: Order[]): Order
     pay: Math.round((base + km * perKm) / 10) * 10,
   };
 }
-
-/** Drawings: scripts/stamps. */
-export const stampOf = (city: string) => `/art/stamps/${city.toLowerCase().replaceAll(" ", "-")}.svg`;
 
 export const isLate = (order: Order, hours: number) => Math.round(hours) > order.within;
 export const earned = (order: Order, hours: number) => (isLate(order, hours) ? order.pay / 2 : order.pay);

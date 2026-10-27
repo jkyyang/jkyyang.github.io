@@ -1,7 +1,6 @@
 "use client";
 
 import { Flaps } from "@/components/flaps";
-import { Stamp } from "@/components/stamp";
 import type { Vehicle } from "@/data/vehicles";
 import { isLate, type Order, type Trip } from "@/lib/game";
 
@@ -26,7 +25,6 @@ export function Ticket(props: {
   const { order, ways, balance, full } = props;
   return (
     <div className="ticket" role="group" aria-label={`${order.name}, ${order.from} to ${order.to}`}>
-      <Stamp key={order.to} city={order.to} className="ticket-stamp" />
       <p className="text-lg font-semibold leading-tight">{order.name} to</p>
       <div className="relative mt-1.5">
         <Flaps text={order.to} />

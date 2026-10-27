@@ -54,19 +54,24 @@ function placeLabel(city: string, x: number, y: number, track: Track, size: numb
 }
 
 /**
- * A route, drawn the way an atlas draws it: a railway is a thin line with ties across it, a flight a thin plain arc.
+ * A route, drawn as maps draw it: a railway in dark and light blocks, a flight as one thin great circle.
  * With `service` it is under way: the whole route is faint, and useGame brightens the part already travelled.
  */
 function Line({ plane, trip, size, service }: { plane: boolean; trip: Trip; size: number; service?: number }) {
   const { d } = trip.track;
-  const width = (plane ? 2 : 2.4) * size;
   return (
     <g fill="none" stroke="#fff" strokeLinejoin="round">
-      <g className="fade" opacity={service ? 0.5 : 1}>
-        <path d={d} strokeWidth={width} />
-        {!plane && <path d={d} strokeWidth={9 * size} strokeDasharray={`${1.8 * size} ${8.2 * size}`} />}
+      <g className="fade" opacity={service ? 0.55 : 1}>
+        {plane ? (
+          <path d={d} strokeWidth={2.4 * size} />
+        ) : (
+          <>
+            <path d={d} stroke={INK} strokeWidth={5.4 * size} />
+            <path d={d} strokeWidth={3 * size} strokeDasharray={10 * size} />
+          </>
+        )}
       </g>
-      {service && <path d={d} data-line={service} pathLength={1} strokeWidth={width * 1.5} strokeDasharray="0 2" />}
+      {service && <path d={d} data-line={service} pathLength={1} strokeWidth={(plane ? 2.4 : 3.6) * size} strokeDasharray="0 2" />}
     </g>
   );
 }
@@ -114,7 +119,6 @@ export function GameMap(props: {
   size: number;
   /** The part of the map the ticket hides, in map units. */
   hidden: Box | null;
-  home: { city: string; x: number; y: number };
 }) {
   const { network, services, trips, chosen, ways, size } = props;
   const flying = (s: Service) => Number(vehicleById(s.vehicle).kind === "plane");
@@ -157,18 +161,6 @@ export function GameMap(props: {
       className="absolute inset-0 h-full w-full overflow-visible"
       aria-hidden="true"
     >
-      <image href="/rail/land.svg" x="-191" y="-300" width="2091" height="1700" />
-      <image href="/rail/network.svg" width="1000" height="915" opacity="0.2" />
-      {network && (
-        <line
-          x1={network.cities[props.home.city][1]}
-          y1={network.cities[props.home.city][2]}
-          x2={props.home.x}
-          y2={props.home.y}
-          stroke="#fff"
-          strokeWidth={1.6 * size}
-        />
-      )}
       {services.map((service) => {
         const trip = trips.get(service.id);
         return trip && <Line key={service.id} plane={flying(service) === 1} trip={trip} size={size} service={service.id} />;

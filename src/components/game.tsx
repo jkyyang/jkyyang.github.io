@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Foreground, type Departure } from "@/components/foreground";
 import { GameMap, VIEW } from "@/components/game-map";
 import { hours, money, Ticket, type Way } from "@/components/ticket";
-import { Stamp } from "@/components/stamp";
 import { aboutMe } from "@/data/aboutme";
 import {
   earned, fleet, isLate, MAX_RUNNING, MAX_WAITING, nextOrder, planTrip, serviceTrip,
@@ -16,9 +15,6 @@ import { useGame } from "@/lib/use-game";
 
 const START = 1000;
 const TICKET = { w: 324, h: 272 };
-
-/** Where the home stamp stands, in map units: in the Atlantic, with a line to the city. */
-const HOME = { x: 935, y: 610 };
 
 /** How the map's drawing units land on the screen, inside the map's box. */
 interface Frame {
@@ -51,7 +47,6 @@ export function Game() {
   const [balance, setBalance] = useState(START);
   const [delivered, setDelivered] = useState(0);
   const [paid, setPaid] = useState<{ id: number; city: string; text: string }[]>([]);
-  const [stamps, setStamps] = useState<string[]>([]);
   const [news, setNews] = useState("");
   const count = useRef(0);
   /** The save has been read. Nothing is written before that. */
@@ -61,7 +56,6 @@ export function Game() {
   const restore = (save: Save) => {
     setBalance(save.balance);
     setDelivered(save.delivered);
-    setStamps(save.stamps);
     setWaiting(save.waiting);
     setServices(save.services);
     setTurns(save.turns);
@@ -135,7 +129,6 @@ export function Game() {
     setServices((all) => all.filter((s) => s.id !== id));
     setBalance((had) => had + pay);
     setDelivered((had) => had + 1);
-    setStamps((had) => (had.includes(order.to) ? had : [...had, order.to]));
     setNews(`${order.name} arrived in ${order.to}${isLate(order, trip.hours) ? " late" : ""}: ${money(pay)}.`);
     setPaid((all) => [...all.slice(-3), { id, city: order.to, text: `+${money(pay)}` }]);
   };
@@ -146,7 +139,7 @@ export function Game() {
     if (!ready) return;
     const save = () =>
       saveGame({
-        balance, delivered, stamps, waiting, turns, count: count.current,
+        balance, delivered, waiting, turns, count: count.current,
         services: services.map((service) => ({ ...service, hours: hoursOf(service.id) ?? service.hours })),
       });
     save();
@@ -156,15 +149,7 @@ export function Game() {
       window.removeEventListener("pagehide", save);
       document.removeEventListener("visibilitychange", save);
     };
-  }, [ready, balance, delivered, stamps, waiting, turns, services, hoursOf]);
-
-  const restart = () => {
-    // Order numbers go on counting, so a new order is never mistaken for an old one.
-    restore({ balance: START, delivered: 0, stamps: [], waiting: [], services: [], turns, count: count.current });
-    setChosenId(null);
-    setPaid([]);
-    setNews("New game.");
-  };
+  }, [ready, balance, delivered, waiting, turns, services, hoursOf]);
 
   const chosen = waiting.find((order) => order.id === chosenId) ?? null;
   const ways: Way[] = chosen
@@ -203,17 +188,6 @@ export function Game() {
         }
       : null;
 
-  // The stamps collected so far: in the Pacific on a wide screen, under the map on a tall one.
-  const passport = stamps.length > 0 && (
-    <ul className="passport" aria-label="Stamps collected">
-      {stamps.map((city) => (
-        <li key={city}>
-          <Stamp city={city} alt={city} />
-        </li>
-      ))}
-    </ul>
-  );
-
   return (
     <section
       ref={root}
@@ -223,9 +197,9 @@ export function Game() {
       onKeyDown={(event) => event.key === "Escape" && setChosenId(null)}
     >
       <div className="game-side">
-        <p className="text-[clamp(2rem,min(3.5vw,9svh),5.5rem)] font-semibold leading-none">{aboutMe.name}</p>
+        <p className="text-[clamp(1.75rem,min(2.4vw,6svh),3.5rem)] font-semibold leading-none">{aboutMe.name}</p>
         <p className="game-score">
-          <span className="text-[clamp(1.5rem,min(2.4vw,5svh),2.75rem)] font-semibold tabular-nums leading-none">{money(balance)}</span>
+          <span className="text-[clamp(1.25rem,min(1.7vw,4svh),2.25rem)] font-semibold tabular-nums leading-none">{money(balance)}</span>
           <span className="whitespace-nowrap text-[clamp(1rem,1.2vw,1.375rem)] tabular-nums">{delivered} delivered</span>
         </p>
         <div className="game-buttons">
@@ -235,14 +209,11 @@ export function Game() {
           <button type="button" className="h-11 w-[5.25rem] bg-ink hover:bg-white hover:text-ink" onClick={() => setPaused(!paused)}>
             {paused ? "Play" : "Pause"}
           </button>
-          <button type="button" className="h-11 bg-ink px-4 hover:bg-white hover:text-ink" onClick={restart}>
-            Restart
-          </button>
         </div>
-        {!frame?.tall && passport}
       </div>
 
       <div ref={map} className="game-map">
+        {frame && <Ground {...frame} />}
         <GameMap
           network={network}
           services={services}
@@ -252,15 +223,7 @@ export function Game() {
           waiting={waiting}
           size={size}
           hidden={hidden}
-          home={{ city: aboutMe.home, ...HOME }}
         />
-        {frame?.tall && passport}
-        {network && frame && (
-          <p className="home" style={{ left: Math.min(HOME.x * frame.scale + frame.left, frame.width - (frame.tall && frame.width < 700 ? 42 : 62)), top: HOME.y * frame.scale + frame.top }}>
-            <Stamp city={aboutMe.home} />
-            I live in {aboutMe.home}
-          </p>
-        )}
         {network &&
           frame &&
           waiting.map((order) => {
@@ -284,10 +247,9 @@ export function Game() {
         {network &&
           frame &&
           paid.map(({ id, city, text }) => (
-            <div key={id} aria-hidden="true" className="arrival" style={{ left: at(city).x, top: at(city).y }}>
-              <Stamp city={city} />
-              <span className="paid">{text}</span>
-            </div>
+            <span key={id} className="paid" aria-hidden="true" style={{ left: at(city).x, top: at(city).y - orderSize }}>
+              {text}
+            </span>
           ))}
         {chosen && spot && (
           <div key={chosen.id} className="ticket-place" style={spot.style}>
@@ -313,6 +275,24 @@ export function Game() {
         {news}
       </p>
     </section>
+  );
+}
+
+/** Land and tracks. They never change, so they are pictures under the live map and are painted once. */
+function Ground({ scale, left, top }: Frame) {
+  const box = (x: number, y: number, w: number, h: number) => ({
+    left: left + x * scale,
+    top: top + y * scale,
+    width: w * scale,
+    height: h * scale,
+  });
+  return (
+    <div className="ground" aria-hidden="true">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/rail/land.webp" alt="" style={box(-191, -300, 2091, 1700)} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/rail/network.webp" alt="" style={{ ...box(0, 0, 1000, 915), opacity: 0.2 }} />
+    </div>
   );
 }
 

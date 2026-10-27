@@ -23,7 +23,7 @@
 }
 
 .plan h2 {
-  font-size: clamp(1.875rem, 3vw, 3.25rem);
+  font-size: clamp(1.625rem, 2.2vw, 2.5rem);
   font-weight: 600;
   line-height: 1.2;
   color: var(--line);
@@ -36,18 +36,29 @@
   text-wrap: balance;
 }
 
-.about > img {
+.marks > img {
   height: 3.5em;
   width: auto;
   max-width: 9em;
   object-fit: contain;
   object-position: left;
+}
+
+.marks > .wideCrest {
+  width: 10.5em;
+  max-width: none;
+}
+
+.marks {
+  display: flex;
+  align-items: center;
+  gap: 1em;
   margin-bottom: 0.75em;
 }
 
-.about > .wideCrest {
-  width: 10.5em;
-  max-width: none;
+.marks > .mark {
+  height: 4.6em;
+  rotate: -6deg;
 }
 
 .about > p {
@@ -119,13 +130,13 @@
   color: #5d687b;
 }
 
-.about > img,
+.marks > img,
 .run > img {
   transform-origin: bottom;
   transition: transform 0.55s cubic-bezier(0.25, 1.5, 0.5, 1);
 }
 
-.entry[data-closed] .about > img,
+.entry[data-closed] .marks > img,
 .run > img[data-closed] {
   transform: perspective(300px) rotateX(90deg);
 }
@@ -281,22 +292,29 @@
   .plan {
     --unit: calc(100cqw / 900);
     container-type: inline-size;
-    padding-block: 1.1em 0.8em;
+    padding-block: 2.4em 2.8em;
     font-size: clamp(14.5px, min(1.2vw, 1.9svh), 26px);
     line-height: 1.4;
   }
 
   .plan h2 {
-    font-size: clamp(1.875rem, min(3vw, 5svh), 3.5rem);
+    font-size: clamp(1.625rem, min(2.2vw, 3.8svh), 2.5rem);
   }
 
-  .about > img {
-    height: 2.9em;
-    margin-bottom: 0.55em;
+  .marks > img {
+    height: 2.6em;
   }
 
-  .about > .wideCrest {
-    width: 9em;
+  .marks > .mark {
+    height: 4.2em;
+  }
+
+  .marks {
+    margin-bottom: 0.4em;
+  }
+
+  .marks > .wideCrest {
+    width: 8em;
   }
 
   .above .about {
@@ -315,24 +333,6 @@
 
   .keywords > div {
     grid-template-columns: 4em 1fr;
-  }
-
-  /* Room to the side here, so the crest stands beside the text. */
-  .below .about {
-    display: grid;
-    grid-template-columns: 3.8em 1fr;
-  }
-
-  .below .about > * {
-    grid-column: 2;
-  }
-
-  .below .about > img {
-    grid-column: 1;
-    grid-row: 1 / span 4;
-    margin: 0.2em 0 0;
-    height: 3.2em;
-    max-width: 3.2em;
   }
 
   .above,

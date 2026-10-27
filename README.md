@@ -2,7 +2,7 @@
 
 # jkyyang.github.io
 
-Jack Yang's homepage has two parts: a small transport game that fills the first screen, and a résumé that slides over it. In the game, cargo, passengers and private-jet customers drop onto cities. Pick one, then send it by train (cheap, slow) or plane (fast, costly) to get it there in time and collect the city's stamp. Trains follow the real Class I rail network. Planes fly the great circle.
+Jack Yang's homepage has two parts: a small transport game that fills the first screen, and a résumé that slides over it. In the game, cargo, passengers and private-jet customers drop onto cities. Pick one, then send it by train (cheap, slow) or plane (fast, costly) to get it there in time. Trains follow the real Class I rail network. Planes fly the great circle.
 
 **[Open the site](https://jkyyang.github.io)**
 
@@ -38,8 +38,8 @@ The design rules are in [DESIGN.md](DESIGN.md).
 |---|---|
 | `public/art/` vehicles and scenery | `python3 scripts/draw_vehicles.py` |
 | `public/art/orders/` cargo and people | `python3 scripts/draw_orders.py` |
-| `public/art/stamps/` city stamps | `python3 scripts/stamps/draw.py` |
 | `public/rail/` map and network | `python3 scripts/build_rail_network.py <VisNARN>/public/data <Natural Earth folder>` |
+| `public/rail/` map pictures | `node scripts/build_map_pictures.mjs`, after the network script |
 | The [GitHub profile](https://github.com/jkyyang) banner and buttons | `node scripts/build_profile_banner.mts <profile repo>` |
 
 ## Sources

@@ -96,25 +96,11 @@
 }
 
 /* The pay rises from the city it was earned in. */
-/* On arrival the city's stamp comes down on the map and the pay rises from it. */
-.arrival {
-  position: absolute;
-  z-index: 990;
-  pointer-events: none;
-}
-
-.arrival img {
-  position: absolute;
-  max-width: none;
-  width: calc(128px * var(--zoom));
-  transform: translate(-50%, -50%) rotate(-9deg);
-  animation: press 2.8s forwards;
-}
-
 .paid {
   position: absolute;
-  bottom: calc(72px * var(--zoom));
-  left: -100px;
+  z-index: 990;
+  margin-left: -100px;
+  pointer-events: none;
   width: 200px;
   text-align: center;
   font-size: calc(30px * var(--zoom));
@@ -123,42 +109,6 @@
   -webkit-text-stroke: 6px theme("colors.ink");
   paint-order: stroke fill;
   animation: rise 2.8s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
-}
-
-.home {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  width: calc(116px * var(--zoom));
-  font-size: calc(15px * var(--zoom));
-  font-weight: 600;
-  line-height: 1.15;
-  text-align: center;
-  transform: translate(-50%, calc(-50px * var(--zoom)));
-}
-
-.passport {
-  position: absolute;
-  top: calc(100% + 14px);
-  left: 16px;
-  right: 16px;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
-  gap: 6px;
-}
-
-.passport li {
-  animation: collect 0.5s 1.6s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
-}
-
-.passport li:nth-child(3n + 1) {
-  rotate: -5deg;
-}
-
-.passport li:nth-child(3n) {
-  rotate: 4deg;
 }
 
 @keyframes draw {
@@ -200,16 +150,6 @@ button:focus-visible {
 /* The game: one screen. On a wide screen the name sits in the Pacific, on a tall one above the map. */
 .game {
   --ground: clamp(64px, 13svh, 150px);
-}
-
-.stage::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 40;
-  background: theme("colors.ink");
-  opacity: var(--dim, 0);
-  pointer-events: none;
 }
 
 .game-side {
@@ -271,18 +211,6 @@ button:focus-visible {
     height: auto;
   }
 
-  .passport {
-    position: static;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    width: min(19vw, 420px);
-  }
-
-  .home {
-    width: calc(150px * var(--zoom));
-    font-size: calc(17px * var(--zoom));
-    transform: translate(-50%, calc(-64px * var(--zoom)));
-  }
-
   .ticket-place {
     left: var(--left);
     top: var(--top);
@@ -292,6 +220,17 @@ button:focus-visible {
 }
 
 /* An order falls from above the screen, lands, and squashes a little. */
+.ground,
+.ground img {
+  position: absolute;
+  max-width: none;
+}
+
+.ground {
+  inset: 0;
+  will-change: transform;
+}
+
 .order {
   position: absolute;
   transform: translate(-50%, -96%);
@@ -345,15 +284,6 @@ button:focus-visible {
   box-shadow: 0 6px 0 #aab4c3;
   transform-origin: var(--from-x, 50%) var(--from-y, 0);
   animation: open 0.38s cubic-bezier(0.2, 1.25, 0.35, 1);
-}
-
-.ticket-stamp {
-  position: absolute;
-  top: -30px;
-  right: -20px;
-  width: 92px;
-  transform: rotate(7deg);
-  animation: press-small 0.45s 0.2s cubic-bezier(0.3, 0, 0.4, 1) backwards;
 }
 
 .ticket .flap {
@@ -438,41 +368,6 @@ button:focus-visible {
   }
 }
 
-@keyframes press {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) rotate(-24deg) scale(2.4);
-    animation-timing-function: cubic-bezier(0.6, 0, 1, 0.7);
-  }
-  11% {
-    opacity: 1;
-    transform: translate(-50%, -50%) rotate(-9deg) scale(0.93);
-  }
-  16%,
-  82% {
-    opacity: 1;
-    transform: translate(-50%, -50%) rotate(-9deg);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) rotate(-9deg);
-  }
-}
-
-@keyframes press-small {
-  from {
-    opacity: 0;
-    transform: rotate(-12deg) scale(2);
-  }
-}
-
-@keyframes collect {
-  from {
-    opacity: 0;
-    transform: scale(0.2);
-  }
-}
-
 @keyframes hold {
   from {
     transform: translateY(-5%);
@@ -493,26 +388,9 @@ button:focus-visible {
   .route,
   .fade,
   .ticket,
-  .ticket-stamp,
-  .passport li,
   .order img,
   .order-shadow,
   .order[aria-pressed="true"] img {
     animation: none;
-  }
-}
-
-@media (max-width: 700px) and (max-aspect-ratio: 5/4) {
-  .home {
-    width: 80px;
-    font-size: 14px;
-    transform: translate(-50%, -34px);
-  }
-}
-
-@media (max-height: 480px) {
-  .passport li:nth-child(n + 9),
-  .home {
-    display: none;
   }
 }

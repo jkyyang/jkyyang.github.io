@@ -8,7 +8,6 @@ import { useEffect, useRef, type ReactNode } from "react";
  */
 export function Modules({ game, children }: { game: ReactNode; children: ReactNode }) {
   const stage = useRef<HTMLDivElement>(null);
-  const inner = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const box = stage.current!;
@@ -25,10 +24,8 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     const jump = (top: number) => window.scrollTo({ top, behavior: "instant" });
 
     const show = () => {
-      const share = Math.min(1, window.scrollY / height());
-      box.inert = share > 0.99;
-      if (!still.matches) inner.current!.style.transform = `scale(${1 - 0.07 * share})`;
-      box.style.setProperty("--dim", String(0.55 * share));
+      const hidden = window.scrollY > height() * 0.99;
+      if (box.inert !== hidden) box.inert = hidden;
     };
 
     const go = (top: number) => {
@@ -155,9 +152,7 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
   return (
     <>
       <div ref={stage} id="game" className="stage sticky top-0 h-svh overflow-hidden bg-ink outline-none">
-        <div ref={inner} className="h-full">
-          {game}
-        </div>
+        {game}
       </div>
       <div className="relative z-10 bg-white">{children}</div>
     </>
