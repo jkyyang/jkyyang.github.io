@@ -10,8 +10,9 @@
 }
 
 .board {
-  overflow-x: clip;
-  overflow-y: clip;
+  overflow: clip;
+  scroll-margin-top: var(--bar, 0px);
+  outline: none;
   padding-inline: clamp(20px, 4vw, 80px);
 }
 
@@ -60,15 +61,15 @@
   text-wrap: balance;
 }
 
-.place a {
+.about p a {
   display: inline-block;
-  margin-block: -0.65em;
-  padding-block: 0.65em;
+  margin-block: -0.9em;
+  padding-block: 0.9em;
   font-weight: 600;
   color: var(--line);
 }
 
-.place a:hover {
+.about p a:hover {
   color: #0e1a30;
 }
 
@@ -88,8 +89,24 @@
   color: #4d586b;
 }
 
+.keywords ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.28em;
+}
+
 .keywords li {
   font-weight: 500;
+}
+
+@media (min-width: 360px) {
+  .keywords li {
+    white-space: nowrap;
+  }
+}
+
+.keywords li:not(:last-child)::after {
+  content: ",";
 }
 
 /* A closed station is quieter, never unreadable. */
@@ -255,16 +272,73 @@
 
 /* Wide: the axis runs across, with work above the tracks and study below. */
 @media (min-width: 1200px) {
+  .board {
+    display: grid;
+    min-height: calc(100svh - var(--bar, 0px));
+    align-items: center;
+  }
+
   .plan {
     --unit: calc(100cqw / 900);
     container-type: inline-size;
-    padding-block: clamp(56px, 5vw, 96px);
+    padding-block: 1.1em 0.8em;
+    font-size: clamp(14.5px, min(1.2vw, 1.9svh), 26px);
+    line-height: 1.4;
+  }
+
+  .plan h2 {
+    font-size: clamp(1.875rem, min(3vw, 5svh), 3.5rem);
+  }
+
+  .about > img {
+    height: 2.9em;
+    margin-bottom: 0.55em;
+  }
+
+  .about > .wideCrest {
+    width: 9em;
+  }
+
+  .above .about {
+    padding-right: 0.7em;
+  }
+
+  .about > p {
+    margin-top: 0.15em;
+  }
+
+  .keywords {
+    gap: 0.3em;
+    margin-top: 0.6em;
+    font-size: max(14px, 0.95em);
+  }
+
+  .keywords > div {
+    grid-template-columns: 4em 1fr;
+  }
+
+  /* Room to the side here, so the crest stands beside the text. */
+  .below .about {
+    display: grid;
+    grid-template-columns: 3.8em 1fr;
+  }
+
+  .below .about > * {
+    grid-column: 2;
+  }
+
+  .below .about > img {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    margin: 0.2em 0 0;
+    height: 3.2em;
+    max-width: 3.2em;
   }
 
   .above,
   .below {
     --unit: calc(100cqw / 900);
-    --gap: 1.5em;
+    --gap: 1.2em;
     position: relative;
   }
 
@@ -290,7 +364,7 @@
     grid-area: 1 / 1;
     width: calc(var(--width) * var(--unit));
     margin-left: calc(var(--at) * var(--unit));
-    padding-inline: 1.1em;
+    padding-inline: 1.1em 0.4em;
   }
 
   .back {
@@ -366,7 +440,7 @@
     position: relative;
     z-index: 1;
     aspect-ratio: 900 / 132;
-    margin-top: 1.5em;
+    margin-top: 1.2em;
   }
 
   .tracks > svg {

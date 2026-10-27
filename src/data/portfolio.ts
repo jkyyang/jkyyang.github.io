@@ -4,7 +4,7 @@ export interface Project {
   detail: string;
   technologies: string;
   /** Where it was made or is used. The logo is a file in public/crests. */
-  credit?: { text: string; logo: string };
+  credit?: { text: string; logo: string; person?: { name: string; url?: string } };
   image: { src: string; width: number; height: number; alt: string };
   links: { label: string; url: string }[];
 }
@@ -14,9 +14,9 @@ export const projects: Project[] = [
     title: "VisNARN",
     summary: "A route planner for the North American rail network.",
     detail:
-      "Type a start and a destination and it finds a route over real track, shows which railroads carry it, and offers alternatives with fewer interchanges or a shorter distance. The map at the top of this page is a small version of it.",
+      "Type a start and a destination and it finds a route over real track, shows which railroads carry it, and offers alternatives with fewer interchanges or a shorter distance. The game at the top of this page runs on the same tracks.",
     technologies: "TypeScript, Node.js, PostgreSQL, Vercel",
-    credit: { text: "Used at Procor (UTLX, Marmon Rail)", logo: "procor.svg" },
+    credit: { text: "Used at Procor (UTLX, Marmon Rail)", logo: "procor.svg", person: { name: "Michael Whang", url: "https://www.linkedin.com/in/mwhang/" } },
     image: {
       src: "/images/visnarn.webp",
       width: 1350,

@@ -1,10 +1,11 @@
-"""Draw the trains, the airliners and the scenery of the homepage's first screen.
+"""Draw the trains, the planes and the scenery of the homepage's first screen.
 
 Usage: python3 scripts/draw_vehicles.py
 Writes public/art/vehicles/<id>.svg and public/art/scenery/<layer>.svg.
 
 Everything faces right. Trains are 4200 x 130 units, wheels on y=109, about 20 units to the metre, and long enough to
-cross an ultra-wide screen. Airliners are 1100 x 260. Scenery tiles are 1600 x 200 and repeat without a seam.
+cross an ultra-wide screen; freight trains mix shared cars from STOCK. Planes are 1100 x 260, and private jets fill
+about 60% of that. Scenery tiles are 1600 x 200 and repeat without a seam.
 Liveries follow the real vehicles, without their logos.
 """
 import math
@@ -438,6 +439,204 @@ dome_pane = (path("M0 8q1-8 9-8h23q8 0 9 8v26H0z", "#7fa6c4") + path("M0 8q1-8 9
 train("rocky", rocky_loco, [rocky_coach], 372, 520,
       extra=GLAZE + define("bogie", bogie()) + define("low", pane(26, 14)) + define("dome", dome_pane), top=36, first=1)
 
+# ---------------------------------------------------------------- freight trains
+
+# Round tanks: light catches the shoulder, the belly is dark, and the ballast throws a little back.
+BARREL = gradient("barrel", (0, "#000", .12), (.1, "#fff", .12), (.19, "#fff", .5), (.24, "#fff", .46), (.36, "#fff", .12), (.54, "#000", 0), (.86, "#000", .36), (1, "#000", .18))
+
+
+def freight_truck():
+    """A three-piece truck: cast side frame with two openings, roller bearings and a nest of springs. Centred on x=0."""
+    frame = "M-27 96q0-4 4-4h7l8-5H8l8 5h7q4 0 4 4v5h-8l-4-3-6 8q-1 1.500-3 1.500H-6q-2 0-3-1.500l-6-8-4 3h-8z"
+    return (wheel(-18, 9.1) + wheel(18, 9.1) + path(frame, "#4b4a4c") + path("M-14 95l6-3v9zM14 95l-6-3v9z", "#1b1d22")
+            + line("M-15 91.500l8-4.500H7l8 4.500", "#85858a", .9) + rect(-6, 89, 12, 6, "#5f5d5e", 1) + rect(-6, 95, 12, 9, "#1b1d22")
+            + line("M-5.500 97h11m-11 2h11m-11 2h11m-11 2h11", "#77777b", 1)
+            + "".join(circle(x, RAIL - 9.1, 4, "#6d6c6e") + circle(x, RAIL - 9.1, 1.6, "#26282d") for x in (-18, 18)))
+
+
+def ladder(x, y0, y1, color, w=8):
+    rungs = "".join(f"M{x} {y}h{w}" for y in range(y0 + 4, y1, 6))
+    return line(f"M{x} {y0}V{y1}M{x + w} {y0}V{y1}{rungs}", color, 1.1)
+
+
+def couplers(w):
+    return rect(-1, 91, 16, 4, "#23262c", 1) + rect(w - 15, 91, 16, 4, "#23262c", 1)
+
+
+def strips(xs, y, h, color="#e8b63a", w=1.8):
+    """Reflective strips along a car's side."""
+    return path("".join(f"M{x} {y}h{w}v{h}h-{w}z" for x in xs), color)
+
+
+def tank_car(w, shell, pressure=False, trim="#2b2e34", rail="#3a3e45", mark="#e8b63a", stencil="#e9ecef", top=26):
+    """A tank car. General service cars slope to a bottom outlet under a wide top platform; pressure cars are smooth,
+    with every valve inside one bonnet and nothing underneath."""
+    a, b, mid, low = 17, w - 17, w // 2, 88
+    drop = 0 if pressure else 2
+    hull = (f"M{a + 17} {top + drop}L{mid} {top}L{b - 17} {top + drop}C{b - 4} {top + drop} {b} 42 {b} 57S{b - 4} {low - drop} {b - 17} {low - drop}"
+            f"L{mid} {low}L{a + 17} {low - drop}C{a + 4} {low - drop} {a} 72 {a} 57S{a + 4} {top + drop} {a + 17} {top + drop}z")
+    centres = (46, w - 46)
+    sills = "".join(rect(x - 44, 86, 88, 6, trim, 1) + rect(x - 14, 91, 28, 3, "#1b1d22") for x in centres)
+    saddles = "".join(path(f"M{x - 13} 90V76q0-9 13-9t13 9v14z", "#000", opacity=.2) + path(f"M{x - 10} 90V77q0-7 10-7t10 7v13z", trim)
+                      + rect(x - 3, 75, 6, 12, "#fff", 2, opacity=.14) for x in centres)
+    ends = (line(f"M3 86V64H12M8 86V64M{w - 3} 86V60H{w - 12}M{w - 8} 86V60M3 75H9M{w - 3} 73H{w - 9}", rail, 1.2)
+            + circle(w - 5, 66, 5, "none", stroke=rail, stroke_width=1.3) + circle(w - 5, 66, 1.2, rail)
+            + line(f"M4 88v10h9m-9-4h9M{w - 4} 88v10h-9m9-4h-9", rail, 1.2))
+    if pressure:
+        fittings = (rect(mid - 12, 14, 24, 13, shell, 3) + rect(mid - 12, 14, 24, 13, "url(#barrel)", 3) + rect(mid - 14, 12, 28, 3, trim, 1.5)
+                    + rect(mid - 34, 24, 68, 2.4, trim) + line(f"M{mid - 33} 24V10h20m46 14V10h-20M{mid - 33} 17h18m48 0h-18", rail, 1.2))
+        outlet = ""
+    else:
+        fittings = (rect(mid - 20, 13, 21, 12, trim, 1.5) + rect(mid - 22, 11.5, 25, 2.6, rail, 1) + rect(mid + 9, 17, 12, 8, trim, 1.5) + rect(mid + 7, 15.5, 16, 2, rail, 1)
+                    + line(f"M{mid - 13} 11v-3m5 3v-3m18 7v-3", rail, 1.6) + rect(mid - 38, 23.5, 76, 2.6, trim)
+                    + line(f"M{mid - 37} 24V8h20m54 16V8h-20M{mid - 37} 16h16m58 0h-12", rail, 1.2))
+        outlet = path(f"M{mid - 9} 87h18l-4 8h-10z", trim) + rect(mid - 3, 94, 6, 6, "#1b1d22", 1) + line(f"M{mid - 30} 94h60m-60-4v6m60-6v6", rail, 1.3)
+    placards = "".join(path(f"M{x} 69l5.500 5.500-5.500 5.500-5.500-5.500z", "#f3f4f5") + path(f"M{x} 70.800l3.700 3.700-3.700 3.700-3.700-3.700z", "#c9362f") for x in (a + 52, b - 52))
+    data = path(f"M{b - 88} 58h24v1.600h-24zm0 3.400h24v1.600h-24zm0 3.400h16v1.600h-16zM{a + 64} 56h30v3.200h-30zm0 5.600h20v1.800h-20z", stencil, opacity=.6)
+    step = (b - a - 40) / 7
+    skin = (rect(a, top - 2, b - a, 68, shell) + data + strips([round(a + 19 + step * i) for i in range(8)], 44, 8, mark)
+            + line("".join(f"M{x} {top}V{low}" for x in range(a + 64, b - 40, 58)), "#000", .8, opacity=.22)
+            + line("".join(f"M{x + .9} {top}V{low}" for x in range(a + 64, b - 40, 58)), "#fff", .5, opacity=.16)
+            + rect(a, top, b - a, low - top, "url(#barrel)")
+            + line(f"M{a + 17} {top}q-7 31 0 62M{b - 17} {top}q7 31 0 62", "#000", 1.1, opacity=.35))
+    return (couplers(w) + sills + "".join(use("truck", x) for x in centres) + outlet + clip(f"tank{w}", hull, skin) + saddles + placards + fittings
+            + ladder(mid - 4, 25, 98, rail) + ends)
+
+
+def stack_car(well, lower, upper, long_top=False):
+    """A well car with two containers. The lower one sits down between the trucks; a long one overhangs on top."""
+    def box(x, y, w, color, ribs, dark):
+        return (rect(x, y, w, 47, color) + use(ribs, x, y) + rect(x, y, w, 2.4, "#fff", opacity=.28) + rect(x, y + 44, w, 3, "#000", opacity=.24)
+                + rect(x, y, 4, 47, "#000", opacity=.2) + rect(x + w - 4, y, 4, 47, "#000", opacity=.2)
+                + "".join(rect(cx, cy, 5, 3, dark) for cx in (x, x + w - 5) for cy in (y, y + 44))
+                + rect(x + w - 44, y + 9, 26, 2, "#fff", opacity=.6) + rect(x + w - 44, y + 13, 17, 2, "#fff", opacity=.6))
+    top = box(10, 5, 320, upper, "ribs53", "#22262c") if long_top else box(48, 5, 244, upper, "ribs40", "#22262c")
+    side = "M0 82H38L46 76H294L302 82H340V91H304L294 102H46L36 91H0z"
+    return (couplers(340) + use("truck", 27) + use("truck", 313) + box(48, 52, 244, lower, "ribs40", "#22262c") + top
+            + clip("well" + lower[1:], side, rect(0, 74, 340, 30, well) + rect(46, 76, 248, 2, "#fff", opacity=.35) + rect(0, 96, 340, 7, "#000", opacity=.2)
+                   + line("".join(f"M{x} 78V102" for x in range(76, 290, 38)), "#000", 1, opacity=.25))
+            + strips(range(62, 290, 44), 88, 3, "#f0f1f2", 12) + line("M6 82V70h14M334 82V70h-14M6 76h12M334 76h-12", "#4a4e55", 1.2))
+
+
+def hopper_car(color, accent="#4a4e55"):
+    """A covered hopper: curved smooth sides, sloping ends in an open frame, three discharge gates and roof hatches."""
+    w = 344
+    side = "M16 19H328C332 42 322 60 296 80H48C22 60 12 42 16 19z"
+    bays = "".join(path(f"M{x} 79h78l-25 20h-28z", color) + path(f"M{x} 79h78l-25 20h-28z", "#000", opacity=.26) + rect(x + 22, 97, 34, 4, accent, 1)
+                   + line(f"M{x + 39} 80V97", "#000", .8, opacity=.3) for x in (52, 133, 214))
+    end = (path("M10 20h5v66h-5z", color) + path("M10 20h5v66h-5z", "#000", opacity=.2) + line("M14 42L46 84M14 60l20 24", accent, 1.8) + ladder(3, 22, 98, accent, 7))
+    hatches = "".join(rect(x, 12.5, 26, 3.5, accent, 1.5) for x in range(40, 300, 48))
+    return (couplers(w) + rect(2, 84, 340, 5, accent, 1) + use("truck", 42) + use("truck", 302) + bays + end + f'<g transform="matrix(-1 0 0 1 {w} 0)">{end}</g>'
+            + hatches + rect(12, 15.5, 320, 1.6, accent) + line("".join(f"M{x} 15v4" for x in range(20, 330, 24)), accent, 1)
+            + clip("hopper" + color[1:], side, rect(10, 17, 324, 66, color) + seams((98, 172, 246), 19, 82) + rect(10, 19, 324, 62, "url(#shade)")
+                   + rect(10, 19, 324, 3, "#fff", opacity=.35)) + strips(range(66, 290, 42), 70, 8))
+
+
+def box_car(color, roof="#c3c9ce"):
+    """A 60-foot boxcar: outside posts, a pair of ribbed plug doors, end ladders and a deep side sill."""
+    w = 360
+    posts = "".join(f"M{x} 17V88" for x in (*range(24, 130, 15), *range(236, 344, 15)))
+    doors = "".join(rect(x, 20, 46, 66, color) + rect(x, 20, 46, 66, "#fff", opacity=.07) + rect(x, 20, 46, 66, "none", stroke="#000", stroke_opacity=.45, stroke_width=1)
+                    + line("".join(f"M{x + 3} {y}h40" for y in range(26, 84, 6)), "#000", 1, opacity=.2)
+                    + line(f"M{x + 12} 24v58m22-58v58", "#d9dde1", 1, opacity=.75) for x in (134, 181))
+    return (couplers(w) + rect(4, 88, 352, 4, "#23262c") + use("truck", 48) + use("truck", 312) + path("M86 90H274L262 98H98z", "#2b2e34")
+            + rect(8, 13, 344, 76, color) + line(posts, "#000", 1.8, opacity=.24) + line(posts.replace("17V", "17.500V"), "#fff", .7, opacity=.2, transform="translate(-1.6)")
+            + doors + rect(128, 85.5, 104, 2.5, "#2b2e34") + rect(8, 13, 344, 76, "url(#shade)") + rect(6, 11.5, 348, 4, roof, 1)
+            + ladder(10, 18, 92, "#d9dde1", 7) + ladder(343, 18, 92, "#d9dde1", 7) + strips((40, 86, 270, 316), 76, 8))
+
+
+def six_axle_truck(tone, x):
+    """The locomotive's three-axle truck: a long cast frame, coil springs and a brake cylinder over each end."""
+    frame = "M-56 97v-7q0-3 3-3H53q3 0 3 3v7h-6l-4 4h-9l-5-5H9l-4 5h-10l-4-5h-23l-5 5h-9l-4-4z"
+    return at(x, "".join(wheel(a, 10.5) for a in (-41, 0, 41)) + path(frame, tone) + rect(-56, 87, 112, 1.6, "#fff", opacity=.3)
+              + "".join(rect(a - 5, 94, 10, 9, tone, 2) + rect(a - 5, 94, 10, 9, "#000", 2, opacity=.18) + circle(a, 98.5, 2.4, "#1f2228") for a in (-41, 0, 41))
+              + "".join(rect(a, 90, 8, 9, "#1f2228", 1) + line(f"M{a} 92h8m-8 2.500h8m-8 2.500h8", "#8a8e95", 1) for a in (-28, -14, 13, 27))
+              + rect(-50, 83.5, 20, 5, tone, 2) + rect(30, 83.5, 20, 5, tone, 2))
+
+
+def hood_unit(paint, wing, sill, stripe, rail="#eef0f2", truck="#3f434a", tank="#4d5157", nose_rail=None, shadow="#000"):
+    """A GE ES44-style freight locomotive. `paint` covers hood, cab and nose; `wing` is the overhanging radiator;
+    `shadow` tints the shading, because plain black turns yellow paint olive."""
+    shape = "M20 77V34H122V18H318V13q0-3 4-3h48q4 0 6 3L390 41 421 46q6 1 7 6L431 77z"
+    seam = "".join(f"M{x} 42V77" for x in range(132, 316, 15)) + "M122 40H318M318 12V77M384 42V77"
+    vents = "".join(rect(x, y, w, h, "#000", 1, opacity=.42) + line("".join(f"M{x + 1} {y + 2 + i * 2.4:.1f}h{w - 2}" for i in range(int((h - 2) / 2.4))), "#fff", .6, opacity=.22)
+                    for x, y, w, h in ((196, 23, 22, 14), (262, 22, 14, 16), (280, 22, 14, 16), (28, 52, 7, 22), (39, 52, 7, 22), (50, 52, 7, 22), (68, 46, 14, 28), (90, 46, 9, 12),
+                                       (322, 62, 18, 12)))
+    mesh = path("M28 35H60V46H34zM64 35H96L92 46H64z", "#000", opacity=.5)
+    radiator = (path("M10 23L17 14H116L126 23V31L114 39H22L10 31z", wing) + path("M10 23L17 14H116L126 23z", "#fff", opacity=.16) + path("M10 31L22 39H114L126 31z", "#000", opacity=.35)
+                + line("M50 14v17M86 14v17", "#000", .8, opacity=.35))
+    cab = (path("M330 22H352V40H328V24zM355 22H366V40H355z", INK) + path("M335 22h7l-6 18h-6v-5zM358 22h3l-5 16v-10z", "#fff", opacity=.22)
+           + path("M370 21l5-1 12 21h-15z", INK) + path("M373 23l2-.5 9 16h-4z", "#8ea6bd", opacity=.55) + rect(326, 20, 42, 1.6, "#000", opacity=.35)
+           + rect(366, 11.5, 9, 6, "#16191f", 1) + circle(424, 53, 2, "#fff") + circle(425, 58, 2, "#ffe9b0") + line("M396 47V77", "#000", .8, opacity=.25))
+    roof = (rect(150, 13, 20, 6, "#33373d", 1) + rect(214, 14, 9, 5, "#33373d", 1) + rect(228, 15, 62, 3.5, "#33373d", 1) + rect(334, 7, 26, 4, "#c9ced3", 2)
+            + line("M306 18v-7m-4 0h9m-8-2h6", "#5d6169", 1.4))
+    bolts = "".join(circle(x, 80, .9, "#f2c14b") for x in range(40, 420, 38))
+    tank_part = (path("M146 84H296L288 103q-1 2-4 2H160q-3 0-5-2l-9-11z", tank) + rect(148, 85, 146, 1.4, "#fff", opacity=.25) + path("M150 96H291L288 103q-1 2-4 2H160q-3 0-5-2z", "#000", opacity=.2)
+                 + "".join(rect(x, 85, 46, 11, "#8b8f95", 5.5) + rect(x + 3, 87, 40, 2, "#fff", 1, opacity=.4) for x in (170, 222)))
+    front = nose_rail or rail
+    steps = (path("M404 83h28v4l-6 17h-20z", "#1d2025") + path("M4 83h20v21H8z", "#1d2025") + line("M408 88h17m-17 5h15m-15 5h13M7 88h14m-13 5h13m-13 5h13", "#dfe3e7", 1.3)
+             + path("M424 85h11l6 18q0 4-4 4h-19z", "#2a2d33") + line("M427 90l5 13", "#5d6169", 1.2) + rect(434, 90, 11, 5, "#1c2129", 1.5) + rect(-1, 90, 10, 5, "#1c2129", 1.5))
+    rails = (line("M28 77V58M54 77V58M80 77V58M106 77V58M132 77V58M158 77V58M184 77V58M210 77V58M236 77V58M262 77V58M288 77V58M28 58H292l12-10h12M28 67H290", rail, 1.1)
+             + line("M6 100V62q0-3 3-3h9M14 77V60", front, 1.5) + line("M403 100l4-22V62q0-3 3-3h4M430 78V60q0-3 3-3h2q3 0 3 3v18", front, 1.5))
+    hood_shade = gradient("hoodshade", (0, "#fff", .3), (.2, "#fff", .08), (.45, shadow, 0), (1, shadow, .24))
+    return (hood_shade + rect(24, 82, 390, 5, "#171a1f") + tank_part + six_axle_truck(truck, 88) + six_axle_truck(truck, 352) + steps + roof
+            + clip("hood", shape, paint + rect(20, 9, 412, 68, "url(#hoodshade)")) + mesh + line(seam, "#000", .8, opacity=.28) + vents + radiator + cab
+            + rect(3, 77, 434, 7, sill) + rect(3, 77, 434, 2.6, stripe) + bolts + circle(432, 74, 2.6, "#fff") + circle(432, 74, 2.6, "none", stroke="#2a2d33", stroke_width=1) + rails)
+
+
+UNIT = 446
+
+
+def freight(name, loco, units, order, cars):
+    """One or two locomotives at the right edge, then the cars named in `order`, repeated until the strip is full."""
+    x, i, body = WIDTH - 2 - UNIT * units, 0, "".join(use("unit", WIDTH - 2 - UNIT * (n + 1)) for n in range(units))
+    while x > 0:
+        x -= cars[order[i % len(order)]][0]
+        body = use(order[i % len(order)], x) + body
+        i += 1
+    ribs = "".join(define(f"ribs{n}", line("".join(f"M{x} 3v41" for x in range(8, w - 4, 7)), "#000", 2, opacity=.13)
+                          + line("".join(f"M{x} 3v41" for x in range(10, w - 4, 7)), "#fff", .8, opacity=.16)) for n, w in ((40, 244), (53, 320)))
+    defs = (SHADE + BARREL + define("truck", freight_truck()) + ribs + define("unit", loco)
+            + "".join(define(key, cars[key][1]) for key in sorted(set(order))))
+    save("vehicles", name, f"{WIDTH} 130", f"<defs>{defs}</defs>{body}")
+
+
+SLATE_BLUE, OXIDE, FOREST, STEEL_GREY, TTX = "#2f567f", "#8f3b30", "#2f6b4d", "#a9b1b8", "#dba23a"
+STOCK = {
+    "oil": (366, tank_car(366, "#23262b")),
+    "acid": (300, tank_car(300, "#2b2f35", top=32)),
+    "gas": (398, tank_car(398, "#eef1f3", pressure=True, trim="#aab2b9", rail="#6b727a", mark="#d8483f", stencil="#3a3e45", top=24)),
+    "resin": (344, hopper_car("#c9ced2")),
+    "grain": (344, hopper_car("#9aa3a8")),
+    "stack": (340, stack_car(TTX, SLATE_BLUE, OXIDE)),
+    "stack2": (340, stack_car(TTX, FOREST, "#e6e9eb", long_top=True)),
+    "stack3": (340, stack_car("#7a3f35", STEEL_GREY, SLATE_BLUE, long_top=True)),
+    "box": (360, box_car("#7d3a2f")),
+    "box2": (360, box_car("#2d4d78")),
+}
+
+# CN: red-orange cab and nose, a pale slanted band, black hood.
+CN_RED, CN_BLACK = "#d5392a", "#23262b"
+freight("cn", hood_unit(rect(0, 0, 440, 80, CN_BLACK) + path("M306 0H440V80H240z", "#ece8df") + path("M334 0H440V80H268z", CN_RED),
+                        CN_BLACK, "#1d2025", "#e9a43a"), 2, ("oil", "oil", "gas", "stack", "stack2", "resin", "box", "acid", "oil"), STOCK)
+
+# CPKC: red with a white sill line; the radiator end is black behind a yellow slash.
+CP_RED = "#c1121f"
+freight("cpkc", hood_unit(rect(0, 0, 440, 80, CP_RED) + path("M0 0H140L104 80H0z", "#f0c02f") + path("M0 0H126L90 80H0z", "#1f2227"),
+                          "#26292f", "#1d2025", "#f4f6f8"), 1, ("grain", "resin", "oil", "gas", "acid", "stack3", "stack", "box", "oil"), STOCK)
+
+# BNSF: orange under a black roof, with yellow lines along the hood and the sill.
+BN_ORANGE, BN_YELLOW, BN_BLACK = "#ee5f22", "#f2b632", "#1f2024"
+freight("bnsf", hood_unit(rect(0, 0, 440, 80, BN_ORANGE) + rect(100, 0, 218, 34, BN_BLACK) + rect(100, 34, 218, 6, BN_YELLOW) + path("M20 70H440V80H20z", BN_YELLOW) + path("M384 40L394 46 428 50V46L388 38z", BN_BLACK),
+                          BN_BLACK, BN_BLACK, "#2a2b30", rail="#2a2b30", truck="#8a8275", tank="#8f8d86", nose_rail="#f4f6f8", shadow="#7a2200"),
+        2, ("stack2", "stack", "stack3", "oil", "gas", "box2", "resin", "oil", "acid"), STOCK)
+
+# Union Pacific: yellow under a grey roof, red lines at the roof edge and the sill, grey running gear.
+UP_YELLOW, UP_GREY, UP_RED = "#f3b81f", "#80878d", "#c8322b"
+freight("up", hood_unit(rect(0, 0, 440, 80, UP_YELLOW) + path("M0 0H440V44L390 41 376 22H318V32H0z", UP_GREY) + path("M100 32H318V22H377l1 2.500H320.500V34.500H100z", UP_RED),
+                        "#6b7278", UP_GREY, UP_RED, rail="#e9ecef", truck="#8b9197", tank="#8b9197", shadow="#8a3a00"),
+        2, ("grain", "box", "oil", "oil", "stack", "stack3", "gas", "resin", "acid"), STOCK)
+
 # ---------------------------------------------------------------- airliners
 
 WHITE, ALLOY = "#f6f8fa", "#b4bec9"
@@ -522,16 +721,23 @@ def turbofan(x, y, r, length, paint, chevrons, dim=False):
     return core + body
 
 
-def airliner(name, frame, body=WHITE, paint="", fin=WHITE, tail="", engine=WHITE, tip=None, belly="", stabilizer=ALLOY, extra=""):
-    """`body`, `fin`, `engine`, `tip` are colours. `paint` is drawn on the hull and `tail` on the fin, in the same coordinates."""
+def airliner(name, frame, body=WHITE, paint="", fin=WHITE, tail="", engine=WHITE, tip=None, belly="", stabilizer=ALLOY, extra="", freighter=False):
+    """`body`, `fin`, `engine`, `tip` are colours. `paint` is drawn on the hull and `tail` on the fin, in the same coordinates.
+    A freighter has no cabin windows, one crew door and a large cargo door ahead of the wing."""
     f = FRAMES[frame]
     top, low = f["top"], f["low"]
     x0, x1, wy, step, high = f["cabin"]
+    entrances = f["doors"][:1] if freighter else f["doors"]
+    chevrons = f["chevrons"] and not freighter
     blocked = [(x - 5, x + w + 5) for x, _, w, _ in f["doors"]]
     panes = "".join(f"M{num(x)} {wy - high / 2:.1f}v{high}" for x in (x0 + i * step for i in range(int((x1 - x0) / step) + 1))
                     if not any(a < x < b for a, b in blocked))
     doors = "".join(rect(x, y, w, h, "none", 4, stroke="#1d2835", stroke_opacity=.5, stroke_width=1) + rect(x + w / 2 - 2, wy - 4, 4, 7, "#26323f", 2)
-                    for x, y, w, h in f["doors"])
+                    for x, y, w, h in entrances)
+    if freighter:
+        panes = ""
+        doors += (rect(836, top + 11, 98, 58, "none", 5, stroke="#1d2835", stroke_opacity=.55, stroke_width=1.2) + line(f"M838 {top + 17}h94", "#1d2835", .8, opacity=.4)
+                  + line("".join(f"M{x} {top + 65}v3" for x in range(846, 930, 11)), "#1d2835", 1.6, opacity=.5))
     ex, ey, er, el = f["engine"]
     cockpit = path(f["cockpit"], "#161c25") + path(f["cockpit"], "url(#glass)") + line(f["posts"], "#cfd6de" if frame != "a350" else "#3b4552", 1.4)
     pods = "".join(at(x, path("M24-3Q-6-6-24 1-4 6 24 4z", "#8792a0"), y) for x, y in f["track"])
@@ -548,7 +754,7 @@ def airliner(name, frame, body=WHITE, paint="", fin=WHITE, tail="", engine=WHITE
          + gradient("under", (0, "#c3ccd6", 1), (.55, "#a3aebb", 1), (1, "#76828f", 1))
          + gradient("edge", (0, "#fff", .1), (.35, "#fff", 0), (1, "#000", .14), across=True) + extra + "</defs>"
          + path(f"M{ex - 60} {low - 3}L{ex - 230} {low + 11}q-26 4-34 0L{ex - 210} {low - 4}z", "#7c8794")
-         + turbofan(*f["far"], engine, f["chevrons"], dim=True)
+         + turbofan(*f["far"], engine, chevrons, dim=True)
          + clip("finshape", f["fin"], rect(80, 0, 330, 200, fin) + tail + line(re.match(r"[^LQ]*L[\d. ]+", f["fin"]).group(), "#fff", 3, opacity=.3)
                 + rect(80, 0, 330, 200, "url(#edge)"))
          + hump + mast + keel
@@ -557,7 +763,7 @@ def airliner(name, frame, body=WHITE, paint="", fin=WHITE, tail="", engine=WHITE
          + line(panes, "#2c3948", 4.6, stroke_linecap="round") + doors + cockpit
          + path(f["tailplane"], stabilizer) + path(f["tailplane"], "url(#under)", opacity=.55)
          + path(f"M{ex - 38} {ey - er + 4}L{ex - 70} {ey - er - 5}H{ex - el - 20}V{ey - er + 14}z", "#a9b4c0")
-         + wing + turbofan(ex, ey, er, el, engine, f["chevrons"]))
+         + wing + turbofan(ex, ey, er, el, engine, chevrons))
 
 
 # Air Canada: white over a black belly, black engines and fin. The rondelle becomes a plain red ring.
@@ -679,6 +885,69 @@ airliner("sichuan", "a350", fin=CHILI, tip=CHILI, belly="#cfd6dd",
          paint=path("M1092 206C900 212 500 212 78 180V240H1092z", "#cfd6dd") + path("M968 192C760 190 520 189 420 176 340 164 290 150 262 136H60V190C300 198 620 200 968 192z", CHILI)
          + path("M930 199C700 206 400 205 78 192V195C400 209 700 210 930 199z", "#b3141c"),
          tail=circle(160, 86, 26, "#fff"))
+
+# ---------------------------------------------------------------- cargo planes
+
+# FedEx: white, with a purple rear body and fin behind a slanted orange edge.
+PURPLE, FEDEX_ORANGE = "#4d148c", "#f26a21"
+airliner("fedex", "787", freighter=True, fin=PURPLE, engine=WHITE,
+         paint=path("M70 130H280L352 240H70z", PURPLE) + path("M280 130H291L363 240H352z", FEDEX_ORANGE))
+
+# UPS: white, with a brown tail that runs forward along the roof and a gold line sweeping under it.
+BROWN, GOLD = "#3a2418", "#f5a81c"
+airliner("ups", "787", freighter=True, fin=BROWN, engine=WHITE,
+         paint=path("M70 130H740C600 144 420 160 306 240H70z", BROWN) + path("M800 134C640 150 470 178 360 240H300C400 164 560 146 740 134z", GOLD))
+
+# Cargojet: white with a red and a black line along the body; a black fin with fine lines, a gold ring and a red disc.
+airliner("cargojet", "787", freighter=True, fin="#14171d", engine=WHITE,
+         paint=line("M1096 190C1040 210 960 208 860 208H440C360 206 270 186 170 160", "#d3202f", 5) + line("M1096 197C1040 217 960 215 860 215H440C360 213 270 193 170 167", "#14171d", 4),
+         tail=line("".join(f"M90 {y}H200" for y in range(40, 150, 10)), "#cfd6de", 1.2, opacity=.55) + circle(178, 106, 28, "#14171d")
+         + circle(178, 106, 24, "none", stroke="#f0b429", stroke_width=4) + circle(178, 106, 16, "#d3202f"))
+
+
+# ---------------------------------------------------------------- private jets
+
+JET_HULL = ("M770 130C800 130 818 136 834 148L852 158C864 163 870 168 870 172C870 177 856 181 836 184C816 187 796 188 770 188"
+            "H470C420 188 370 181 320 169 290 161 262 153 241 147L237 139C258 133 300 130 350 130z")
+JET_FIN = "M392 131C366 129 350 124 340 114L290 50Q286 44 278 44H242Q236 44 238 50L262 140 330 150z"
+JET_WING = "M694 183C650 172 556 168 466 157L448 158C462 172 478 186 494 200C560 205 640 201 694 183z"
+
+
+def private_jet(name, body, stripe, second, window_rim, engine):
+    """A long-range business jet: T-tail, engines on the rear fuselage, eight big oval windows. About 60% of an airliner's length."""
+    windows_ = "".join(f'<ellipse cx="{x}" cy="151" rx="9" ry="7.5"/>' for x in range(492, 750, 34))
+    shines = "".join(f"M{x - 6} 148q3-3.500 8-3.500" for x in range(492, 750, 34))
+    cockpit = "M797 142L817 141 839 154.500Q840 157 836 157L801 155z"
+    far_tail = path("M284 52L226 66Q219 68 223 70L262 62 300 58z", "#7c8794")
+    near_tail = "M318 50L214 27Q203 25 197 28L252 55Q290 60 318 50z"
+    body_paint = (rect(230, 126, 650, 66, body) + line("M874 171C820 168 760 170 690 170H500C420 170 340 160 232 143", stripe, 3.4)
+                  + line("M874 176C820 173 760 175 690 175H500C420 175 340 165 232 148", second, 1.2))
+    save("vehicles", name, "1100 260",
+         "<defs>" + gradient("gloss", (0, "#000", .08), (.13, "#fff", .34), (.34, "#fff", .08), (.5, "#000", 0), (.8, "#000", .13), (1, "#000", .34))
+         + gradient("glass", (0, "#8ea6bd", .75), (.6, "#52677d", .3), (1, "#000", 0))
+         + gradient("under", (0, "#c3ccd6", 1), (.55, "#a3aebb", 1), (1, "#76828f", 1))
+         + gradient("edge", (0, "#000", .12), (.6, "#000", 0), (1, "#fff", .12), across=True) + "</defs>"
+         + at(0, far_tail + path("M560 184L640 196 610 207Q560 208 520 200z", "#7c8794")
+              + clip("finshape", JET_FIN, rect(230, 40, 170, 112, body) + line("M352 146L262 40", stripe, 3.4) + line("M344 146L254 40", second, 1.2)
+                     + rect(230, 40, 170, 112, "url(#edge)"))
+              + path("M600 187Q560 200 500 198 450 194 420 183z", body) + path("M600 187Q560 200 500 198 450 194 420 183z", "#000", opacity=.28)
+              + clip("hullshape", JET_HULL, body_paint + rect(230, 130, 650, 58, "url(#gloss)")
+                     + line("M848 130q8 28 0 58M788 130v58M470 130v58", "#000", .7, opacity=.14)
+                     + path("M300 158Q370 166 440 158 420 178 370 179 320 176 300 158z", "#000", opacity=.2))
+              + rect(757, 138, 23, 42, "none", 5, stroke=window_rim, stroke_opacity=.7, stroke_width=1.1)
+              + group(windows_, fill="#1b2431", stroke=window_rim, stroke_width=1.6) + line(shines, "#a9c1d6", 1.8, opacity=.7, stroke_linecap="round")
+              + path(cockpit, "#161c25", stroke=window_rim, stroke_width=1) + path(cockpit, "url(#glass)") + line("M819 142l3 15", "#cfd6de", 1.4)
+              + path(near_tail, "url(#under)") + line("M318 50L214 27", "#eef2f6", 1.8)
+              + turbofan(424, 143, 21, 114, engine, False)
+              + path(JET_WING, "url(#under)") + line("M500 193L470 164M520 191L640 189", "#5d6875", 1, opacity=.6)
+              + line("M694 183C650 172 556 168 466 157", "#eef2f6", 2.2)
+              + path("M468 157.500C452 154 442 142 435 121L427 120C429 140 436 152 448 159z", stripe), y=15))
+
+
+# White with a slim navy line, and midnight blue with a silver line.
+private_jet("jet-white", WHITE, "#1b2c54", "#9aa8b8", "#56667a", "#e8ecf1")
+private_jet("jet-navy", "#17213f", "#c9d2dc", "#7f8da3", "#c9d2dc", "#17213f")
+
 
 # ---------------------------------------------------------------- scenery: tiles that repeat every 1600 units
 

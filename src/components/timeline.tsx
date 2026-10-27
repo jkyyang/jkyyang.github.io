@@ -15,6 +15,8 @@ const HEIGHT = 132;
 const UPPER = 16;
 const WORK = 41;
 const STUDY = 99;
+/** The study line comes down the page margin. */
+const MARGIN = -19.5;
 
 const CARS = 3;
 const CAR = 26;
@@ -24,6 +26,8 @@ const COUPLED = CARS * PITCH;
 
 type Line = "work" | "study";
 type Point = [number, number];
+/** x, y, and how early the curve through it begins. */
+type Corner = [number, number, number?];
 
 /** "2026-01" or "2026-12-22" to units. An end date includes its month. A year alone is its middle. */
 function toUnits(date: string, edge: "start" | "end" = "start") {
@@ -33,15 +37,17 @@ function toUnits(date: string, edge: "start" | "end" = "start") {
 }
 
 /** A track through the corners, each eased into a curve. `at` gives the point a distance along it. */
-function lay(corners: Point[], ease = 14) {
-  const toward = (a: Point, b: Point, by: number): Point => {
+function lay(corners: Corner[]) {
+  const toward = (a: Corner, b: Corner, by: number): Point => {
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
     return [a[0] + ((b[0] - a[0]) * by) / length, a[1] + ((b[1] - a[1]) * by) / length];
   };
-  let d = `M${corners[0]}`;
-  const points: Point[] = [corners[0]];
+  const spot = ([x, y]: Corner): Point => [x, y];
+  let d = `M${spot(corners[0])}`;
+  const points: Point[] = [spot(corners[0])];
   for (let i = 1; i < corners.length - 1; i++) {
-    const corner = corners[i];
+    const corner = spot(corners[i]);
+    const ease = corners[i][2] ?? 14;
     const enter = toward(corner, corners[i - 1], ease);
     const leave = toward(corner, corners[i + 1], ease);
     d += `L${enter}Q${corner} ${leave}`;
@@ -50,7 +56,7 @@ function lay(corners: Point[], ease = 14) {
       points.push([mix(0), mix(1)]);
     }
   }
-  const last = corners[corners.length - 1];
+  const last = spot(corners[corners.length - 1]);
   points.push(last);
   d += `L${last}`;
 
@@ -103,8 +109,11 @@ function plan(experience: Entry[], education: Entry[]) {
     if (i && work[i - 1].y === WORK && work[i - 1].to > run.from) run.y = UPPER;
   });
 
-  const start: Point = [-400, STUDY];
-  const corners: Point[] = [start];
+  const start: Corner[] = [
+    [MARGIN, -1500],
+    [MARGIN, STUDY, 26],
+  ];
+  const corners: Corner[] = [...start];
   let y = STUDY;
   for (const run of work) {
     if (run.y !== y) corners.push([run.from - Math.abs(run.y - y), y], [run.from, run.y]);
@@ -124,9 +133,10 @@ function plan(experience: Entry[], education: Entry[]) {
     workEnd,
     studyEnd,
     junction: work[0].from - (STUDY - WORK),
-    /** The work track between the straights at its two ends: off the study line, up, and down again. */
-    branch: workTrack.d.replace(/^M[^L]*L/, "M").replace(/L[^L]*$/, ""),
-    tracks: { work: workTrack, study: lay([start, [studyEnd + 100, STUDY]]) },
+    /** The work track from where it leaves the study line to its last curve. */
+    branch: workTrack.d.replace(/^M[^L]*L[^L]*L/, "M").replace(/L[^L]*$/, ""),
+    approach: lay([...start, [studyEnd, STUDY]]).d,
+    tracks: { work: workTrack, study: lay([...start, [studyEnd + 100, STUDY]]) },
   };
 }
 
@@ -192,11 +202,12 @@ export function Timeline(props: { experience: Entry[]; education: Entry[]; today
           <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`}>
             {Array.from({ length: YEARS }, (_, i) => {
               const x = i * 100;
-              // Before the first job the ground over the study line belongs to its heading, and a post can stand on a year.
-              const top = x + 100 < drawing.workStart ? STUDY : (runs.find((run) => run.from === x)?.y ?? 0);
+              // A post can stand on a year. Before the first job the ground over the study line belongs to its heading.
+              const post = runs.find((run) => run.from === x && !run.again);
+              const top = x + 100 < drawing.workStart ? STUDY : post?.line === "work" ? post.y : 0;
               return (
                 <g key={i}>
-                  <path className={styles.tick} d={`M${x} ${top}V${HEIGHT}`} />
+                  <path className={styles.tick} d={`M${x} ${top}V${post?.line === "study" ? STUDY : HEIGHT}`} />
                   <text x={x + 6} y={HEIGHT - 3}>
                     {FIRST_YEAR + i}
                   </text>
@@ -205,7 +216,7 @@ export function Timeline(props: { experience: Entry[]; education: Entry[]; today
             })}
             <path className={`${styles.track} ${styles.work}`} d={drawing.branch} />
             <path className={`${styles.track} ${styles.work}`} d={`M${drawing.workStart} ${WORK}H${drawing.workEnd}`} />
-            <path className={`${styles.track} ${styles.study}`} d={`M-100 ${STUDY}H${drawing.studyEnd}`} />
+            <path className={`${styles.track} ${styles.study}`} d={drawing.approach} />
           </svg>
           {runs.map((run) => (
             <div
@@ -285,6 +296,12 @@ function Entries({ entries, runs }: { entries: Entry[]; runs: Plan["runs"] }) {
               <p className={styles.place}>{entry.url ? <a href={entry.url}>{entry.place}</a> : entry.place}</p>
               <p>{entry.dates}</p>
               {entry.advisor && <p>Advisor: {entry.advisor}</p>}
+              {entry.manager && (
+                <p>
+                  Manager:{" "}
+                  {entry.manager.url ? <a href={entry.manager.url}>{entry.manager.name}</a> : entry.manager.name}
+                </p>
+              )}
             </div>
             <div className={styles.keywords}>
               {entry.keywords.map((group) => (
@@ -346,6 +363,19 @@ function animate(step: (seconds: number) => boolean) {
 
 const close = (element: HTMLElement, closed: boolean) => element.toggleAttribute("data-closed", closed);
 
+/** Calls `look` whenever the board may have moved: scrolled, by anything on the page, or slid into view. */
+function watch(board: HTMLElement, look: (event?: Event) => void) {
+  const seen = new IntersectionObserver(() => look(new Event("scroll")), { threshold: [0, 0.25, 0.5, 0.75, 1] });
+  seen.observe(board);
+  addEventListener("scroll", look, { passive: true, capture: true });
+  addEventListener("resize", look);
+  return () => {
+    seen.disconnect();
+    removeEventListener("scroll", look, { capture: true });
+    removeEventListener("resize", look);
+  };
+}
+
 /** The wide diagram. One pass: both trains leave coupled, part before the junction, and run to today. */
 function runAcross(board: HTMLElement, drawing: Plan) {
   const { tracks, junction } = drawing;
@@ -358,7 +388,7 @@ function runAcross(board: HTMLElement, drawing: Plan) {
   const stations = [...board.querySelectorAll<HTMLElement>("[data-at]")];
 
   const end = parked(drawing, new Date().toISOString().slice(0, 10));
-  const depart = tracks.study.reach(toUnits(`${FIRST_YEAR}`) - 6);
+  const depart = tracks.study.reach(Math.min(...stations.map((station) => Number(station.dataset.at))) - 12);
   const part = tracks.work.reach(junction - 22);
 
   function pose(study: number, work: number) {
@@ -412,12 +442,10 @@ function runAcross(board: HTMLElement, drawing: Plan) {
 
   poseAt(0);
   look();
-  addEventListener("scroll", look, { passive: true });
-  addEventListener("resize", look);
+  const unwatch = watch(board, look);
   return () => {
     stop();
-    removeEventListener("scroll", look);
-    removeEventListener("resize", look);
+    unwatch();
     pose(end.study, end.work);
   };
 }
@@ -431,8 +459,8 @@ function runDown(board: HTMLElement) {
   const entries = [...board.querySelectorAll<HTMLElement>(`.${styles.entry}`)];
   const bars = [...board.querySelectorAll<HTMLElement>("[data-bar]")];
 
-  // Distances are from the first station. The train waits above it, out of sight.
-  const START = -260;
+  // Distances are from the first station. The train waits just above it.
+  const START = -16;
   let marks = measure();
   let y = START;
   let speed = 0;
@@ -491,7 +519,7 @@ function runDown(board: HTMLElement) {
 
   draw();
   look();
-  addEventListener("scroll", look, { passive: true });
+  const unwatch = watch(board, look);
   const resized = new ResizeObserver(() => {
     marks = measure();
     draw();
@@ -501,7 +529,7 @@ function runDown(board: HTMLElement) {
   return () => {
     stop();
     resized.disconnect();
-    removeEventListener("scroll", look);
+    unwatch();
     cars.forEach((car, i) => {
       car.style.transform = rest[i];
       car.classList.remove(styles.study);

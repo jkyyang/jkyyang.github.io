@@ -236,8 +236,12 @@ def outline(name, smallest):
     return d
 
 
+land = outline("land.json", 40)
 (OUT / "land.svg").write_text(
     f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{WEST:.0f} {NORTH} {EAST - WEST:.0f} {SOUTH - NORTH}">'
-    f'<path fill="#2b7a52" fill-rule="evenodd" d="{outline("land.json", 40)}"/>'
-    f'<path fill="#0f5bd0" d="{outline("lakes.json", 350)}"/></svg>')
-print("land.svg", (OUT / "land.svg").stat().st_size // 1000, "KB, viewBox", round(WEST), NORTH, round(EAST - WEST), SOUTH - NORTH)
+    f'<defs><path id="land" fill-rule="evenodd" d="{land}"/></defs>'
+    # Shallow water, the side of the land, then its top.
+    f'<use href="#land" y="9" fill="#2f74dd" stroke="#2f74dd" stroke-width="16" stroke-linejoin="round"/>'
+    f'<use href="#land" y="9" fill="#174a31"/><use href="#land" y="4.5" fill="#1c5a3b"/><use href="#land" fill="#2b7a52"/>'
+    f'<path fill="#0b48a8" d="{outline("lakes.json", 350)}"/></svg>')
+print("land.svg", (OUT / "land.svg").stat().st_size // 1000, "KB")

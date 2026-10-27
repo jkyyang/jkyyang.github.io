@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="scroll-smooth motion-reduce:scroll-auto">
+    <html lang="en">
       <body className={`${barlow.variable} bg-white font-sans text-[17px] leading-relaxed text-ink antialiased`}>
         {children}
       </body>

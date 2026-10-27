@@ -9,6 +9,7 @@ export interface Entry {
   /** Keywords. A company shows its field, a school shows the projects. Both show the tasks. */
   keywords: { label: "Field" | "Project" | "Tasks"; words: string[] }[];
   advisor?: string;
+  manager?: { name: string; url?: string };
   /** File name in public/crests. */
   crest: string;
   /** The logo is a line of text, so it needs more width than a crest. */
@@ -22,6 +23,7 @@ export const experience: Entry[] = [
     title: "Data Engineer Intern",
     place: "Procor (UTLX, Marmon Rail)",
     crest: "procor.svg",
+    manager: { name: "Michael Whang", url: "https://www.linkedin.com/in/mwhang/" },
     wideCrest: true,
     keywords: [
       { label: "Field", words: ["Rail tank car leasing", "Railcar repair"] },

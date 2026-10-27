@@ -1,11 +1,13 @@
 export const aboutMe = {
   name: "Jack Yang",
+  /** A city from the game. Its stamp stands on the map and in the introduction. */
+  home: "Mississauga",
   fullName: "Jiaqi (Jack) Yang",
   // TODO(human): rewrite this sentence in your own words. It is the first thing a visitor reads.
   intro:
     "I build software for people who have to make sense of messy systems: rail networks, data pipelines, a garden full of sensors.",
   status:
-    "I'm finishing an M.Eng. in computer science at McMaster University, where I also do human-computer interaction research. I'm looking for a full-time software, data or AI engineering role from May 2027.",
+    "I live in Mississauga, Ontario. I'm finishing an M.Eng. in computer science at McMaster University, where I also do human-computer interaction research. I'm looking for a full-time software, data or AI engineering role from May 2027.",
   email: "jackyyang320@gmail.com",
   /** Address the contact form posts to. Leave empty to hide the form. */
   formUrl: "",

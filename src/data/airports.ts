@@ -1,0 +1,23 @@
+/** The airport planes use for each city: IATA code, longitude, latitude. Toronto and Mississauga share Pearson. */
+export const airports: Record<string, { code: string; lon: number; lat: number }> = {
+  Atlanta: { code: "ATL", lon: -84.428, lat: 33.637 },
+  Calgary: { code: "YYC", lon: -114.02, lat: 51.114 },
+  Chicago: { code: "ORD", lon: -87.905, lat: 41.978 },
+  Dallas: { code: "DFW", lon: -97.038, lat: 32.897 },
+  Denver: { code: "DEN", lon: -104.673, lat: 39.862 },
+  Edmonton: { code: "YEG", lon: -113.58, lat: 53.31 },
+  Halifax: { code: "YHZ", lon: -63.509, lat: 44.881 },
+  Houston: { code: "IAH", lon: -95.341, lat: 29.984 },
+  "Kansas City": { code: "MCI", lon: -94.714, lat: 39.298 },
+  "Los Angeles": { code: "LAX", lon: -118.408, lat: 33.943 },
+  Miami: { code: "MIA", lon: -80.291, lat: 25.793 },
+  Mississauga: { code: "YYZ", lon: -79.631, lat: 43.677 },
+  Montreal: { code: "YUL", lon: -73.741, lat: 45.471 },
+  "New Orleans": { code: "MSY", lon: -90.258, lat: 29.993 },
+  "New York": { code: "JFK", lon: -73.779, lat: 40.64 },
+  "San Francisco": { code: "SFO", lon: -122.375, lat: 37.619 },
+  Seattle: { code: "SEA", lon: -122.309, lat: 47.449 },
+  Toronto: { code: "YYZ", lon: -79.631, lat: 43.677 },
+  Vancouver: { code: "YVR", lon: -123.184, lat: 49.195 },
+  Winnipeg: { code: "YWG", lon: -97.24, lat: 49.91 },
+};

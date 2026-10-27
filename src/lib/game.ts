@@ -1,27 +1,31 @@
-import { vehicleById, type Vehicle } from "@/data/vehicles";
+import { vehicleById, vehicles, type Vehicle } from "@/data/vehicles";
 import { flight } from "./flight";
 import { findRoute, type Network } from "./rail";
 import { makeTrack, type Track } from "./track";
 
-/** Something to carry from one city to another, for pay. */
-export interface Job {
-  cargo: string;
+type Role = Vehicle["role"];
+type Kind = Vehicle["kind"];
+
+/** Someone or something waiting in a city. Drawings: public/art/orders/<goods>.svg. */
+export interface Order {
+  id: number;
+  role: Role;
+  goods: string;
+  name: string;
   from: string;
   to: string;
-  /** Hours allowed. Late cargo earns half. */
+  /** Hours allowed. Late orders earn half. */
   within: number;
   pay: number;
 }
 
-/** A vehicle on the map. With a job it goes once and is paid; without one it shuttles, as company on the map. */
+/** An order on its way. */
 export interface Service {
   id: number;
   vehicle: string;
-  from: string;
-  to: string;
-  job?: Job;
-  /** How far along it starts, 0 to 1. */
-  head?: number;
+  order: Order;
+  /** Hours already travelled, for a vehicle restored from a save. */
+  hours?: number;
 }
 
 export interface Trip {
@@ -31,71 +35,100 @@ export interface Trip {
   cost: number;
 }
 
-/** Averages, the same for every train and every plane. The money is made up. */
-const RULES = {
-  train: { speed: 80, perKm: 0.05 },
-  plane: { speed: 800, perKm: 0.2 },
+/** What an order pays. The money is made up. Speeds and costs belong to each vehicle: src/data/vehicles.ts. */
+const PAY: Record<Role, { base: number; perKm: number }> = {
+  passenger: { base: 200, perKm: 0.25 },
+  freight: { base: 250, perKm: 0.25 },
+  private: { base: 500, perKm: 0.75 },
 };
 export const HOURS_PER_SECOND = 1;
-export const MAX_RUNNING = 4;
+export const MAX_RUNNING = 5;
+export const MAX_WAITING = 4;
 
-export const firstServices: Service[] = [
-  { id: 1, vehicle: "amtrak", from: "Los Angeles", to: "Chicago", head: 0.55 },
-  { id: 2, vehicle: "aircanada", from: "Montreal", to: "San Francisco", head: 0.3 },
-];
-
-export const firstJob: Job = { cargo: "Salmon", from: "Vancouver", to: "Mississauga", within: 60, pay: 1280 };
-
-/** What each city sends. */
-const CARGO: Record<string, string> = {
-  Atlanta: "Peaches", Calgary: "Beef", Chicago: "Popcorn", Dallas: "Boots", Denver: "Skis", Edmonton: "Canola",
-  Halifax: "Lobster", Houston: "Spacesuits", "Kansas City": "Barbecue", "Los Angeles": "Film reels",
-  Miami: "Oranges", Mississauga: "Medicine", Montreal: "Bagels", "New Orleans": "Trumpets",
-  "New York": "Newspapers", "San Francisco": "Sourdough", Seattle: "Coffee", Toronto: "Books", Vancouver: "Salmon",
-  Winnipeg: "Wheat",
+const people = {
+  passenger: { students: "Students", skiers: "Skiers", hockeyfans: "Hockey fans", tourists: "Tourists", family: "A family", band: "A band" },
+  private: { filmstar: "A film star", executive: "An executive", surgeon: "A surgeon", chef: "A chef" },
 };
 
-const known = new Map<string, Trip | null>();
+/** What each city ships. The rest send parcels. */
+const freight: Record<string, [string, string]> = {
+  Vancouver: ["salmon", "Salmon"], Winnipeg: ["wheat", "Wheat"], Halifax: ["lobster", "Lobster"],
+  Miami: ["oranges", "Oranges"], Seattle: ["coffee", "Coffee"], Houston: ["spacesuits", "Spacesuits"],
+  Mississauga: ["medicine", "Medicine"], Toronto: ["books", "Books"], Montreal: ["bagels", "Bagels"],
+  "New Orleans": ["trumpets", "Trumpets"],
+};
 
-export function planTrip(network: Network, kind: Vehicle["kind"], from: string, to: string): Trip | null {
+const fits = (role: Role, kind: Kind) =>
+  vehicles.filter((v) => v.kind === kind && v.role === (role === "private" && kind === "train" ? "passenger" : role));
+
+/** The trains and planes that can take each kind of order. */
+export const fleet: Record<Role, Record<Kind, Vehicle[]>> = {
+  passenger: { train: fits("passenger", "train"), plane: fits("passenger", "plane") },
+  freight: { train: fits("freight", "train"), plane: fits("freight", "plane") },
+  private: { train: fits("private", "train"), plane: fits("private", "plane") },
+};
+
+const routes = new Map<string, { track: Track; km: number } | null>();
+
+function routeFor(network: Network, kind: Kind, from: string, to: string) {
   const key = `${kind}|${from}|${to}`;
-  let trip = known.get(key);
-  if (trip === undefined) {
-    const route = kind === "train" ? findRoute(network, from, to) : flight(network, from, to);
-    const { speed, perKm } = RULES[kind];
-    trip = route && {
-      track: makeTrack(route.path),
-      km: route.km,
-      hours: route.km / speed,
-      cost: Math.round((route.km * perKm) / 10) * 10,
-    };
-    known.set(key, trip);
+  let route = routes.get(key);
+  if (route === undefined) {
+    const found = kind === "train" ? findRoute(network, from, to) : flight(network, from, to);
+    route = found && { track: makeTrack(found.path), km: found.km };
+    routes.set(key, route);
   }
-  return trip;
+  return route;
 }
 
-export const serviceTrip = (network: Network, { vehicle, from, to }: Service) =>
-  planTrip(network, vehicleById(vehicle).kind, from, to);
-
-const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)];
-
-/** The next job starts somewhere new. Half of them are too urgent for a train. */
-export function nextJob(network: Network, last: Job): Job {
-  const cities = Object.keys(network.cities).filter((city) => city !== last.from && city !== last.to);
-  const from = pick(cities);
-  const far = cities.filter((city) => city !== from && flight(network, from, city).km > 900);
-  const to = pick(far);
-  const rail = planTrip(network, "train", from, to);
-  if (!rail) return firstJob;
-  const slack = Math.random() < 0.5 ? 0.35 + Math.random() * 0.4 : 1.15 + Math.random() * 0.4;
-  return {
-    cargo: CARGO[from] ?? "Parcels",
-    from,
-    to,
-    within: Math.max(8, Math.round(rail.hours * slack)),
-    pay: Math.round((200 + rail.km * 0.25) / 10) * 10,
+export function planTrip(network: Network, vehicle: Vehicle, { from, to }: Pick<Order, "from" | "to">): Trip | null {
+  const route = routeFor(network, vehicle.kind, from, to);
+  return route && {
+    ...route,
+    hours: route.km / vehicle.speed,
+    cost: Math.round((route.km * vehicle.perKm) / 10) * 10,
   };
 }
 
-/** What a job earns for a trip of this many hours. */
-export const earned = (job: Job, hours: number) => (Math.round(hours) <= job.within ? job.pay : job.pay / 2);
+export const serviceTrip = (network: Network, { vehicle, order }: Service) =>
+  planTrip(network, vehicleById(vehicle), order);
+
+const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)];
+const ROLES: Role[] = ["freight", "passenger", "private"];
+
+/** The next order. It lands clear of the ones already waiting, and is of the kind least represented. */
+export function nextOrder(network: Network, id: number, waiting: Order[]): Order {
+  const place = (city: string) => network.cities[city];
+  const apart = (a: string, b: string) => Math.hypot(place(a)[1] - place(b)[1], place(a)[2] - place(b)[2]);
+  const cities = Object.keys(network.cities);
+  const open = cities.filter((city) => waiting.every((o) => apart(city, o.from) > 105));
+  const from = id === 1 ? "Vancouver" : pick(open.length ? open : cities);
+  const far = cities.filter((city) => city !== from && flight(network, from, city).km > 900);
+  const to = id === 1 ? "Mississauga" : pick(far);
+
+  const count = (role: Role) => waiting.filter((o) => o.role === role).length;
+  const least = Math.min(...ROLES.map(count));
+  const role = id <= 3 ? ROLES[id - 1] : pick(ROLES.filter((r) => count(r) === least));
+  const [goods, name] =
+    role === "freight" ? (freight[from] ?? ["parcels", "Parcels"]) : pick(Object.entries(people[role]));
+
+  const { km } = routeFor(network, "train", from, to)!;
+  const speeds = fleet[role].train.map((v) => v.speed);
+  // Some orders are too urgent for any train. The rest are timed for one train, so slower ones come late.
+  const urgent = id !== 1 && Math.random() < (role === "private" ? 0.75 : 0.45);
+  const hours = urgent
+    ? (km / Math.max(...speeds)) * (0.4 + Math.random() * 0.4)
+    : (km / (id === 1 ? Math.min(...speeds) : pick(speeds))) * 1.08;
+  const { base, perKm } = PAY[role];
+  return {
+    id, role, goods, name, from, to,
+    within: Math.max(8, Math.ceil(hours)),
+    pay: Math.round((base + km * perKm) / 10) * 10,
+  };
+}
+
+/** Drawings: scripts/stamps. */
+export const stampOf = (city: string) => `/art/stamps/${city.toLowerCase().replaceAll(" ", "-")}.svg`;
+
+export const isLate = (order: Order, hours: number) => Math.round(hours) > order.within;
+export const earned = (order: Order, hours: number) => (isLate(order, hours) ? order.pay / 2 : order.pay);
