@@ -4,7 +4,7 @@ export interface Project {
   detail: string;
   technologies: string;
   /** Where it was made or is used. The logo is a file in public/crests. */
-  credit?: { text: string; logo: string; person?: { name: string; url?: string } };
+  credit?: { logo: string; lines: { text: string; person?: { name: string; url: string } }[] };
   image: { src: string; width: number; height: number; alt: string };
   links: { label: string; url: string }[];
 }
@@ -16,7 +16,13 @@ export const projects: Project[] = [
     detail:
       "Type a start and a destination and it finds a route over real track, shows which railroads carry it, and offers alternatives with fewer interchanges or a shorter distance. The game at the top of this page runs on the same tracks.",
     technologies: "TypeScript, Node.js, PostgreSQL, Vercel",
-    credit: { text: "Used at Procor (UTLX, Marmon Rail)", logo: "procor.svg", person: { name: "Michael Whang", url: "https://www.linkedin.com/in/mwhang/" } },
+    credit: {
+      logo: "procor.svg",
+      lines: [
+        { text: "Used at Procor (UTLX, Marmon Rail)" },
+        { text: "Internship manager:", person: { name: "Michael Whang", url: "https://www.linkedin.com/in/mwhang/" } },
+      ],
+    },
     image: {
       src: "/images/visnarn.webp",
       width: 1350,
@@ -34,7 +40,14 @@ export const projects: Project[] = [
     detail:
       "I worked on the camera firmware, the server and the dashboard, and cut the time to update a box's settings from 8 hours to 2 minutes.",
     technologies: "ESP32-CAM, MQTT, Django, React, AWS",
-    credit: { text: "Developed at Everyday Design Studio, Simon Fraser University", logo: "sfu.webp" },
+    credit: {
+      logo: "sfu.webp",
+      lines: [
+        { text: "Developed at Everyday Design Studio" },
+        { text: "Simon Fraser University, Surrey, BC" },
+        { text: "Advisor:", person: { name: "Ron Wakkary", url: "https://www.sfu.ca/siat/people/research-faculty/ron-wakkary.html" } },
+      ],
+    },
     image: {
       src: "/images/turnerbox.webp",
       width: 1218,

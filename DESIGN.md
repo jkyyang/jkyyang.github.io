@@ -24,7 +24,9 @@ The one place for this site's rules. Read it before changing how anything looks,
 - Projects alternate: picture left, then picture right. The profile links stand apart from the timeline.
 - Not used: yellow as an accent, cream or beige, red themes, gradients in the interface, underlined links, pill shapes, generic icons.
 - Real vehicles and landmarks keep their real colours, yellow included.
-- Keep it light: thin lines, small pieces, no heavy boxes, edges or shadows. Orders bounce when they land. No flat stacked bands.
+- The game is flat: plain colours, no thickness, shadows, glows or dark outlines. Thin lines, small pieces.
+- Papers are three blocks, green, blue and ink, and each whole block is the link.
+- Orders bounce when they land. No flat stacked bands.
 - `prefers-reduced-motion` stops the movement, and everything still works.
 
 ## Words
@@ -34,11 +36,15 @@ The one place for this site's rules. Read it before changing how anything looks,
 - Papers have no author lists.
 - Schools show keywords for the programme. Companies show their field, then the tasks.
 - Procor is written "Procor (UTLX, Marmon Rail)". VisNARN is "Used at Procor", TurnerBox is "Developed at Everyday Design Studio, Simon Fraser University".
-- Home is Mississauga, Ontario.
+- Home is Mississauga, Ontario. It is not marked on the map.
+- Schools show their city. Advisors and managers link to their own pages.
+- A project's credit is one fact a line: where it was made, the school or company, then the person.
 
 ## The game
 
-- The purpose is transport: drag a train or a plane from the row at the bottom onto an order. Clicking one and then the other works too.
+- The purpose is transport: choose an order, compare what each vehicle charges, send one by clicking it or dragging it onto the order.
+- Prices are for comparing: one vehicle a row, prices in one right-aligned column, cheapest first. On time comes before late, and what the visitor can't afford comes last. One order is always chosen, so prices always show.
+- The panel stands beside the map and nothing but orders lies on the map. It has three sizes of type: 24, 16 and 14.
 - Orders are small white text tags that drop onto cities. No stickers or pictures. Any vehicle can take any order.
 - Every vehicle has its own speed and cost. In each group a faster vehicle costs more, and none is both faster and cheaper than another.
 - Speeds follow the real order. Planes are close to real cruise speeds, a few km/h apart where the real ones tie. Trains are scaled up from real averages. Money is made up.
@@ -46,6 +52,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 - Trains follow the real rail network, from city to city. Planes fly the great circle, from airport to airport.
 - A railway line is drawn in dark and light blocks, as on OpenStreetMap, with the real bends kept. A flight is one thin solid great circle, as on Great Circle Mapper. On the way, the part travelled is bright and the rest faint, as in Flighty. No white casing, no dotted arcs.
 - A city is a round dot with its name. An airport is a square with a plane and its IATA code. Airports show only while a flight uses them.
+- New game shows the result, the leaderboard and a place to add a name. A score is sent only when the visitor presses the button, beside the words "Your name and city will appear on the leaderboard". No IP address is stored.
 - Progress is saved in the visitor's browser and read first on loading.
 - It must stay fast: the land and tracks are pictures painted once, and only vehicles, routes and labels are live.
 

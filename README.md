@@ -25,7 +25,7 @@ The design rules are in [DESIGN.md](DESIGN.md).
 | Any text on the page | `src/data/` |
 | Vehicles: speed, cost and map colours | `src/data/vehicles.ts` |
 | Orders, pay, costs and speeds | `src/lib/game.ts` |
-| The game's screen | `src/components/game.tsx`, with `dock.tsx` and `game-map.tsx` beside it |
+| The game's screen | `src/components/game.tsx`, with `panel.tsx` and `game-map.tsx` beside it |
 | The switch between game and résumé | `src/components/modules.tsx` |
 | The résumé's layout | `src/components/resume.tsx` |
 | How vehicles move | `src/lib/use-game.ts`, `src/lib/track.ts` |

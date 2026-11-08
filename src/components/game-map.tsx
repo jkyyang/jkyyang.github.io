@@ -80,13 +80,13 @@ function Line({ plane, trip, size, service }: { plane: boolean; trip: Trip; size
 }
 
 function Pieces({ vehicle }: { vehicle: Vehicle }) {
-  const outline = { stroke: INK, strokeWidth: 2.4, strokeLinejoin: "round" as const };
+  // Flat, with a white edge: some are as green as the land.
+  const outline = { stroke: "#fff", strokeWidth: 2, strokeLinejoin: "round" as const };
   if (vehicle.kind === "plane") {
     return (
       <>
-        <path d={PLANE} fill={INK} opacity="0.28" />
         <g>
-          <path d={PLANE} fill={vehicle.body} {...outline} strokeWidth="4" />
+          <path d={PLANE} fill={vehicle.body} {...outline} strokeWidth="3" />
           <path d="M-28-6 -38-18H-44L-39 0-44 18H-38L-28 6Z" fill={vehicle.nose} />
         </g>
       </>
@@ -101,7 +101,6 @@ function Pieces({ vehicle }: { vehicle: Vehicle }) {
       {[0, 1, 2].map((car) => (
         <g key={car} {...outline}>
           <path fill={vehicle.body} d="M-11-6.500H11V6.500H-11Z" />
-          <path stroke={INK} strokeOpacity="0.35" strokeWidth="1.6" d="M-8 0H8" />
         </g>
       ))}
     </>
@@ -128,7 +127,9 @@ export function GameMap(props: {
   const labels: { text: string; box: Box }[] = [];
   const ports = new Map<string, [number, number]>();
   if (network) {
-    const taken = [...props.tags];
+    const dot = 4 * size;
+    const dots = Object.values(network.cities).map(([, x, y]) => ({ x: x - dot, y: y - dot, w: 2 * dot, h: 2 * dot }));
+    const taken = [...props.tags, ...dots];
     const label = (text: string, x: number, y: number, track: Track) => {
       const box = placeLabel(text, x, y, track, size, taken);
       labels.push({ text, box });
@@ -163,12 +164,12 @@ export function GameMap(props: {
         Object.entries(network.cities).map(([city, [, x, y]]) => {
           const end = city === chosen?.from || city === chosen?.to;
           return (
-            <circle key={city} cx={x} cy={y} r={(end ? 4.5 : 2.6) * size} fill="#fff" stroke={INK} strokeWidth={end ? 1.8 * size : 0} />
+            <circle key={city} cx={x} cy={y} r={(end ? 4.5 : 2.6) * size} fill="#fff" />
           );
         })}
       {[...ports].map(([code, [x, y]]) => (
         <g key={code} transform={`translate(${x} ${y}) scale(${size})`}>
-          <rect x="-7" y="-7" width="14" height="14" fill={INK} stroke="#fff" strokeWidth="1.4" />
+          <rect x="-7" y="-7" width="14" height="14" fill={INK} />
           <path d={PLANE} fill="#fff" transform="rotate(-90) scale(0.115)" />
         </g>
       ))}

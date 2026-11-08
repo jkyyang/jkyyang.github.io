@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { Dock, Side } from "@/components/dock";
 import { GameMap, VIEW } from "@/components/game-map";
+import { Finish } from "@/components/finish";
+import { compare, hours, money, Panel, Side } from "@/components/panel";
 import { aboutMe } from "@/data/aboutme";
 import type { Vehicle } from "@/data/vehicles";
 import {
@@ -16,12 +17,9 @@ import { useGame } from "@/lib/use-game";
 const START = 1000;
 /** An order's tag on the screen, in pixels. `w` is the widest it gets. */
 const TAG = { w: 204, h: 46, up: 9 };
-const tagWidth = (order: Order) => Math.max(140, Math.min(TAG.w, 26 + 7 * `${order.name} to ${order.to}`.length));
+const tagWidth = (order: Order) => Math.max(132, Math.min(TAG.w, 22 + 6.8 * `${order.name} to ${order.to}`.length));
 /** How near an order a vehicle must be let go, in pixels. */
 const REACH = 90;
-
-const money = (amount: number) => `$${amount.toLocaleString("en-CA")}`;
-const hours = (count: number) => `${Math.round(count)} ${Math.round(count) === 1 ? "hour" : "hours"}`;
 
 /** How the map's drawing units land on the screen, inside the map's box. */
 interface Frame {
@@ -32,7 +30,7 @@ interface Frame {
   height: number;
 }
 
-/** One screen: orders fall on cities, and the visitor drags a train or a plane onto one to send it. */
+/** One screen: orders fall on cities, and the visitor compares what each train and plane charges, and sends one. */
 export function Game() {
   const root = useRef<HTMLElement>(null);
   const map = useRef<HTMLDivElement>(null);
@@ -52,11 +50,14 @@ export function Game() {
   const count = useRef(0);
   /** The save has been read. Nothing is written before that. */
   const [ready, setReady] = useState(false);
-  const running = !paused && !covered;
+  const [finishing, setFinishing] = useState(false);
+  const running = !paused && !covered && !finishing;
 
   const [held, setHeld] = useState<Vehicle | null>(null);
   const [dragging, setDragging] = useState(false);
   const [chosenId, setChosenId] = useState<number | null>(null);
+  /** The order under a vehicle being dragged. */
+  const [overId, setOverId] = useState<number | null>(null);
   const justDragged = useRef(false);
 
   useEffect(() => {
@@ -196,13 +197,12 @@ export function Game() {
     const move = (now: PointerEvent) => {
       const [dx, dy] = [now.clientX - x0, now.clientY - y0];
       if (!moving) {
-        // A finger moving sideways scrolls the row.
-        if (Math.hypot(dx, dy) < 6 || (touch && Math.abs(dx) > Math.abs(dy))) return;
+        // A finger moving up or down scrolls the list.
+        if (Math.hypot(dx, dy) < 6 || (touch && Math.abs(dy) > Math.abs(dx))) return;
         moving = true;
         justDragged.current = true;
         setHeld(vehicle);
         setDragging(true);
-        setChosenId(null);
       }
       if (ghost.current) ghost.current.style.transform = `translate(${now.clientX}px, ${now.clientY - (touch ? 34 : 0)}px)`;
       const box = map.current!.getBoundingClientRect();
@@ -214,7 +214,7 @@ export function Game() {
         const far = Math.hypot(x - Math.max(left, Math.min(left + width, x)), y - Math.max(top, Math.min(top + TAG.h, y)));
         if (far < least) [least, over] = [far, order];
       }
-      setChosenId((over as Order | null)?.id ?? null);
+      setOverId((over as Order | null)?.id ?? null);
     };
     const stop = (done: boolean) => {
       window.removeEventListener("pointermove", move);
@@ -224,11 +224,9 @@ export function Game() {
       // A click can follow the drop. It isn't a choice.
       setTimeout(() => (justDragged.current = false));
       setDragging(false);
+      setOverId(null);
+      setHeld(null);
       if (done && over) send(vehicle, over);
-      else {
-        setHeld(null);
-        setChosenId(null);
-      }
     };
     const drop = () => stop(true);
     const cancel = () => stop(false);
@@ -237,19 +235,26 @@ export function Game() {
     window.addEventListener("pointercancel", cancel);
   };
 
-  const chosen = waiting.find((order) => order.id === chosenId) ?? null;
-  const way = held && chosen ? tripFor(held, chosen) : null;
+  const restart = () => {
+    count.current = 0;
+    setBalance(START);
+    setDelivered(0);
+    setWaiting([]);
+    setServices([]);
+    setPaid([]);
+    setChosenId(null);
+    setHeld(null);
+    setNews("New game.");
+    setFinishing(false);
+  };
 
-  // Without dragging: pick a vehicle and then an order, or the other way round.
-  const pick = (vehicle: Vehicle) => {
-    if (justDragged.current) return;
-    if (chosen) send(vehicle, chosen);
-    else setHeld(held?.id === vehicle.id ? null : vehicle);
-  };
-  const choose = (order: Order) => {
-    if (held) send(held, order);
-    else setChosenId(order.id === chosenId ? null : order.id);
-  };
+  // One order is always chosen, so there are always prices to compare.
+  const chosen = waiting.find((order) => order.id === chosenId) ?? waiting[0] ?? null;
+  const groups = useMemo(() => (network && chosen ? compare(network, chosen, balance) : []), [network, chosen, balance]);
+  const target = dragging ? (waiting.find((order) => order.id === overId) ?? null) : chosen;
+  // Until one is pointed at, the map shows the first offer's route.
+  const shown = held ?? groups[0]?.offers[0].vehicle ?? null;
+  const way = shown && target ? tripFor(shown, target) : null;
 
   const estimate = (order: Order, trip: Trip | null) =>
     obstacle(trip) ?? `${hours(trip!.hours)}${isLate(order, trip!.hours) ? ", late" : ""}, ${money(trip!.cost)}`;
@@ -259,27 +264,30 @@ export function Game() {
       ref={root}
       className="game relative h-full overflow-hidden bg-sky text-white"
       aria-label="Transport game"
-      onKeyDown={(event) => {
-        if (event.key !== "Escape") return;
-        setHeld(null);
-        setChosenId(null);
-      }}
     >
-      <div className="game-side">
-        <p className="text-[clamp(1.5rem,min(2vw,5svh),2.75rem)] font-semibold leading-none">{aboutMe.name}</p>
-        <p className="flex items-baseline gap-3">
-          <span className="text-[clamp(1.125rem,min(1.4vw,3.6svh),1.75rem)] font-medium tabular-nums leading-none">{money(balance)}</span>
-          <span className="whitespace-nowrap text-[15px] tabular-nums opacity-85">{delivered} delivered</span>
-        </p>
-        <p className="flex gap-5 text-[15px] font-medium">
-          <a href="#about" className="py-2 hover:text-ink">
-            Résumé
-          </a>
-          <button type="button" className="py-2 hover:text-ink" onClick={() => setPaused(!paused)}>
-            {paused ? "Play" : "Pause"}
-          </button>
-        </p>
-      </div>
+      <Panel
+        order={chosen}
+        groups={groups}
+        full={services.length >= MAX_RUNNING}
+        onPress={press}
+        onPick={(vehicle) => !justDragged.current && chosen && send(vehicle, chosen)}
+        onPoint={(vehicle) => !dragging && setHeld(vehicle)}
+      >
+        <div className="panel-top">
+          <p className="panel-name">{aboutMe.name}</p>
+          <p className="flex gap-4">
+            <a href="#about">Résumé</a>
+            <button type="button" onClick={() => setPaused(!paused)}>
+              {paused ? "Play" : "Pause"}
+            </button>
+            <button type="button" onClick={() => setFinishing(true)}>
+              New game
+            </button>
+          </p>
+          <p className="panel-money">{money(balance)}</p>
+          <p className="tabular-nums">{delivered} delivered</p>
+        </div>
+      </Panel>
 
       <div ref={map} className="game-map">
         {frame && <Ground {...frame} />}
@@ -287,8 +295,8 @@ export function Game() {
           network={network}
           services={services}
           trips={trips}
-          chosen={chosen}
-          held={held}
+          chosen={target}
+          held={shown}
           way={way}
           tags={
             network && frame
@@ -313,17 +321,15 @@ export function Game() {
               type="button"
               className="order"
               style={{ ...tagAt(order), height: TAG.h }}
-              aria-pressed={order.id === chosenId}
+              aria-pressed={order === target}
               aria-label={`${order.name}, ${order.from} to ${order.to}, ${money(order.pay)} within ${hours(order.within)}`}
-              onClick={() => choose(order)}
-              onPointerEnter={() => held && !dragging && setChosenId(order.id)}
-              onFocus={() => held && setChosenId(order.id)}
+              onClick={() => setChosenId(order.id)}
             >
               <span>
                 <b>
                   {order.name} to {order.to}
                 </b>
-                {held && order.id === chosenId ? estimate(order, way) : `${money(order.pay)} in ${hours(order.within)}`}
+                {dragging && order === target ? estimate(order, way) : `${money(order.pay)} in ${hours(order.within)}`}
               </span>
             </button>
           ))}
@@ -336,16 +342,11 @@ export function Game() {
           ))}
       </div>
 
-      <Dock
-        held={held}
-        nudge={delivered === 0 && services.length === 0 && waiting.length > 0 && !held}
-        note={(vehicle) => (chosen && !dragging ? estimate(chosen, tripFor(vehicle, chosen)) : `${vehicle.speed} km/h`)}
-        onPress={press}
-        onPick={pick}
-      />
       <div ref={ghost} className="ghost" hidden={!dragging} aria-hidden="true">
         {held && <Side vehicle={held} />}
       </div>
+
+      {finishing && <Finish balance={balance} delivered={delivered} onRestart={restart} onClose={() => setFinishing(false)} />}
 
       {failed && (
         <p className="absolute left-1/2 top-1/2 z-20 -translate-x-1/2 bg-ink px-4 py-3 font-medium">

@@ -8,7 +8,7 @@ import styles from "./timeline.module.css";
 const FIRST_YEAR = 2019;
 const YEARS = 9;
 const WIDTH = YEARS * 100;
-const HEIGHT = 108;
+const HEIGHT = 116;
 
 // Study runs above, work below. Three months of track is as long as the two work tracks are apart,
 // so the crossings between them are at 45 degrees.
@@ -172,7 +172,7 @@ export function Timeline(props: { experience: Entry[]; education: Entry[]; today
   useEffect(() => {
     if (!root.current || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const board = root.current;
-    const wide = matchMedia("(min-width: 1200px)");
+    const wide = matchMedia("(min-width: 1100px)");
     let stop = () => {};
     const begin = () => {
       stop();
@@ -212,6 +212,11 @@ export function Timeline(props: { experience: Entry[]; education: Entry[]; today
             <path className={`${styles.track} ${styles.work}`} d={drawing.branch} />
             <path className={`${styles.track} ${styles.work}`} d={`M${drawing.workStart} ${WORK}H${drawing.workEnd}`} />
             <path className={`${styles.track} ${styles.study}`} d={drawing.approach} />
+            {runs.map((run) => (
+              <text key={run.from} className={`${styles.name} ${styles[run.line]}`} x={run.from + 11} y={run.line === "study" ? run.y + 17 : run.y - 8}>
+                {run.entry.short}
+              </text>
+            ))}
           </svg>
           {runs.map((run) => (
             <div
@@ -227,11 +232,6 @@ export function Timeline(props: { experience: Entry[]; education: Entry[]; today
               />
               <b className={styles.stop} data-at={run.from} data-line={run.line} />
               <b className={styles.end} />
-              {/* The second run of the same entry has no text of its own, so it carries the crest. */}
-              {run.again && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={`/crests/${run.entry.crest}`} alt="" data-at={run.from} data-line={run.line} />
-              )}
             </div>
           ))}
           {(["work", "study"] as const).map((line) =>
@@ -293,12 +293,17 @@ function Entries({ entries, runs }: { entries: Entry[]; runs: Plan["runs"] }) {
               </div>
               <h3>{entry.title}</h3>
               <p className={styles.place}>{entry.url ? <a href={entry.url}>{entry.place}</a> : entry.place}</p>
+              {entry.city && <p>{entry.city}</p>}
               <p>{entry.dates}</p>
-              {entry.advisor && <p>Advisor: {entry.advisor}</p>}
+              {entry.advisor && (
+                <p>
+                  Advisor: <a href={entry.advisor.url}>{entry.advisor.name}</a>
+                </p>
+              )}
               {entry.manager && (
                 <p>
                   Manager:{" "}
-                  {entry.manager.url ? <a href={entry.manager.url}>{entry.manager.name}</a> : entry.manager.name}
+                  <a href={entry.manager.url}>{entry.manager.name}</a>
                 </p>
               )}
             </div>

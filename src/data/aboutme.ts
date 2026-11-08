@@ -1,3 +1,6 @@
+/** The leaderboard and the contact form. Its code is in the homepage-scores project. */
+export const service = "https://homepage-scores.vercel.app";
+
 export const aboutMe = {
   name: "Jack Yang",
   fullName: "Jiaqi (Jack) Yang",
@@ -7,8 +10,6 @@ export const aboutMe = {
   status:
     "I live in Mississauga, Ontario. I'm finishing an M.Eng. in computer science at McMaster University, where I also do human-computer interaction research. I'm looking for a full-time software, data or AI engineering role from May 2027.",
   email: "jackyyang320@gmail.com",
-  /** Address the contact form posts to. Leave empty to hide the form. */
-  formUrl: "",
   links: [
     { label: "GitHub", url: "https://github.com/jkyyang" },
     { label: "LinkedIn", url: "https://www.linkedin.com/in/jkyyang" },

@@ -38,8 +38,6 @@
   font-size: 20px;
   font-weight: 600;
   line-height: 1;
-  -webkit-text-stroke: 4px theme("colors.ink");
-  paint-order: stroke fill;
   animation: rise 2.8s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
 }
 
@@ -70,25 +68,130 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
-/* The game: one screen. The name sits in the Pacific on a wide screen and above the map on a tall one. */
-.game {
-  --dock: 84px;
-}
-
-.game-side {
-  position: absolute;
-  z-index: 20;
-  inset: clamp(14px, 3svh, 36px) clamp(16px, 2.4vw, 56px) auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 16px;
-}
-
+/* The game: one screen. The panel stands beside the map, or under it on a tall screen. Three sizes of type: 24, 16, 14. */
 .game-map {
   position: absolute;
-  inset: 96px 0 var(--dock);
+  inset: 0 0 48svh;
+  overflow: hidden;
+}
+
+.panel {
+  position: absolute;
+  z-index: 10;
+  inset: 52svh 0 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  line-height: 1.4;
+  color: theme("colors.ink");
+  background: #fff;
+}
+
+.panel-top {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 2px 16px;
+  padding: 14px 16px 12px;
+}
+
+.panel-top > :nth-child(even) {
+  justify-self: end;
+}
+
+.panel-top a,
+.panel-top button {
+  margin-block: -10px;
+  padding-block: 10px;
+  font-weight: 500;
+}
+
+.panel-top a:hover,
+.panel-top button:hover {
+  color: theme("colors.sky");
+}
+
+.panel-name {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.panel-money {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel-order {
+  padding: 10px 16px;
+  color: #fff;
+  background: theme("colors.ink");
+}
+
+.panel-order > :first-child {
+  font-size: 16px;
+}
+
+.offers {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  touch-action: pan-y;
+}
+
+.offers h2 {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 8px 16px 6px;
+  color: theme("colors.muted");
+  background: #fff;
+}
+
+.offer {
+  display: grid;
+  width: 100%;
+  height: 46px;
+  grid-template-columns: 72px 1fr auto 52px;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 16px;
+  text-align: left;
+  font-size: 16px;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.offer-time {
+  font-size: 14px;
+  color: theme("colors.muted");
+  font-variant-numeric: tabular-nums;
+}
+
+.offer-price {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.offer:hover:enabled {
+  background: #e4eff8;
+}
+
+.offer:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.offer:focus-visible,
+.order:focus-visible {
+  outline: 2px solid theme("colors.sky");
+  outline-offset: -2px;
 }
 
 .ground,
@@ -136,73 +239,16 @@ button:focus-visible {
   background: theme("colors.ink");
 }
 
-/* The fleet, along the bottom. */
-.dock {
-  position: absolute;
-  z-index: 10;
-  inset: auto 0 0;
-  display: grid;
-  height: var(--dock);
-  grid-template-columns: 1fr 1fr;
-  color: theme("colors.ink");
-  background: #e4eff8;
-}
-
-.dock-row {
-  display: flex;
-  overflow: auto hidden;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  touch-action: pan-x;
-}
-
-.dock-row + .dock-row {
-  border-left: 1px solid #b9cddd;
-}
-
-.vehicle {
-  width: 138px;
-  flex: none;
-  padding-inline: 12px;
-  text-align: left;
-  font-size: 14px;
-  line-height: 1.25;
-  cursor: grab;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
-
-.vehicle:hover {
-  background: #fff;
-}
-
-.vehicle[aria-pressed="true"] {
-  color: #fff;
-  background: theme("colors.ink");
-}
-
-.vehicle:focus-visible,
-.order:focus-visible {
-  outline: 2px solid theme("colors.sky");
-  outline-offset: -2px;
-}
-
 .side {
   display: block;
-  width: 114px;
-  height: 28px;
-  margin-bottom: 4px;
+  width: 72px;
+  height: 22px;
   background: no-repeat center / contain;
 }
 
 .side.train {
   background-size: auto 80%;
   background-position: right bottom;
-}
-
-.nudge .side {
-  animation: nudge 2.6s ease-in-out infinite;
 }
 
 .ghost {
@@ -219,32 +265,78 @@ button:focus-visible {
 }
 
 @media (min-aspect-ratio: 5/4) {
-  .game-side {
-    right: auto;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: clamp(6px, 1.6svh, 16px);
+  .game {
+    --panel: clamp(384px, 27vw, 420px);
   }
 
   .game-map {
-    inset: 8px 0 var(--dock) 17vw;
+    inset: 0 0 0 var(--panel);
+  }
+
+  .panel {
+    inset: 0 auto 0 0;
+    width: var(--panel);
   }
 }
 
-/* No room side by side: planes go under trains. */
-@media (max-width: 640px) {
-  .game {
-    --dock: 160px;
-  }
+/* The end of a game. */
+.finish {
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100svh - 32px);
+  margin: auto;
+  padding: 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  line-height: 1.4;
+  color: theme("colors.ink");
+  background: #fff;
+}
 
-  .dock {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.finish::backdrop {
+  background: rgb(14 26 48 / 0.55);
+}
 
-  .dock-row + .dock-row {
-    border-top: 1px solid #b9cddd;
-    border-left: 0;
-  }
+.finish input {
+  min-width: 0;
+  height: 44px;
+  flex: 1;
+  border: 1px solid theme("colors.muted");
+  border-right: 0;
+  border-radius: 0;
+  padding-inline: 12px;
+}
+
+.finish button {
+  height: 44px;
+  flex: none;
+  padding-inline: 16px;
+  font-weight: 600;
+}
+
+.finish-main {
+  color: #fff;
+  background: theme("colors.sky");
+}
+
+.finish-other {
+  background: #e4eff8;
+}
+
+.finish-main:hover,
+.finish-other:hover {
+  color: #fff;
+  background: theme("colors.ink");
+}
+
+.finish-rows {
+  margin-top: 16px;
+}
+
+.finish-rows li {
+  display: grid;
+  grid-template-columns: 20px 1fr auto;
+  gap: 8px;
+  padding-block: 5px;
 }
 
 @keyframes drop {
@@ -269,20 +361,8 @@ button:focus-visible {
   }
 }
 
-@keyframes nudge {
-  0%,
-  60%,
-  100% {
-    transform: none;
-  }
-  75% {
-    transform: translateY(-5px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .fade,
-  .nudge .side,
   .order > span {
     animation: none;
   }

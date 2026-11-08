@@ -241,7 +241,6 @@ land = outline("land.json", 40)
     f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{WEST:.0f} {NORTH} {EAST - WEST:.0f} {SOUTH - NORTH}">'
     f'<defs><path id="land" fill-rule="evenodd" d="{land}"/></defs>'
     # Shallow water, the side of the land, then its top.
-    f'<use href="#land" y="3" fill="#2467d6" stroke="#2467d6" stroke-width="8" stroke-linejoin="round"/>'
-    f'<use href="#land" y="3" fill="#1f6041"/><use href="#land" fill="#2b7a52"/>'
-    f'<path fill="#0b48a8" d="{outline("lakes.json", 350)}"/></svg>')
+    f'<use href="#land" fill="#2b7a52"/>'
+    f'<path fill="#0f5bd0" d="{outline("lakes.json", 350)}"/></svg>')
 print("land.svg", (OUT / "land.svg").stat().st_size // 1000, "KB")

@@ -23,6 +23,7 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     let moving = false;
     // A trackpad keeps sending wheel events after the fingers lift. They must not carry on into the next screen.
     let coasting = false;
+    let inList = false;
     let lastWheel = 0;
     let lastPush = 0;
     let before = window.scrollY;
@@ -94,6 +95,11 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     };
 
     const onWheel = (event: WheelEvent) => {
+      const dialog = document.querySelector("dialog[open]");
+      if (dialog) {
+        if (dialog.scrollHeight <= dialog.clientHeight || !dialog.contains(event.target as Element)) event.preventDefault();
+        return;
+      }
       if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
       const force = Math.abs(event.deltaY);
       const pause = event.timeStamp - lastWheel;
@@ -101,13 +107,24 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
       lastWheel = event.timeStamp;
       lastPush = force;
       if (moving || (coasting && !fresh)) return event.preventDefault();
+      // A list under the pointer scrolls first. At its end, a new push moves the page.
+      const list = (event.target as Element).closest("[data-drag]");
+      if (list) {
+        const left = event.deltaY > 0 ? list.scrollHeight - list.clientHeight - list.scrollTop : list.scrollTop;
+        if (left > 1) {
+          inList = true;
+          return;
+        }
+        if (inList && !fresh) return event.preventDefault();
+      }
+      inList = false;
       coasting = false;
       if (event.deltaY && push(event.deltaY)) event.preventDefault();
     };
 
     let finger: number | null = null;
     const onTouchStart = (event: TouchEvent) => {
-      const free = !(event.target as Element).closest("[data-drag], input, textarea");
+      const free = !(event.target as Element).closest("[data-drag], dialog, input, textarea");
       finger = event.touches.length === 1 && free && !moving ? event.touches[0].clientY : null;
     };
     const onTouchMove = (event: TouchEvent) => {
@@ -132,7 +149,7 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     const onKey = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       const target = event.target as Element;
-      if (target.closest("input, textarea, select")) return;
+      if (target.closest("dialog, input, textarea, select")) return;
       const space = event.key === " " && !target.closest("button, a");
       const page = height() * 0.85;
       const by =

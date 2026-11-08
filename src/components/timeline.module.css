@@ -130,14 +130,12 @@
   color: #5d687b;
 }
 
-.marks > img,
-.run > img {
+.marks > img {
   transform-origin: bottom;
   transition: transform 0.55s cubic-bezier(0.25, 1.5, 0.5, 1);
 }
 
-.entry[data-closed] .marks > img,
-.run > img[data-closed] {
+.entry[data-closed] .marks > img {
   transform: perspective(300px) rotateX(90deg);
 }
 
@@ -176,7 +174,7 @@
 }
 
 /* Tall: one line down the left. */
-@media (max-width: 1199.98px) {
+@media (max-width: 1099.98px) {
   .tracks,
   .post {
     display: none;
@@ -268,7 +266,7 @@
   }
 }
 
-@media (min-width: 700px) and (max-width: 1199.98px) {
+@media (min-width: 700px) and (max-width: 1099.98px) {
   .entry {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -282,7 +280,7 @@
 }
 
 /* Wide: the axis runs across, with study above the tracks and work below. */
-@media (min-width: 1200px) {
+@media (min-width: 1100px) {
   .board {
     display: grid;
     min-height: calc(100svh - var(--bar, 0px));
@@ -290,7 +288,7 @@
   }
 
   .plan {
-    --unit: calc(100cqw / 900);
+    --gap: 0.7em;
     container-type: inline-size;
     padding-block: 1em;
     font-size: clamp(14px, min(1.15vw, 1.75svh), 24px);
@@ -324,7 +322,7 @@
   }
 
   .above .marks {
-    grid-row: 1 / span 5;
+    grid-row: 1 / span 6;
     align-self: start;
   }
 
@@ -345,7 +343,6 @@
   .above,
   .below {
     --unit: calc(100cqw / 900);
-    --gap: 1.2em;
     position: relative;
   }
 
@@ -369,11 +366,11 @@
     grid-area: 1 / 1;
     width: calc(var(--width) * var(--unit));
     margin-left: calc(var(--at) * var(--unit));
-    padding-inline: 1.1em 0.4em;
+    padding-inline: 0 1.2em;
   }
 
   .back {
-    padding-inline: 0 1.1em;
+    padding-inline: 0 1.2em;
   }
 
   .rail,
@@ -395,14 +392,14 @@
   }
 
   .above .post {
-    top: 0;
     bottom: calc(-1 * var(--y) * var(--unit) - var(--gap));
+    height: calc(var(--y) * var(--unit) + var(--gap));
     transform-origin: bottom;
   }
 
   .below .post {
-    top: calc((var(--y) - 108) * var(--unit));
-    bottom: 0;
+    top: calc((var(--y) - 116) * var(--unit));
+    height: calc((116 - var(--y)) * var(--unit) + 3px);
     transform-origin: top;
   }
 
@@ -410,33 +407,44 @@
     transform: scaleY(0);
   }
 
-  .below .entry {
-    padding-top: 0.6em;
+  .above > ol {
+    align-items: end;
   }
 
-  /* The arm runs out from the post once it is up. */
+  /* From its station a post meets an arm, and the text hangs from the arm or stands on it. */
   .above .entry {
-    padding-top: 1.1em;
+    padding-bottom: 0.7em;
   }
 
-  .above .entry::before {
+  .below .entry {
+    padding-top: 0.9em;
+  }
+
+  .entry::before {
     content: "";
     position: absolute;
     left: 0;
-    right: 1.1em;
-    top: 0;
+    right: 1.2em;
     height: 3px;
     background: var(--line);
     transform-origin: left;
     transition: transform 0.45s 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
   }
 
-  .above .back::before {
+  .above .entry::before {
+    bottom: 0;
+  }
+
+  .below .entry::before {
+    top: 0;
+  }
+
+  .back::before {
     right: 0;
     transform-origin: right;
   }
 
-  .above .entry[data-closed]::before {
+  .entry[data-closed]::before {
     transform: scaleX(0);
   }
 
@@ -444,8 +452,8 @@
   .tracks {
     position: relative;
     z-index: 1;
-    aspect-ratio: 900 / 108;
-    margin-top: 1.2em;
+    aspect-ratio: 900 / 116;
+    margin-top: var(--gap);
   }
 
   .tracks > svg {
@@ -514,13 +522,10 @@
     transform: scale(0.6);
   }
 
-  .run > img {
-    position: absolute;
-    left: calc(-7 * var(--unit));
-    top: calc(16 * var(--unit));
-    height: calc(14 * var(--unit));
-    max-width: none;
-    transform-origin: top;
+  /* What each stretch of track is, written on it. */
+  .tracks .name {
+    fill: var(--line);
+    font-weight: 600;
   }
 
   .tracks .car {
@@ -532,8 +537,9 @@
 }
 
 /* A laptop's window: the same screen, closer together. */
-@media (min-width: 1200px) and (max-height: 799.98px) {
+@media (min-width: 1100px) and (max-height: 849.98px) {
   .plan {
+    --gap: 0.4em;
     padding-block: 0.4em;
     line-height: 1.32;
   }
@@ -559,19 +565,18 @@
     margin-top: 0.35em;
   }
 
-  .tracks {
-    margin-top: 0.5em;
-  }
-
-  .above h2 {
-    margin-bottom: 0.2em;
-  }
-
   .above .entry {
-    padding-top: 0.7em;
+    padding-bottom: 0.4em;
   }
 
   .below .entry {
-    padding-top: 0.2em;
+    padding-top: 0.5em;
+  }
+}
+
+/* The first school has a line less than the second here, so the heading can sit lower. */
+@media (min-width: 1240px) and (max-height: 759.98px) {
+  .above h2 {
+    margin-bottom: -0.75em;
   }
 }

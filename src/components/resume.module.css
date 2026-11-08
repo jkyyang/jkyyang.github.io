@@ -15,6 +15,45 @@
   min-height: calc(100svh - var(--bar));
 }
 
+/* One block a paper, and all of it is the link. */
+.paper {
+  background: #2b7a52;
+}
+
+.paper:nth-child(2) {
+  background: #0f5bd0;
+}
+
+.paper:nth-child(3) {
+  background: #0e1a30;
+}
+
+.paper a {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 16px;
+  padding: clamp(24px, 3vw, 56px) clamp(20px, 4vw, 80px);
+}
+
+@media (min-width: 1024px) {
+  .paper a {
+    padding-inline: clamp(24px, 2.6vw, 56px);
+  }
+
+  .paper:first-child a {
+    padding-left: clamp(20px, 4vw, 80px);
+  }
+}
+
+.paper a:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.paper a:focus-visible {
+  outline-offset: -8px;
+}
+
 .bar {
   position: sticky;
   top: 0;

@@ -8,8 +8,12 @@ export interface Entry {
   url?: string;
   /** Keywords. A company shows its field, a school shows the projects. Both show the tasks. */
   keywords: { label: "Field" | "Project" | "Tasks"; words: string[] }[];
-  advisor?: string;
-  manager?: { name: string; url?: string };
+  /** Where it is, if known. */
+  city?: string;
+  /** The name on the diagram. */
+  short: string;
+  advisor?: { name: string; url: string };
+  manager?: { name: string; url: string };
   /** File name in public/crests. */
   crest: string;
   /** The logo is a line of text, so it needs more width than a crest. */
@@ -23,6 +27,7 @@ export const experience: Entry[] = [
     title: "Data Engineer Intern",
     place: "Procor (UTLX, Marmon Rail)",
     crest: "procor.svg",
+    short: "Procor",
     manager: { name: "Michael Whang", url: "https://www.linkedin.com/in/mwhang/" },
     wideCrest: true,
     keywords: [
@@ -40,7 +45,9 @@ export const experience: Entry[] = [
     place: "Everyday Design Studio, Simon Fraser University",
     url: "http://eds.siat.sfu.ca/",
     crest: "sfu.webp",
-    advisor: "Ron Wakkary",
+    advisor: { name: "Ron Wakkary", url: "https://www.sfu.ca/siat/people/research-faculty/ron-wakkary.html" },
+    city: "Surrey, BC, Canada",
+    short: "SFU",
     keywords: [
       { label: "Project", words: ["TurnerBox", "Wildlife cameras", "Design for bees"] },
       { label: "Tasks", words: ["Camera firmware", "Django API", "React dashboard", "AWS deployment"] },
@@ -52,6 +59,7 @@ export const experience: Entry[] = [
     title: "Research Intern, Computer Vision",
     place: "National University of Singapore Research Institute",
     crest: "nus.webp",
+    short: "NUS",
     keywords: [
       { label: "Project", words: ["3D Gaussian Splatting", "Real-time rendering"] },
       { label: "Tasks", words: ["Model training", "Depth preprocessing", "Point-cloud filtering", "Batch evaluation"] },

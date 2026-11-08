@@ -36,8 +36,7 @@ function movePlane(group: Element, track: Track, share: number, size: number) {
   const lift = height * height * (3 - 2 * height);
   const scale = size * (0.5 + 0.25 * lift);
   const at = share * track.length;
-  place(group.children[0], track, at, scale * 0.92, `translate(${10 * lift} ${20 * lift}) `);
-  place(group.children[1], track, at, scale);
+  place(group.children[0], track, at, scale);
 }
 
 /** Runs every vehicle on the map from one clock. Calls `onArrive` when an order is delivered. */
