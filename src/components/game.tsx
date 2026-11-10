@@ -17,7 +17,7 @@ import { useGame } from "@/lib/use-game";
 const START = 1000;
 /** An order's tag on the screen, in pixels. `w` is the widest it gets. */
 const TAG = { w: 204, h: 46, up: 9 };
-const tagWidth = (order: Order) => Math.max(132, Math.min(TAG.w, 22 + 6.8 * `${order.name} to ${order.to}`.length));
+const tagWidth = (order: Order) => Math.max(132, Math.min(TAG.w, 26 + 6.8 * `${order.name} to ${order.to}`.length));
 /** How near an order a vehicle must be let go, in pixels. */
 const REACH = 90;
 
@@ -275,17 +275,17 @@ export function Game() {
       >
         <div className="panel-top">
           <p className="panel-name">{aboutMe.name}</p>
-          <p className="flex gap-4">
-            <a href="#about">Résumé</a>
-            <button type="button" onClick={() => setPaused(!paused)}>
-              {paused ? "Play" : "Pause"}
-            </button>
-            <button type="button" onClick={() => setFinishing(true)}>
-              New game
-            </button>
-          </p>
           <p className="panel-money">{money(balance)}</p>
-          <p className="tabular-nums">{delivered} delivered</p>
+          <p className="tabular-nums text-muted">{delivered} delivered</p>
+        </div>
+        <div className="panel-actions">
+          <a href="#about">Résumé</a>
+          <button type="button" onClick={() => setPaused(!paused)}>
+            {paused ? "Play" : "Pause"}
+          </button>
+          <button type="button" onClick={() => setFinishing(true)}>
+            New game
+          </button>
         </div>
       </Panel>
 

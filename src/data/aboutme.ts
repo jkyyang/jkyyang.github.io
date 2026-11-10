@@ -11,8 +11,8 @@ export const aboutMe = {
     "I live in Mississauga, Ontario. I'm finishing an M.Eng. in computer science at McMaster University, where I also do human-computer interaction research. I'm looking for a full-time software, data or AI engineering role from May 2027.",
   email: "jackyyang320@gmail.com",
   links: [
-    { label: "GitHub", url: "https://github.com/jkyyang" },
-    { label: "LinkedIn", url: "https://www.linkedin.com/in/jkyyang" },
-    { label: "Google Scholar", url: "https://scholar.google.ca/citations?user=KqMkTxcAAAAJ" },
+    { label: "GitHub", icon: "github", url: "https://github.com/jkyyang" },
+    { label: "LinkedIn", icon: "linkedin", url: "https://www.linkedin.com/in/jkyyang" },
+    { label: "Google Scholar", icon: "scholar", url: "https://scholar.google.ca/citations?user=KqMkTxcAAAAJ" },
   ],
 };

@@ -1,9 +1,13 @@
+/** Every job and degree shows the same lines in the same order: title, team, place, city, dates, person, keywords. */
 export interface Entry {
   /** The dates as printed. */
   dates: string;
   /** The same dates for the diagram, "2026-01" or "2019". A year alone is drawn at the middle of that year. */
   runs: { start: string; end: string }[];
   title: string;
+  /** The team or lab. */
+  team?: { name: string; url?: string };
+  /** The company or school. */
   place: string;
   url?: string;
   /** Keywords. A company shows its field, a school shows the projects. Both show the tasks. */
@@ -25,6 +29,7 @@ export const experience: Entry[] = [
     dates: "Jan 2026 – Dec 2026",
     runs: [{ start: "2026-01", end: "2026-12" }],
     title: "Data Engineer Intern",
+    team: { name: "Data Service Team" },
     place: "Procor (UTLX, Marmon Rail)",
     crest: "procor.svg",
     short: "Procor",
@@ -42,8 +47,8 @@ export const experience: Entry[] = [
       { start: "2024-09", end: "2025-01" },
     ],
     title: "Full-Stack, Cloud and IoT Developer Intern",
-    place: "Everyday Design Studio, Simon Fraser University",
-    url: "http://eds.siat.sfu.ca/",
+    team: { name: "Everyday Design Studio", url: "http://eds.siat.sfu.ca/" },
+    place: "Simon Fraser University",
     crest: "sfu.webp",
     advisor: { name: "Ron Wakkary", url: "https://www.sfu.ca/siat/people/research-faculty/ron-wakkary.html" },
     city: "Surrey, BC, Canada",

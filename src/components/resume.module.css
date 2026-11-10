@@ -15,6 +15,89 @@
   min-height: calc(100svh - var(--bar));
 }
 
+.hello {
+  margin-left: 0.4em;
+  font-size: 0.8em;
+  letter-spacing: 0.15em;
+  white-space: nowrap;
+}
+
+/* Waves twice when the page opens, and again when pointed at. */
+.hello > span {
+  display: inline-block;
+  transform-origin: 70% 80%;
+  animation: wave 1s 0.6s ease-in-out 2;
+}
+
+h1:hover .hello > span {
+  animation: wave-again 1s ease-in-out 2;
+}
+
+@keyframes wave {
+  25% {
+    rotate: 18deg;
+  }
+  75% {
+    rotate: -10deg;
+  }
+}
+
+@keyframes wave-again {
+  25% {
+    rotate: 18deg;
+  }
+  75% {
+    rotate: -10deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hello > span,
+  h1:hover .hello > span {
+    animation: none;
+  }
+}
+
+/* Three signs of one size, in the colours of the three papers. */
+.links {
+  display: grid;
+  width: 100%;
+  max-width: 520px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-top: 40px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #fff;
+}
+
+.links a {
+  display: flex;
+  height: 120px;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px;
+  background: #0e1a30;
+}
+
+.links li:nth-child(2) a {
+  background: #0f5bd0;
+}
+
+.links li:nth-child(3) a {
+  background: #2b7a52;
+}
+
+.links img {
+  width: 32px;
+  height: 32px;
+  transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.links a:hover img {
+  transform: translateX(8px);
+}
+
 /* One block a paper, and all of it is the link. */
 .paper {
   background: #2b7a52;
@@ -37,12 +120,43 @@
 }
 
 @media (min-width: 1024px) {
+  /* The three share rows, so venues, drawings and titles line up. */
+  .paper,
   .paper a {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+  }
+
+  .paper {
+    row-gap: 0;
+  }
+
+  .paper a {
+    height: auto;
     padding-inline: clamp(24px, 2.6vw, 56px);
   }
 
   .paper:first-child a {
     padding-left: clamp(20px, 4vw, 80px);
+  }
+}
+
+/* Takes the room the words leave. */
+.paperArt {
+  width: 100%;
+  max-width: 340px;
+  height: 150px;
+  object-fit: contain;
+  object-position: left;
+}
+
+@media (min-width: 1024px) {
+  .paperArt {
+    height: 100%;
+    min-height: 110px;
+    max-height: 320px;
+    align-self: center;
   }
 }
 
@@ -60,14 +174,14 @@
   z-index: 20;
   display: flex;
   height: var(--bar);
-  padding-left: calc(clamp(20px, 4vw, 80px) - 14px);
+  padding-left: calc(clamp(20px, 4vw, 80px) - 12px);
   font-size: 16px;
 }
 
 .bar a {
   display: flex;
   align-items: center;
-  padding-inline: 14px;
+  padding-inline: 12px;
 }
 
 .bar a:hover {
@@ -87,15 +201,15 @@
   }
 
   .bar a {
-    padding-inline: clamp(3px, 1.6vw, 10px);
+    padding-inline: clamp(4px, 1.6vw, 12px);
   }
 
   .bar a:first-child {
-    padding-left: 14px;
+    padding-left: 16px;
   }
 
   .bar a:last-child {
-    padding-inline: clamp(10px, 3.6vw, 14px);
+    padding-inline: clamp(12px, 3.6vw, 16px);
   }
 }
 

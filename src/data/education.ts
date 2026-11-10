@@ -26,7 +26,7 @@ export const education: Entry[] = [
     short: "Sichuan University",
     keywords: [
       { label: "Project", words: ["ReflexGest", "Hand gesture recognition", "Visible light sensing"] },
-      { label: "Tasks", words: ["Real-time recognition", "Microcontroller", "Photodiode array"] },
+      { label: "Tasks", words: ["IoT sensing", "Machine learning", "Embedded hardware"] },
     ],
   },
 ];

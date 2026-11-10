@@ -37,6 +37,8 @@
 }
 
 .marks > img {
+  transform-origin: bottom;
+  transition: transform 0.55s cubic-bezier(0.25, 1.5, 0.5, 1);
   height: 3.5em;
   width: auto;
   max-width: 9em;
@@ -130,11 +132,6 @@
   color: #5d687b;
 }
 
-.marks > img {
-  transform-origin: bottom;
-  transition: transform 0.55s cubic-bezier(0.25, 1.5, 0.5, 1);
-}
-
 .entry[data-closed] .marks > img {
   transform: perspective(300px) rotateX(90deg);
 }
@@ -219,7 +216,7 @@
     display: flex;
     width: 14px;
     flex-direction: column;
-    gap: 26px;
+    gap: 28px;
   }
 
   .rail > i {
@@ -296,7 +293,7 @@
   }
 
   .plan h2 {
-    font-size: clamp(1.625rem, min(2.2vw, 3.8svh), 2.5rem);
+    font-size: clamp(1.625rem, min(2.2vw, 4.05svh), 2.5rem);
   }
 
   .marks > img {
@@ -322,7 +319,7 @@
   }
 
   .above .marks {
-    grid-row: 1 / span 6;
+    grid-row: 1 / span 7;
     align-self: start;
   }
 

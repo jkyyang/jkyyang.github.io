@@ -69,7 +69,7 @@ export function Finish(props: { balance: number; delivered: number; onRestart: (
         </ol>
       )}
 
-      <div className="mt-6 flex gap-0.5">
+      <div className="mt-6 flex gap-1">
         <button type="button" className="finish-main" onClick={props.onRestart}>
           New game
         </button>

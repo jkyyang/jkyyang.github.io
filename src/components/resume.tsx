@@ -34,32 +34,44 @@ export function Resume() {
 
       <main>
         <section id="about" data-screen className={`${styles.section} page flex flex-col justify-center py-14`}>
-          <h1 className="text-[clamp(2.25rem,3.4vw,4rem)] font-semibold leading-none">{aboutMe.name}</h1>
+          <h1 className="text-[clamp(2.25rem,3.4vw,4rem)] font-semibold leading-none">
+            {aboutMe.name}
+            <span className={styles.hello} aria-hidden="true">
+              <span>👋</span>😄✌️
+            </span>
+          </h1>
           <p className="mt-6 max-w-[34em] text-[clamp(1.25rem,1.6vw,1.875rem)] font-medium leading-snug">{aboutMe.intro}</p>
           <p className="mt-5 max-w-[62ch] leading-relaxed text-muted">{aboutMe.status}</p>
-          <p className="mt-9 flex flex-wrap gap-0.5 font-semibold text-white">
+          <ul className={styles.links}>
             {aboutMe.links.map((link) => (
-              <a key={link.url} href={link.url} className="flex h-11 items-center bg-ink px-5 hover:bg-sky">
-                {link.label}
-              </a>
+              <li key={link.url}>
+                <a href={link.url}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/art/links/${link.icon}.svg`} alt="" />
+                  {link.label}
+                </a>
+              </li>
             ))}
-          </p>
+          </ul>
         </section>
 
         <Timeline experience={experience} education={education} today={new Date().toISOString().slice(0, 10)} />
 
         <section id="papers" data-screen className={`${styles.section} flex flex-col`}>
           <h2 className="page py-8 text-[clamp(1.625rem,2.2vw,2.5rem)] font-semibold leading-tight">Papers</h2>
-          <ol className="grid flex-1 text-white lg:grid-cols-3">
+          <ol className="grid flex-1 text-white lg:grid-cols-3 lg:grid-rows-[auto_1fr_auto]">
             {publications.map((paper) => (
               <li key={paper.url} className={styles.paper}>
                 <a href={paper.url}>
-                  <span className="text-[clamp(1.625rem,2.2vw,2.5rem)] font-semibold leading-none">{paper.year}</span>
-                  <h3 className="mt-auto text-balance pt-10 text-[clamp(1.25rem,1.6vw,1.875rem)] font-semibold leading-snug">
-                    {unbroken(paper.title)}
-                  </h3>
-                  <span>{paper.summary}</span>
-                  <span className="lg:min-h-[3em]">{paper.venue}</span>
+                  <p>
+                    {paper.venue}, {paper.year}
+                  </p>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/art/papers/${paper.art}.svg`} alt="" className={styles.paperArt} />
+                  <div>
+                    <h3 className="text-balance text-[clamp(1.25rem,1.6vw,1.875rem)] font-semibold leading-snug">{unbroken(paper.title)}</h3>
+                    <p className="mt-3">{paper.summary}</p>
+                  </div>
                 </a>
               </li>
             ))}
@@ -100,7 +112,7 @@ export function Resume() {
                     </div>
                   </div>
                 )}
-                <p className="mt-8 flex flex-wrap gap-0.5 font-semibold text-white">
+                <p className="mt-8 flex flex-wrap gap-1 font-semibold text-white">
                   {links.map((link, i) => (
                     <a key={link.url} href={link.url} className={`flex h-11 items-center px-5 ${i ? "bg-ink hover:bg-sky" : "bg-sky hover:bg-ink"}`}>
                       {link.label}

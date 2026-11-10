@@ -90,25 +90,8 @@ button:focus-visible {
 .panel-top {
   display: grid;
   grid-template-columns: 1fr auto;
-  align-items: baseline;
-  gap: 2px 16px;
-  padding: 14px 16px 12px;
-}
-
-.panel-top > :nth-child(even) {
-  justify-self: end;
-}
-
-.panel-top a,
-.panel-top button {
-  margin-block: -10px;
-  padding-block: 10px;
-  font-weight: 500;
-}
-
-.panel-top a:hover,
-.panel-top button:hover {
-  color: theme("colors.sky");
+  align-items: center;
+  padding: 12px 16px;
 }
 
 .panel-name {
@@ -117,14 +100,44 @@ button:focus-visible {
 }
 
 .panel-money {
+  grid-area: 1 / 2 / span 2;
   font-size: 24px;
   font-weight: 600;
-  line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
 
+/* Equal thirds, so a word that changes moves nothing. */
+.panel-actions {
+  display: grid;
+  height: 44px;
+  flex: none;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid theme("colors.rule");
+  font-weight: 500;
+}
+
+.panel-actions > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.panel-actions > * + * {
+  border-left: 1px solid theme("colors.rule");
+}
+
+.panel-actions > :hover {
+  color: #fff;
+  background: theme("colors.sky");
+}
+
+.panel-actions > :focus-visible {
+  outline: 2px solid theme("colors.sky");
+  outline-offset: -2px;
+}
+
 .panel-order {
-  padding: 10px 16px;
+  padding: 12px 16px;
   color: #fff;
   background: theme("colors.ink");
 }
@@ -146,7 +159,7 @@ button:focus-visible {
   position: sticky;
   z-index: 1;
   top: 0;
-  padding: 8px 16px 6px;
+  padding: 8px 16px;
   color: theme("colors.muted");
   background: #fff;
 }
@@ -157,7 +170,7 @@ button:focus-visible {
   height: 46px;
   grid-template-columns: 72px 1fr auto 52px;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   padding-inline: 16px;
   text-align: left;
   font-size: 16px;
@@ -217,7 +230,7 @@ button:focus-visible {
   height: 100%;
   flex-direction: column;
   justify-content: center;
-  padding-inline: 10px;
+  padding-inline: 12px;
   text-align: left;
   font-size: 14px;
   line-height: 1.25;
@@ -336,7 +349,7 @@ button:focus-visible {
   display: grid;
   grid-template-columns: 20px 1fr auto;
   gap: 8px;
-  padding-block: 5px;
+  padding-block: 4px;
 }
 
 @keyframes drop {

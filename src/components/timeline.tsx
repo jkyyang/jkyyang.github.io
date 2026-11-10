@@ -294,6 +294,9 @@ function Entries({ entries, runs }: { entries: Entry[]; runs: Plan["runs"] }) {
                 <img src={`/art/marks/${entry.crest.split(".")[0]}.svg`} alt="" className={styles.mark} />
               </div>
               <h3>{entry.title}</h3>
+              {entry.team && (
+                <p className={styles.place}>{entry.team.url ? <a href={entry.team.url}>{entry.team.name}</a> : entry.team.name}</p>
+              )}
               <p className={styles.place}>{entry.url ? <a href={entry.url}>{entry.place}</a> : entry.place}</p>
               {entry.city && <p>{entry.city}</p>}
               <p>{entry.dates}</p>
