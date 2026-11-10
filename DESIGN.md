@@ -37,6 +37,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 - Schools show keywords for the programme. Companies show their field, then the tasks.
 - Procor is written "Procor (UTLX, Marmon Rail)". VisNARN is "Used at Procor", TurnerBox is "Developed at Everyday Design Studio, Simon Fraser University".
 - Home is Mississauga, Ontario. It is not marked on the map.
+- On a phone the timeline runs from oldest to newest and its train only moves forward.
 - Schools show their city. Advisors and managers link to their own pages.
 - A project's credit is one fact a line: where it was made, the school or company, then the person.
 

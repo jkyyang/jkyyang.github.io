@@ -252,9 +252,11 @@ export function Timeline(props: { experience: Entry[]; education: Entry[]; today
 
 function Entries({ entries, runs }: { entries: Entry[]; runs: Plan["runs"] }) {
   const firsts = runs.filter((run) => !run.again);
+  // Oldest first, so the train on a phone runs forward in time.
+  const inOrder = [...entries].sort((a, b) => a.runs[0].start.localeCompare(b.runs[0].start));
   return (
     <ol>
-      {entries.map((entry, i) => {
+      {inOrder.map((entry, i) => {
         const { from, y, line } = firsts.find((run) => run.entry === entry)!;
         const next = Math.min(WIDTH, ...firsts.map((run) => run.from).filter((x) => x > from));
         // No room before the next one starts, so the text hangs on the other side of its post.
@@ -504,7 +506,8 @@ function runDown(board: HTMLElement) {
     const origin = train.getBoundingClientRect().top;
     const below = Math.max(0, board.getBoundingClientRect().bottom - innerHeight);
     // It keeps two thirds down the screen, then runs ahead to arrive as the end of the line comes into view.
-    const target = clamp(Math.max(innerHeight * 0.62 - origin, marks.end - 2 * below), START, marks.end);
+    // It never backs up: scrolling back leaves it where it got to.
+    const target = clamp(Math.max(innerHeight * 0.62 - origin, marks.end - 2 * below, furthest), START, marks.end);
     for (let i = 0; i < 4; i++) {
       const pull = clamp((target - y) * 26 - speed * 10.2, -5200, 5200);
       speed += (pull * seconds) / 4;
@@ -517,7 +520,15 @@ function runDown(board: HTMLElement) {
   }
 
   function look() {
-    if (moving || board.getBoundingClientRect().top > innerHeight) return;
+    if (board.getBoundingClientRect().top >= innerHeight) {
+      // All of it is below the screen: the train returns to the start, unseen.
+      stop();
+      moving = false;
+      speed = 0;
+      y = furthest = START;
+      return draw();
+    }
+    if (moving) return;
     moving = true;
     stop = animate(step);
   }
