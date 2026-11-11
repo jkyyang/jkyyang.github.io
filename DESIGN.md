@@ -20,12 +20,15 @@ The one place for this site's rules. Read it before changing how anything looks,
 | White | `#ffffff` | Page, order tags |
 
 - Type is Barlow, kept modest: section headings about 32px at 1440 wide, text about 16px. No giant words. Names on the map are small plain white type.
+- Spacing is in steps of 4px. Controls in a row have equal widths, so a word that changes moves nothing. The three profile links are signs of one size, each with its own logo and colour.
+- `npm run qa` checks the whole site against this file, and a push that fails is not published. `npm run lint` reads the code. `npm run lint:design` opens the built site in Chrome at every size above and checks type, colours, contrast, alignment, gaps, overlaps, cut-off text, tap sizes, and that nothing moves when a button's word changes. A new rule there needs a planted fault in its `--self-test`.
+- Emoji appear once: the greeting beside the name in the résumé.
 - Keep it simple. If something can be left out, leave it out.
 - Projects alternate: picture left, then picture right. The profile links stand apart from the timeline.
 - Not used: yellow as an accent, cream or beige, red themes, gradients in the interface, underlined links, pill shapes, generic icons.
 - Real vehicles and landmarks keep their real colours, yellow included.
 - The game is flat: plain colours, no thickness, shadows, glows or dark outlines. Thin lines, small pieces.
-- Papers are three blocks, green, blue and ink, and each whole block is the link.
+- Papers are three blocks, green, blue and ink, and each whole block is the link. Each has a white line drawing of what the paper is about, in `public/art/papers/`.
 - Orders bounce when they land. No flat stacked bands.
 - `prefers-reduced-motion` stops the movement, and everything still works.
 
@@ -38,6 +41,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 - Procor is written "Procor (UTLX, Marmon Rail)". VisNARN is "Used at Procor", TurnerBox is "Developed at Everyday Design Studio, Simon Fraser University".
 - Home is Mississauga, Ontario. It is not marked on the map.
 - On a phone the timeline runs from oldest to newest and its train only moves forward.
+- Every job and degree has the same lines in the same order: title, team or lab, company or school, city, dates, advisor or manager with a link, keywords. A line with nothing to say is left out.
 - Schools show their city. Advisors and managers link to their own pages.
 - A project's credit is one fact a line: where it was made, the school or company, then the person.
 
