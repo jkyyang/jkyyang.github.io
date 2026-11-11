@@ -20,9 +20,15 @@ export const metadata: Metadata = {
   },
 };
 
+/** A new visit opens on the résumé, below the game. Nothing is painted until `OPEN` in modules.tsx has moved there. */
+const HIDE = `if(performance.getEntriesByType("navigation")[0]?.type==="navigate")document.documentElement.classList.add("opening")`;
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: HIDE }} />
+      </head>
       <body className={`${barlow.variable} bg-white font-sans text-[17px] leading-relaxed text-ink antialiased`}>
         {children}
       </body>
