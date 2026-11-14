@@ -170,7 +170,7 @@
   stroke: none;
 }
 
-/* Tall: one line down the left. */
+/* Tall: one line down the right, with everything set against it. */
 @media (max-width: 1099.98px) {
   .tracks,
   .post {
@@ -179,13 +179,14 @@
 
   .plan > section {
     position: relative;
-    padding-left: 48px;
+    padding-right: 48px;
+    text-align: right;
   }
 
   .plan > section::before {
     content: "";
     position: absolute;
-    left: 10px;
+    right: 10px;
     top: 0;
     bottom: 0;
     width: 4px;
@@ -208,9 +209,26 @@
     padding-bottom: 64px;
   }
 
+  /* The crest stays nearest the line. */
+  .marks {
+    flex-direction: row-reverse;
+  }
+
+  .marks > img {
+    object-position: right;
+  }
+
+  .keywords > div {
+    grid-template-columns: 1fr;
+  }
+
+  .keywords ul {
+    justify-content: flex-end;
+  }
+
   .rail {
     position: absolute;
-    left: -43px;
+    right: -43px;
     top: 28px;
     bottom: 48px;
     display: flex;
@@ -251,7 +269,7 @@
 
   .down {
     position: absolute;
-    left: -36px;
+    right: -36px;
     top: 28px;
     z-index: 1;
   }
@@ -268,6 +286,10 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     column-gap: 40px;
+  }
+
+  .about {
+    order: 1;
   }
 
   .keywords {
@@ -520,10 +542,6 @@
   }
 
   /* What each stretch of track is, written on it. */
-  .tracks .name {
-    fill: var(--line);
-    font-weight: 600;
-  }
 
   .tracks .car {
     --unit: calc(100cqw / 900);

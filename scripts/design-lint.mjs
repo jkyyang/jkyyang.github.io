@@ -227,7 +227,7 @@ async function main() {
       await send("Page.addScriptToEvaluateOnNewDocument", {
         source: `{const real=fetch;window.fetch=(url,...rest)=>String(url).includes("/api/")?Promise.resolve(new Response(String(url).includes("scores")?'[{"name":"Alex","city":"Toronto","country":"CA","score":5200}]':'{"sent":true}')):real(url,...rest)}`,
       });
-      await send("Page.navigate", { url: site });
+      await send("Page.navigate", { url: `${site}#game` });
       for (let i = 0; i < 100 && !(await run('document.readyState==="complete"&&!!document.querySelector(".order")')); i++) await wait(100);
       await run('Promise.all([document.fonts.ready,...[...document.images].map((image)=>(image.loading="eager",image.decode().catch(()=>{})))]).then(()=>0)');
       await wait(300);
@@ -273,7 +273,11 @@ async function main() {
     chrome.kill();
     await gone;
     server.close();
-    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    try {
+      rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    } catch {
+      // Chrome can still be writing its last files. They are in the temporary folder, so leave them.
+    }
   }
 }
 

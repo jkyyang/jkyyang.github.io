@@ -4,7 +4,8 @@ The one place for this site's rules. Read it before changing how anything looks,
 
 ## The page
 
-- Two modules: the **game**, then the **résumé**. Any scroll, swipe or arrow key goes the whole way from one to the other, however small or large the movement.
+- Two modules: the **game**, and the **résumé** below it. A visit opens on the résumé; scrolling up goes the whole way to the game.
+- Once a session the page slips down to show the game, then drops back. Any input ends it. It never plays for links to a section or with reduced motion.
 - Résumé order: who I am and what I do, Experience (with Education), Papers, Projects, Contact.
 - The page moves one screen at a time and holds at each: game, about, education with experience, papers, each project, contact. A part taller than the window scrolls freely inside. Nothing is cut off or scrolls sideways.
 - Education comes before experience, and on a computer both are on one screen.
@@ -40,9 +41,10 @@ The one place for this site's rules. Read it before changing how anything looks,
 - Schools show keywords for the programme. Companies show their field, then the tasks.
 - Procor is written "Procor (UTLX, Marmon Rail)". VisNARN is "Used at Procor", TurnerBox is "Developed at Everyday Design Studio, Simon Fraser University".
 - Home is Mississauga, Ontario. It is not marked on the map.
-- On a phone the timeline runs from oldest to newest and its train only moves forward.
+- On a phone or tablet the rail and its train run down the right edge with everything right-aligned beside them, oldest to newest, and the train only moves forward.
 - Every job and degree has the same lines in the same order: title, team or lab, company or school, city, dates, advisor or manager with a link, keywords. A line with nothing to say is left out.
-- Schools show their city. Advisors and managers link to their own pages.
+- The timeline's tracks carry years but no names: each one leads to its crest.
+- Places are written "City, Province", with no country and no short form. Advisors and managers link to their own pages.
 - A project's credit is one fact a line: where it was made, the school or company, then the person.
 
 ## The game

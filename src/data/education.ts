@@ -9,8 +9,7 @@ export const education: Entry[] = [
     url: "https://www.mcmaster.ca",
     crest: "mcmaster.webp",
     advisor: { name: "Prof. Irene Ye Yuan", url: "https://www.eng.mcmaster.ca/cas/faculty/dr-irene-ye-yuan/" },
-    city: "Hamilton, Ontario, Canada",
-    short: "McMaster",
+    city: "Hamilton, Ontario",
     keywords: [
       { label: "Project", words: ["Human-computer interaction", "Creative teamwork", "Podcast creation"] },
       { label: "Tasks", words: ["HCI research"] },
@@ -22,8 +21,7 @@ export const education: Entry[] = [
     title: "B.Eng., Computer Science",
     place: "Sichuan University",
     crest: "sichuan.webp",
-    city: "Chengdu, China",
-    short: "Sichuan University",
+    city: "Chengdu, Sichuan",
     keywords: [
       { label: "Project", words: ["ReflexGest", "Hand gesture recognition", "Visible light sensing"] },
       { label: "Tasks", words: ["IoT sensing", "Machine learning", "Embedded hardware"] },

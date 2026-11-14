@@ -212,11 +212,6 @@ export function Timeline(props: { experience: Entry[]; education: Entry[]; today
             <path className={`${styles.track} ${styles.work}`} d={drawing.branch} />
             <path className={`${styles.track} ${styles.work}`} d={`M${drawing.workStart} ${WORK}H${drawing.workEnd}`} />
             <path className={`${styles.track} ${styles.study}`} d={drawing.approach} />
-            {runs.map((run) => (
-              <text key={run.from} className={`${styles.name} ${styles[run.line]}`} x={run.from + 11} y={run.line === "study" ? run.y + 17 : run.y - 8}>
-                {run.entry.short}
-              </text>
-            ))}
           </svg>
           {runs.map((run) => (
             <div

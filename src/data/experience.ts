@@ -14,8 +14,6 @@ export interface Entry {
   keywords: { label: "Field" | "Project" | "Tasks"; words: string[] }[];
   /** Where it is, if known. */
   city?: string;
-  /** The name on the diagram. */
-  short: string;
   advisor?: { name: string; url: string };
   manager?: { name: string; url: string };
   /** File name in public/crests. */
@@ -32,7 +30,6 @@ export const experience: Entry[] = [
     team: { name: "Data Service Team" },
     place: "Procor (UTLX, Marmon Rail)",
     crest: "procor.svg",
-    short: "Procor",
     manager: { name: "Michael Whang", url: "https://www.linkedin.com/in/mwhang/" },
     wideCrest: true,
     keywords: [
@@ -51,8 +48,7 @@ export const experience: Entry[] = [
     place: "Simon Fraser University",
     crest: "sfu.webp",
     advisor: { name: "Ron Wakkary", url: "https://www.sfu.ca/siat/people/research-faculty/ron-wakkary.html" },
-    city: "Surrey, BC, Canada",
-    short: "SFU",
+    city: "Surrey, British Columbia",
     keywords: [
       { label: "Project", words: ["TurnerBox", "Wildlife cameras", "Design for bees"] },
       { label: "Tasks", words: ["Camera firmware", "Django API", "React dashboard", "AWS deployment"] },
@@ -64,7 +60,6 @@ export const experience: Entry[] = [
     title: "Research Intern, Computer Vision",
     place: "National University of Singapore Research Institute",
     crest: "nus.webp",
-    short: "NUS",
     keywords: [
       { label: "Project", words: ["3D Gaussian Splatting", "Real-time rendering"] },
       { label: "Tasks", words: ["Model training", "Depth preprocessing", "Point-cloud filtering", "Batch evaluation"] },
