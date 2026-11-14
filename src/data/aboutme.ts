@@ -4,13 +4,16 @@ export const service = "https://homepage-scores.vercel.app";
 export const aboutMe = {
   name: "Jack Yang",
   fullName: "Jiaqi (Jack) Yang",
+  /** Two clauses. A line can break between them. */
   slogan: [
-    { text: "From " },
-    { text: "sensor", style: "text-land" },
-    { text: " to " },
-    { text: "cloud", style: "text-sky" },
-    { text: " to screen, " },
-    { text: "I build the whole line.", style: "inline-block" },
+    [
+      { text: "From " },
+      { text: "sensor", style: "text-land" },
+      { text: " to " },
+      { text: "cloud", style: "text-sky" },
+      { text: " to screen," },
+    ],
+    [{ text: "I build the whole line." }],
   ],
   facts: [
     { label: "Looking for", text: "Full-time software, data or AI engineering, from May 2027" },

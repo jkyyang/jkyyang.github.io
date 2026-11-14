@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { service } from "@/data/aboutme";
 
 type Status = "idle" | "sending" | "sent" | "failed";
@@ -11,24 +11,45 @@ const field =
 /** Sends a private message. `npm run read` in the homepage-scores project shows them. */
 export function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
+  const [sender, setSender] = useState({ name: "", email: "" });
+  const thanks = useRef<HTMLHeadingElement>(null);
+
+  // The plane on this screen takes the message away, and is back for the next one.
+  useEffect(() => {
+    document.getElementById("contact")?.toggleAttribute("data-sent", status === "sent");
+    if (status === "sent") thanks.current?.focus({ preventScroll: true });
+  }, [status]);
 
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = event.currentTarget;
+    const values = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
     setStatus("sending");
     try {
       const response = await fetch(`${service}/api/messages`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        body: JSON.stringify(values),
       });
       if (!response.ok) throw new Error(`form: ${response.status}`);
-      form.reset();
+      setSender({ name: values.name.trim(), email: values.email.trim() });
       setStatus("sent");
     } catch {
       setStatus("failed");
     }
   }
+
+  if (status === "sent")
+    return (
+      <div className="relative z-10 flex min-w-0 flex-col justify-center gap-4 break-words">
+        <h3 ref={thanks} tabIndex={-1} className="text-2xl font-semibold outline-none">
+          Thanks, {sender.name}
+        </h3>
+        <p>Your message was sent. Any reply will go to {sender.email}.</p>
+        <button type="button" onClick={() => setStatus("idle")} className="h-11 self-start bg-ink px-5 font-semibold hover:bg-white hover:text-ink">
+          Write another
+        </button>
+      </div>
+    );
 
   return (
     <form onSubmit={send} className="flex flex-col">
@@ -53,7 +74,6 @@ export function ContactForm() {
         </button>
       </fieldset>
       <p role="status" className="mt-2 min-h-7 font-medium">
-        {status === "sent" && "Message sent."}
         {status === "failed" && "Your message wasn't sent. Try again, or email me directly."}
       </p>
     </form>

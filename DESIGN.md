@@ -46,6 +46,9 @@ The one place for this site's rules. Read it before changing how anything looks,
 - On a phone or tablet the rail and its train run down the right edge with everything right-aligned beside them, oldest to newest, and the train only moves forward.
 - Every job and degree has the same lines in the same order: title, team or lab, company or school, city, dates, advisor or manager with a link, keywords. A line with nothing to say is left out.
 - The timeline's tracks carry years but no names: each one leads to its crest.
+- After a message is sent, the form gives way to a thank-you with the reply address, and the plane flies off.
+- The timeline is a fifth longer than a wide window. The window follows the trains to today, then the line can be pulled back and forth, and a little way into the years ahead. A train can be tugged and springs back, and a click on the line or a crest sends the train there, where the crest hops. Work runs on past today, off the page.
+- Beside the arrows on the cards screen, a small line has one station per card, filled for those on the screen. Each heading says how many there are.
 - The crest or company logo is the larger mark, and the line drawing beside it is smaller.
 - Places are written "City, Province", with no country and no short form. Advisors and managers link to their own pages.
 

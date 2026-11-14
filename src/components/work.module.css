@@ -53,6 +53,11 @@
   color: #2b7a52;
 }
 
+.group h2 span {
+  color: #4d586b;
+  font-weight: 500;
+}
+
 .group > ul {
   position: relative;
   display: grid;
@@ -205,6 +210,49 @@
   background: #fff;
 }
 
+/* A small line with a station for every card. Those on the screen are filled. */
+.stops {
+  display: flex;
+  margin-right: 12px;
+}
+
+.arrows .stops button {
+  --line: #0f5bd0;
+  position: relative;
+  width: 24px;
+  background: none;
+}
+
+.arrows .stops button[data-group="papers"] {
+  --line: #2b7a52;
+}
+
+.stops button::before {
+  position: absolute;
+  top: 20px;
+  right: 0;
+  left: 0;
+  height: 4px;
+  background: var(--line);
+  content: "";
+}
+
+.stops button::after {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #0e1a30;
+  border-radius: 50%;
+  background: #fff;
+  content: "";
+  transition: background-color 0.2s;
+}
+
+.stops button[data-seen]::after,
+.stops button:hover::after {
+  background: var(--line);
+}
+
 .arrows button {
   display: grid;
   width: 44px;
@@ -214,7 +262,7 @@
   color: #fff;
 }
 
-.arrows button:first-child svg {
+.arrows button[aria-label="Previous"] svg {
   transform: scaleX(-1);
 }
 
@@ -257,6 +305,14 @@
 @media (max-width: 639.98px) {
   .work {
     --card: 80vw;
+  }
+
+  .arrows {
+    padding-left: 0;
+  }
+
+  .stops {
+    margin-right: 4px;
   }
 }
 

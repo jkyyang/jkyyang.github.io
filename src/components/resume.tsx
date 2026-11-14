@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { ContactForm } from "@/components/contact-form";
 import { Line } from "@/components/line";
 import { Timeline } from "@/components/timeline";
@@ -21,11 +22,18 @@ export function Resume() {
               <span>👋</span>😄✌️
             </span>
           </h1>
-          <p className="mt-6 max-w-[20em] text-balance text-[clamp(1.625rem,2.4vw,2.75rem)] font-medium leading-tight">
-            {aboutMe.slogan.map(({ text, style }) => (
-              <span key={text} className={style}>
-                {text}
-              </span>
+          <p className="mt-6 max-w-[20em] text-balance text-[clamp(min(6.1vw,1.625rem),2.4vw,2.75rem)] font-medium leading-tight">
+            {aboutMe.slogan.map((clause, i) => (
+              <Fragment key={i}>
+                {i > 0 && " "}
+                <span className="inline-block">
+                  {clause.map(({ text, style }: { text: string; style?: string }) => (
+                    <span key={text} className={style}>
+                      {text}
+                    </span>
+                  ))}
+                </span>
+              </Fragment>
             ))}
           </p>
           <dl className={styles.facts}>

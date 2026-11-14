@@ -189,6 +189,16 @@ h1:hover .hello > span {
 }
 
 /* Trains cross on the edge of the land, one after another. */
+[data-sent] > * .plane {
+  animation: depart 2.2s cubic-bezier(0.6, 0, 0.8, 0.4) forwards;
+}
+
+@keyframes depart {
+  to {
+    transform: translate(110vw, -50vh) rotate(-14deg);
+  }
+}
+
 .trains {
   height: 64px;
   overflow: hidden;

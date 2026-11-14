@@ -80,7 +80,7 @@ function inspect() {
       const range = document.createRange();
       range.selectNodeContents(node);
       for (const rect of range.getClientRects()) {
-        if (!el.closest("[data-rail]") && (rect.left < -1 || rect.right > innerWidth + 1)) say("cut off", el, "runs past the side of the window");
+        if (!el.closest("[data-rail], [data-long]") && (rect.left < -1 || rect.right > innerWidth + 1)) say("cut off", el, "runs past the side of the window");
         words.push({ el, rect });
       }
     }

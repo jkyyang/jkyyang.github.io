@@ -9,7 +9,7 @@ const barlow = Barlow({
   weight: ["400", "500", "600"],
 });
 
-const description = aboutMe.slogan.map(({ text }) => text).join("");
+const description = aboutMe.slogan.map((clause) => clause.map(({ text }) => text).join("")).join(" ");
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://jkyyang.github.io"),
