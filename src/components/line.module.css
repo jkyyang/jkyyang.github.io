@@ -1,0 +1,100 @@
+/* The page as a railway line. The track is also the bar's lower edge. */
+.line {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: grid;
+  height: var(--bar);
+  grid-template-columns: repeat(6, auto);
+  justify-content: space-between;
+  padding-inline: calc(clamp(20px, 4vw, 80px) - 12px);
+  background: #fff;
+  color: #0e1a30;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.line::before {
+  position: absolute;
+  inset: auto 0 8px;
+  height: 4px;
+  background: #0f5bd0;
+  content: "";
+}
+
+.line a {
+  position: relative;
+  padding: 4px 12px 0;
+  line-height: 1.5;
+}
+
+.line a::after {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border: 2px solid #0e1a30;
+  border-radius: 50%;
+  background: #fff;
+  content: "";
+}
+
+.line a:hover,
+.line a[aria-current] {
+  color: #0f5bd0;
+}
+
+.line a:focus-visible {
+  outline-offset: -4px;
+}
+
+.train {
+  position: absolute;
+  bottom: 3px;
+  left: -31px;
+  display: flex;
+  gap: 0;
+  pointer-events: none;
+}
+
+.train i {
+  width: 20px;
+  height: 14px;
+  border: 2px solid #0e1a30;
+  background-color: #fff;
+}
+
+.train i::before {
+  display: block;
+  width: 10px;
+  height: 6px;
+  margin: 0 auto;
+  translate: 0 2px;
+  background: #0f5bd0;
+  content: "";
+}
+
+.train i:first-child {
+  border-radius: 7px 0 0 7px;
+}
+
+.train i:last-child {
+  border-radius: 0 7px 7px 0;
+}
+
+@media (max-width: 639.98px) {
+  .line {
+    padding-inline: 4px;
+    font-size: clamp(14px, 3.75vw, 16px);
+  }
+
+  .line a {
+    padding-inline: clamp(4px, 1.6vw, 12px);
+  }
+
+  .long {
+    display: none;
+  }
+}

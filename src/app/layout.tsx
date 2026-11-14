@@ -9,13 +9,15 @@ const barlow = Barlow({
   weight: ["400", "500", "600"],
 });
 
+const description = aboutMe.slogan.map(({ text }) => text).join("");
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://jkyyang.github.io"),
   title: aboutMe.fullName,
-  description: aboutMe.intro,
+  description,
   openGraph: {
     title: aboutMe.fullName,
-    description: aboutMe.intro,
+    description,
     images: ["/images/turnerbox.webp"],
   },
 };

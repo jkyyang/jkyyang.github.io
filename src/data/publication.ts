@@ -1,37 +1,36 @@
-export interface Publication {
-  title: string;
-  venue: string;
-  year: number;
-  summary: string;
-  /** What the paper is about, as a line drawing in public/art/papers. */
-  art: string;
-  url: string;
-}
+import type { Item } from "./item";
 
-export const publications: Publication[] = [
+/** Pictures are parts of figures from the papers themselves. Long titles stop at the colon. */
+export const publications: Item[] = [
   {
-    title:
-      "Exploring Collaborative Podcast Creation: Practices, Challenges, and Future Technology Roles in Creative Workflows",
-    venue: "Proceedings of the ACM on Human-Computer Interaction",
-    year: 2026,
-    summary: "A diary and interview study of how 14 podcast creators work together.",
-    art: "podcast",
-    url: "https://doi.org/10.1145/3799443",
+    title: "Exploring Collaborative Podcast Creation",
+    image: { src: "/images/papers/podcast.webp", alt: "Part of figure 1: what podcast teams do, with whom and with which tools, in preparation and recording" },
+    facts: [
+      { label: "Topic", text: "Podcast creation, Creative teamwork" },
+      { label: "Method", text: "Diary study, Interviews, 14 creators" },
+      { label: "Venue", text: "Proceedings of the ACM on Human-Computer Interaction, 2026" },
+    ],
+    links: [{ label: "Read the paper", url: "https://doi.org/10.1145/3799443" }],
   },
   {
     title: "ReflexGest: Recognizing Hand Gestures Under VLC-Capable Lamps",
-    venue: "IEEE Transactions on Mobile Computing",
-    year: 2025,
-    summary: "Recognizes hand gestures in real time with a photodiode array, at over 90% accuracy.",
-    art: "gesture",
-    url: "https://doi.org/10.1109/tmc.2025.3545340",
+    image: { src: "/images/papers/reflexgest.webp", alt: "Part of figure 11: a hand held under the ReflexGest prototype, a desk lamp with LED arrays" },
+    facts: [
+      { label: "Topic", text: "Hand gestures, Visible light" },
+      { label: "Method", text: "Photodiode, Domain adaptation" },
+      { label: "Result", text: "Over 90% accuracy, Real time" },
+      { label: "Venue", text: "IEEE Transactions on Mobile Computing, 2025" },
+    ],
+    links: [{ label: "Read the paper", url: "https://doi.org/10.1109/tmc.2025.3545340" }],
   },
   {
     title: "Learning Long-form Video Prior via Generative Pre-Training",
-    venue: "arXiv",
-    year: 2024,
-    summary: "Trains a GPT model on storyboards, using the Storyboard20K dataset.",
-    art: "storyboard",
-    url: "https://arxiv.org/abs/2404.15909",
+    image: { src: "/images/papers/storyboard.webp", alt: "Part of figure 5: one frame of a storyboard our model wrote, with two faces drawn as key points" },
+    facts: [
+      { label: "Topic", text: "Long-form video, Storyboards" },
+      { label: "Method", text: "GPT model, Storyboard20K dataset" },
+      { label: "Venue", text: "arXiv, 2024" },
+    ],
+    links: [{ label: "Read the paper", url: "https://arxiv.org/abs/2404.15909" }],
   },
 ];

@@ -6,8 +6,8 @@ The one place for this site's rules. Read it before changing how anything looks,
 
 - Two modules: the **game**, and the **résumé** below it. A visit opens on the résumé; scrolling up goes the whole way to the game.
 - Once a session the page slips down to show the game, then drops back. Any input ends it. It never plays for links to a section or with reduced motion.
-- Résumé order: who I am and what I do, Experience (with Education), Papers, Projects, Contact.
-- The page moves one screen at a time and holds at each: game, about, education with experience, papers, each project, contact. A part taller than the window scrolls freely inside. Nothing is cut off or scrolls sideways.
+- Résumé order: who I am, Education with Experience, Projects, Papers, Contact.
+- The page moves one screen at a time and holds at each: game, about, education with experience, projects with papers, contact. A part taller than the window scrolls freely inside. Nothing is cut off or scrolls sideways.
 - Education comes before experience, and on a computer both are on one screen.
 - Check at 1215×756, 1440×900, 1920×1000, 2560×1300, 1024×768, 820×1180, 390×844 and 390×664.
 
@@ -25,11 +25,13 @@ The one place for this site's rules. Read it before changing how anything looks,
 - `npm run qa` checks the whole site against this file, and a push that fails is not published. `npm run lint` reads the code. `npm run lint:design` opens the built site in Chrome at every size above and checks type, colours, contrast, alignment, gaps, overlaps, cut-off text, tap sizes, and that nothing moves when a button's word changes. A new rule there needs a planted fault in its `--self-test`.
 - Emoji appear once: the greeting beside the name in the résumé.
 - Keep it simple. If something can be left out, leave it out.
-- Projects alternate: picture left, then picture right. The profile links stand apart from the timeline.
+- Projects and papers share one screen: five cards on a rail that slides sideways by swipe, trackpad, mouse, arrow keys or arrow buttons, with the next card always showing at the edge. Projects come first. Every card has a picture cut to fill its frame, a title, rows of keywords and its buttons. Blue is work and green is study, here as on the timeline.
+- The bar is a railway line with a station for each part, in the order of the page, and a train at the part on show. The profile links stand apart from the timeline.
 - Not used: yellow as an accent, cream or beige, red themes, gradients in the interface, underlined links, pill shapes, generic icons.
 - Real vehicles and landmarks keep their real colours, yellow included.
 - The game is flat: plain colours, no thickness, shadows, glows or dark outlines. Thin lines, small pieces.
-- Papers are three blocks, green, blue and ink, and each whole block is the link. Each has a white line drawing of what the paper is about, in `public/art/papers/`.
+- The contact screen is a landscape: sky with a plane beside a form that fills the height, then land with our detailed trains crossing.
+- Paper pictures are parts of figures from the papers, in `public/images/papers/`. No film stills or real people from a dataset.
 - Orders bounce when they land. No flat stacked bands.
 - `prefers-reduced-motion` stops the movement, and everything still works.
 
@@ -44,8 +46,8 @@ The one place for this site's rules. Read it before changing how anything looks,
 - On a phone or tablet the rail and its train run down the right edge with everything right-aligned beside them, oldest to newest, and the train only moves forward.
 - Every job and degree has the same lines in the same order: title, team or lab, company or school, city, dates, advisor or manager with a link, keywords. A line with nothing to say is left out.
 - The timeline's tracks carry years but no names: each one leads to its crest.
+- The crest or company logo is the larger mark, and the line drawing beside it is smaller.
 - Places are written "City, Province", with no country and no short form. Advisors and managers link to their own pages.
-- A project's credit is one fact a line: where it was made, the school or company, then the person.
 
 ## The game
 

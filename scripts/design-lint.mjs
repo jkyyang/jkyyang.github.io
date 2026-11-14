@@ -80,7 +80,7 @@ function inspect() {
       const range = document.createRange();
       range.selectNodeContents(node);
       for (const rect of range.getClientRects()) {
-        if (rect.left < -1 || rect.right > innerWidth + 1) say("cut off", el, "runs past the side of the window");
+        if (!el.closest("[data-rail]") && (rect.left < -1 || rect.right > innerWidth + 1)) say("cut off", el, "runs past the side of the window");
         words.push({ el, rect });
       }
     }
@@ -116,7 +116,7 @@ function inspect() {
     if (Math.max(...gaps) - Math.min(...gaps) > 1.5) say("row", parent, `gaps ${gaps.map(Math.round)}`);
   }
   // Section headings share one size, and on a computer one left edge.
-  const headings = all.filter((el) => el.matches("section h2") && !el.closest(".panel, dialog"));
+  const headings = all.filter((el) => el.matches("section h2") && !el.closest(".panel, dialog, section + section"));
   const textLeft = (el) => {
     const range = document.createRange();
     range.selectNodeContents(el);

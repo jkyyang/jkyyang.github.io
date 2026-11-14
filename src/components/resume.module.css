@@ -15,6 +15,77 @@
   min-height: calc(100svh - var(--bar));
 }
 
+.about {
+  display: grid;
+}
+
+.facts {
+  display: grid;
+  gap: 8px;
+  margin-top: 28px;
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 6em 1fr;
+  gap: 12px;
+}
+
+.facts dt {
+  color: #4d586b;
+}
+
+.facts dd {
+  font-weight: 500;
+}
+
+/* Sky with a plane, and a train pulling in on the land below. */
+.scene {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 96px solid #2b7a52;
+  background: #0f5bd0;
+}
+
+.scene img:first-child {
+  position: absolute;
+  top: 24%;
+  left: 12%;
+  width: 76%;
+}
+
+.scene img:last-child {
+  position: absolute;
+  right: 8%;
+  bottom: -8px;
+  width: auto;
+  max-width: none;
+  height: 88px;
+  animation: arrive 1.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes arrive {
+  from {
+    transform: translateX(-1200px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .about {
+    grid-template-columns: 7fr 5fr;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  .scene {
+    display: none;
+  }
+}
+
+.links a:focus-visible {
+  outline-offset: -4px;
+}
+
 .hello {
   margin-left: 0.4em;
   font-size: 0.8em;
@@ -22,11 +93,11 @@
   white-space: nowrap;
 }
 
-/* Waves twice when the page opens, and again when pointed at. */
+/* Waves when the page opens, and again when pointed at. */
 .hello > span {
   display: inline-block;
   transform-origin: 70% 80%;
-  animation: wave 1s 0.6s ease-in-out 2;
+  animation: wave 1s 0.4s ease-in-out;
 }
 
 h1:hover .hello > span {
@@ -98,124 +169,58 @@ h1:hover .hello > span {
   transform: translateX(8px);
 }
 
-/* One block a paper, and all of it is the link. */
-.paper {
-  background: #2b7a52;
-}
-
-.paper:nth-child(2) {
-  background: #0f5bd0;
-}
-
-.paper:nth-child(3) {
-  background: #0e1a30;
-}
-
-.paper a {
-  display: flex;
-  height: 100%;
-  flex-direction: column;
-  gap: 16px;
-  padding: clamp(24px, 3vw, 56px) clamp(20px, 4vw, 80px);
-}
-
-@media (min-width: 1024px) {
-  /* The three share rows, so venues, drawings and titles line up. */
-  .paper,
-  .paper a {
-    display: grid;
-    grid-row: span 3;
-    grid-template-rows: subgrid;
-  }
-
-  .paper {
-    row-gap: 0;
-  }
-
-  .paper a {
-    height: auto;
-    padding-inline: clamp(24px, 2.6vw, 56px);
-  }
-
-  .paper:first-child a {
-    padding-left: clamp(20px, 4vw, 80px);
-  }
-}
-
-/* Takes the room the words leave. */
-.paperArt {
+.plane {
   width: 100%;
-  max-width: 340px;
-  height: 150px;
-  object-fit: contain;
-  object-position: left;
+  max-width: 760px;
+  margin-block: auto;
+  animation: float 7s ease-in-out infinite alternate;
 }
 
-@media (min-width: 1024px) {
-  .paperArt {
-    height: 100%;
-    min-height: 110px;
-    max-height: 320px;
-    align-self: center;
+@keyframes float {
+  to {
+    transform: translate(16px, -12px);
   }
 }
 
-.paper a:hover {
-  background: rgb(255 255 255 / 0.12);
-}
-
-.paper a:focus-visible {
-  outline-offset: -8px;
-}
-
-.bar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  display: flex;
-  height: var(--bar);
-  padding-left: calc(clamp(20px, 4vw, 80px) - 12px);
-  font-size: 16px;
-}
-
-.bar a {
-  display: flex;
-  align-items: center;
-  padding-inline: 12px;
-}
-
-.bar a:hover {
-  background: #fff;
-  color: #0e1a30;
-}
-
-.bar a:focus-visible {
-  outline-offset: -5px;
-}
-
-@media (max-width: 639.98px) {
-  .bar {
-    justify-content: space-between;
-    padding-left: 0;
-    font-size: clamp(0.875rem, 3.75vw, 1rem);
-  }
-
-  .bar a {
-    padding-inline: clamp(4px, 1.6vw, 12px);
-  }
-
-  .bar a:first-child {
-    padding-left: 16px;
-  }
-
-  .bar a:last-child {
-    padding-inline: clamp(12px, 3.6vw, 16px);
-  }
-}
-
-/* No room for all six. The name goes. */
-@media (max-width: 369.98px) {
-  .bar a:first-child {
+@media (max-width: 1023.98px) {
+  .plane {
     display: none;
+  }
+}
+
+/* Trains cross on the edge of the land, one after another. */
+.trains {
+  height: 64px;
+  overflow: hidden;
+  border-bottom: 4px solid #0e1a30;
+}
+
+.trains > div {
+  display: flex;
+  width: max-content;
+  gap: 480px;
+  animation: pass 110s -24s linear infinite;
+}
+
+.trains img {
+  width: auto;
+  max-width: none;
+  height: 72px;
+}
+
+@keyframes pass {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100vw);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plane,
+  .scene img:last-child,
+  .trains > div {
+    animation: none;
   }
 }

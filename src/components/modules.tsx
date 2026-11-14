@@ -12,7 +12,7 @@ interface Stop {
 const OPEN = `{const root=document.documentElement;if(root.classList.contains("opening")){const to=location.hash&&document.getElementById(location.hash.slice(1));if(to)to.scrollIntoView();else scrollTo(0,document.getElementById("game").offsetHeight);root.classList.remove("opening")}}`;
 
 /** The page slips down to show the game above it, waits, and drops back. In milliseconds. */
-const PEEK = { after: 1200, out: 650, hold: 1100, back: 900 };
+const PEEK = { after: 2400, out: 500, hold: 700, back: 600 };
 const PEEKED = "game-peek";
 
 /** A ball dropped on the floor: 0 to 1, touching 1 three times. */
@@ -59,7 +59,7 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
         const margin = parseFloat(getComputedStyle(screen).scrollMarginTop) || 0;
         const top = Math.round(screen.getBoundingClientRect().top + window.scrollY - margin);
         const extra = screen.offsetHeight + margin - height();
-        all.push({ top: Math.min(last, top), end: Math.min(last, extra > 4 ? top + extra : top) });
+        all.push({ top: Math.min(last, top), end: Math.min(last, extra > 24 ? top + extra : top) });
       }
       return all;
     };
@@ -107,7 +107,7 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
       } catch {
         return; // Without storage it would play on every visit to the page.
       }
-      const depth = home * 0.34;
+      const depth = home * 0.22;
       const start = performance.now();
       let set = window.scrollY;
       peek = "moving";
@@ -161,6 +161,9 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
       return true;
     };
 
+    let sideways = false;
+    const zoomed = () => (window.visualViewport?.scale ?? 1) > 1.05;
+
     const onWheel = (event: WheelEvent) => {
       if (endPeek()) {
         event.preventDefault();
@@ -173,7 +176,15 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
         if (dialog.scrollHeight <= dialog.clientHeight || !dialog.contains(event.target as Element)) event.preventDefault();
         return;
       }
-      if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      if (event.ctrlKey || zoomed()) return;
+      // A push that starts sideways stays with the cards until it ends, however it bends.
+      const same = event.timeStamp - lastWheel < 110;
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY) ? !same || sideways || !coasting : same && sideways) {
+        sideways = true;
+        lastWheel = event.timeStamp;
+        return;
+      }
+      sideways = false;
       const force = Math.abs(event.deltaY);
       const pause = event.timeStamp - lastWheel;
       const fresh = pause > 110 || force > lastPush * 1.6 + 12;
@@ -196,15 +207,23 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     };
 
     let finger: number | null = null;
+    let fingerX = 0;
     const onTouchStart = (event: TouchEvent) => {
       endPeek();
       const free = !(event.target as Element).closest("[data-drag], dialog, input, textarea");
-      finger = event.touches.length === 1 && free && !moving ? event.touches[0].clientY : null;
+      finger = event.touches.length === 1 && free && !moving && !zoomed() ? event.touches[0].clientY : null;
+      fingerX = event.touches[0].clientX;
     };
     const onTouchMove = (event: TouchEvent) => {
       if (moving && event.cancelable) return event.preventDefault();
       if (finger === null || event.touches.length !== 1) return;
       const up = finger - event.touches[0].clientY;
+      // A sideways swipe belongs to the cards, for as long as the finger is down.
+      const across = Math.abs(event.touches[0].clientX - fingerX);
+      if (across > 6 && across > Math.abs(up) && !peek) {
+        finger = null;
+        return;
+      }
       if (Math.abs(up) <= 6) return;
       if (peek) {
         if (event.cancelable) event.preventDefault();
@@ -277,7 +296,8 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
 
     const onClick = (event: MouseEvent) => {
       const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
-      const target = link && document.getElementById(link.hash.slice(1));
+      const named = link && document.getElementById(link.hash.slice(1));
+      const target = named && (named.closest<HTMLElement>("[data-screen]") ?? named);
       // The part of the game that shows is a way in.
       if (peek && !link && box.contains(event.target as Element)) go(0);
       if (!target || event.metaKey || event.ctrlKey || event.shiftKey) return;

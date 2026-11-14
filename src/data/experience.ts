@@ -29,6 +29,7 @@ export const experience: Entry[] = [
     title: "Data Engineer Intern",
     team: { name: "Data Service Team" },
     place: "Procor (UTLX, Marmon Rail)",
+    city: "Oakville, Ontario",
     crest: "procor.svg",
     manager: { name: "Michael Whang", url: "https://www.linkedin.com/in/mwhang/" },
     wideCrest: true,
