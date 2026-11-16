@@ -41,7 +41,7 @@ export function Finish(props: { balance: number; delivered: number; onRestart: (
       {rows && status !== "added" && (
         <form onSubmit={add} className="mt-4">
           <label htmlFor="player">Name</label>
-          <div className="mt-1 flex">
+          <div className="mt-1 flex gap-1">
             <input id="player" name="player" required maxLength={20} defaultValue={lastName()} autoComplete="nickname" />
             <button className="finish-main" disabled={status === "sending"}>
               Add my score

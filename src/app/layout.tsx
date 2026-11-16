@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Barlow } from "next/font/google";
+import { Barlow, Jersey_10 } from "next/font/google";
 import "./globals.css";
 import { aboutMe } from "@/data/aboutme";
 
@@ -8,6 +8,9 @@ const barlow = Barlow({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
 });
+
+/** For names, money and titles in the game. Its pixels are a tenth of its size, so use 20px and 30px. */
+const pixel = Jersey_10({ variable: "--font-pixel", subsets: ["latin"], weight: "400" });
 
 const description = aboutMe.slogan.map((clause) => clause.map(({ text }) => text).join("")).join(" ");
 
@@ -31,7 +34,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: HIDE }} />
       </head>
-      <body className={`${barlow.variable} bg-white font-sans text-[17px] leading-relaxed text-ink antialiased`}>
+      <body className={`${barlow.variable} ${pixel.variable} bg-white font-sans text-[17px] leading-relaxed text-ink antialiased`}>
         {children}
       </body>
     </html>

@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 import { vehicleById } from "@/data/vehicles";
 import { HOURS_PER_SECOND, type Service, type Trip } from "./game";
+import { travelled } from "./pixels";
 import { covered, pointAt, type Track } from "./track";
 
-const CARS = 4; // a locomotive and three coaches
-const SPACING = 25;
+/** From the middle of a train's front to the middle of each car, in art pixels. */
+const CARS = [0, 26, 51];
+/** Art tilts with the line, but never stands on end. In degrees. */
+const TILT = { train: 50, plane: 24 };
 
 interface Run {
   /** Hours since leaving. */
@@ -12,31 +15,38 @@ interface Run {
   done?: boolean;
 }
 
-function place(node: Element, track: Track, at: number, size: number, extra = "") {
+/** Drawings face right. Going west they are turned over, so the wheels stay down. */
+const facing = ({ xs }: Track) => (xs[xs.length - 1] < xs[0] ? -1 : 1);
+
+/** `pixel` is one art pixel in map units. */
+function place(node: Element, track: Track, at: number, pixel: number, tilt: number, scale = 1) {
   const [x, y] = pointAt(track, at);
-  const [ax, ay] = pointAt(track, at + 7);
-  const [bx, by] = pointAt(track, at - 7);
-  const angle = (Math.atan2(ay - by, ax - bx) * 180) / Math.PI;
-  node.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)}) ${extra}rotate(${angle.toFixed(1)}) scale(${size.toFixed(3)})`);
+  const [ax, ay] = pointAt(track, at + 12 * pixel);
+  const [bx, by] = pointAt(track, at - 12 * pixel);
+  const side = facing(track);
+  const angle = (Math.atan2((ay - by) * side, Math.abs(ax - bx)) * 180) / Math.PI;
+  const turn = Math.max(-tilt, Math.min(tilt, angle));
+  const size = pixel * scale;
+  node.setAttribute(
+    "transform",
+    `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${turn.toFixed(1)}) scale(${(side * size).toFixed(3)} ${size.toFixed(3)})`,
+  );
 }
 
-function moveTrain(group: Element, track: Track, share: number, size: number) {
-  const spacing = SPACING * size;
-  const lead = share * (track.length + CARS * spacing);
-  for (let i = 0; i < CARS; i++) {
+function moveTrain(group: Element, track: Track, share: number, pixel: number) {
+  const cars = group.children;
+  const lead = share * (track.length + CARS[cars.length - 1] * pixel);
+  for (let i = 0; i < cars.length; i++) {
     // Cars come out of the first station one by one, and go into the last one the same way.
-    const at = lead - i * spacing;
+    const at = lead - CARS[i] * pixel;
     const out = Math.max(0, Math.min(1, at / 12, (track.length - at) / 12));
-    place(group.children[i], track, at, size * out);
+    place(cars[i], track, at, pixel, TILT.train, out);
   }
 }
 
-function movePlane(group: Element, track: Track, share: number, size: number) {
-  const height = Math.min(1, share / 0.18, (1 - share) / 0.18);
-  const lift = height * height * (3 - 2 * height);
-  const scale = size * (0.5 + 0.25 * lift);
-  const at = share * track.length;
-  place(group.children[0], track, at, scale);
+function movePlane(group: Element, track: Track, share: number, pixel: number) {
+  const height = Math.min(1, share / 0.12, (1 - share) / 0.12);
+  place(group.children[0], track, share * track.length, pixel, TILT.plane, 0.5 + 0.5 * height * height * (3 - 2 * height));
 }
 
 /** Runs every vehicle on the map from one clock. Calls `onArrive` when an order is delivered. */
@@ -45,15 +55,16 @@ export function useGame(
   services: Service[],
   trips: Map<number, Trip>,
   running: boolean,
-  size: number,
+  /** One art pixel, in map units. */
+  pixel: number,
   onArrive: (service: Service, trip: Trip) => void,
 ) {
-  const state = useRef({ services, trips, running, size, onArrive });
+  const state = useRef({ services, trips, running, pixel, onArrive });
   const runs = useRef(new Map<number, Run>());
   const redraw = useRef<() => void>(undefined);
 
   useEffect(() => {
-    state.current = { services, trips, running, size, onArrive };
+    state.current = { services, trips, running, pixel, onArrive };
     redraw.current?.();
   });
 
@@ -80,8 +91,8 @@ export function useGame(
         if (!group?.children.length) continue;
         const move = vehicleById(service.vehicle).kind === "train" ? moveTrain : movePlane;
         const share = Math.min(1, covered(run.hours / trip.hours));
-        move(group, trip.track, share, now.size);
-        host.querySelector(`[data-line="${service.id}"]`)?.setAttribute("stroke-dasharray", `${share.toFixed(4)} 2`);
+        move(group, trip.track, share, now.pixel);
+        travelled(host.querySelector(`[data-line="${service.id}"]`), share);
       }
     };
     redraw.current = () => step(0);

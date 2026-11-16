@@ -38,9 +38,14 @@ function inspect() {
   const behind = (el) => {
     const layers = [];
     for (let at = el; at; at = at.parentElement) {
-      const colour = rgba(getComputedStyle(at).backgroundColor);
-      if ((colour[3] ?? 1) > 0) layers.push(colour);
-      if (colour.length && (colour[3] ?? 1) === 1) break;
+      // The game's boxes are drawn in ::before, over the element's own background.
+      const colours = ["::before", null].map((part) => {
+        const css = getComputedStyle(at, part);
+        const covers = !part || (css.content !== "none" && css.position === "absolute" && parseFloat(css.width) > at.clientWidth * 0.9 && parseFloat(css.height) > at.clientHeight * 0.8);
+        return covers ? rgba(css.backgroundColor) : [0, 0, 0, 0];
+      });
+      for (const colour of colours) if ((colour[3] ?? 1) > 0) layers.push(colour);
+      if (colours.some((colour) => (colour[3] ?? 1) === 1)) break;
     }
     return layers.reverse().reduce((under, top) => mix(top, under), [255, 255, 255]);
   };
@@ -68,7 +73,7 @@ function inspect() {
     const size = parseFloat(css.fontSize);
     const colour = rgba(css.color);
     if (size < 14) say("small text", el, `${size}px, at least 14`);
-    if (!/barlow/i.test(css.fontFamily)) say("font", el, css.fontFamily);
+    if (!(el.closest(".panel, .map, .order, dialog") ? /barlow|jersey/i : /barlow/i).test(css.fontFamily)) say("font", el, css.fontFamily);
     if (!PALETTE.includes(colour.slice(0, 3).join())) say("palette", el, `text ${css.color}`);
     const under = behind(el);
     const [a, b] = [light(mix(colour, under)), light(under)].sort((x, y) => y - x);
@@ -133,8 +138,8 @@ function inspect() {
     last = level;
   }
   const panel = new Set(all.filter((el) => el.closest(".panel") && [...el.childNodes].some((node) => node.nodeType === 3 && node.data.trim())).map((el) => getComputedStyle(el).fontSize));
-  const extra = [...panel].filter((size) => !["24px", "16px", "14px"].includes(size));
-  if (extra.length) found.add(`panel type: ${extra} besides 24, 16 and 14`);
+  const extra = [...panel].filter((size) => !["30px", "20px", "16px", "14px"].includes(size));
+  if (extra.length) found.add(`panel type: ${extra} besides 30, 20, 16 and 14`);
   return [...found];
 }
 

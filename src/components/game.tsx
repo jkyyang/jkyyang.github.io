@@ -10,25 +10,18 @@ import {
   earned, isLate, MAX_RUNNING, MAX_WAITING, nextOrder, planTrip, serviceTrip,
   type Order, type Service, type Trip,
 } from "@/lib/game";
+import { CELL, type Frame } from "@/lib/pixels";
 import type { Network } from "@/lib/rail";
 import { loadGame, saveGame } from "@/lib/save";
+import { paintTerrain } from "@/lib/terrain";
 import { useGame } from "@/lib/use-game";
 
 const START = 1000;
 /** An order's tag on the screen, in pixels. `w` is the widest it gets. */
-const TAG = { w: 204, h: 46, up: 9 };
-const tagWidth = (order: Order) => Math.max(132, Math.min(TAG.w, 26 + 6.8 * `${order.name} to ${order.to}`.length));
+const TAG = { w: 248, h: 56, up: 16 };
+const tagWidth = (order: Order) => Math.max(140, Math.min(TAG.w, 28 + 8.2 * `${order.name} to ${order.to}`.length));
 /** How near an order a vehicle must be let go, in pixels. */
 const REACH = 90;
-
-/** How the map's drawing units land on the screen, inside the map's box. */
-interface Frame {
-  scale: number;
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-}
 
 /** One screen: orders fall on cities, and the visitor compares what each train and plane charges, and sends one. */
 export function Game() {
@@ -134,7 +127,7 @@ export function Game() {
     setNews(`${order.name} arrived in ${order.to}${isLate(order, trip.hours) ? " late" : ""}: ${money(pay)}.`);
     setPaid((all) => [...all.slice(-3), { id, city: order.to, text: `+${money(pay)}` }]);
   };
-  const hoursOf = useGame(root, services, trips, running, size, arrive);
+  const hoursOf = useGame(root, services, trips, running, frame ? 2 / frame.scale : 1, arrive);
 
   // Saved on every change, and once more on leaving, for how far the vehicles have got.
   useEffect(() => {
@@ -183,6 +176,7 @@ export function Game() {
       left: Math.max(6, Math.min(frame!.width - width - 6, x - width / 2)),
       top: Math.max(4, y - TAG.h - TAG.up),
       width,
+      "--city": `${Math.max(12, Math.min(width - 12, x - Math.max(6, Math.min(frame!.width - width - 6, x - width / 2))))}px`,
     };
   };
 
@@ -268,6 +262,7 @@ export function Game() {
       <Panel
         order={chosen}
         groups={groups}
+        shown={shown}
         full={services.length >= MAX_RUNNING}
         onPress={press}
         onPick={(vehicle) => !justDragged.current && chosen && send(vehicle, chosen)}
@@ -290,7 +285,7 @@ export function Game() {
       </Panel>
 
       <div ref={map} className="game-map">
-        {frame && <Ground {...frame} />}
+        {frame && <Ground frame={frame} network={network} />}
         <GameMap
           network={network}
           services={services}
@@ -312,6 +307,8 @@ export function Game() {
               : []
           }
           size={size}
+          frame={frame}
+          cars={frame && frame.width < 600 ? 2 : 3}
         />
         {network &&
           frame &&
@@ -360,20 +357,24 @@ export function Game() {
   );
 }
 
-/** Land and tracks. They never change, so they are pictures under the live map and are painted once. */
-function Ground({ scale, left, top }: Frame) {
-  const box = (x: number, y: number, w: number, h: number) => ({
-    left: left + x * scale,
-    top: top + y * scale,
-    width: w * scale,
-    height: h * scale,
-  });
+/** Land and tracks. They never change, so they are painted once for each window size, under the live map. */
+function Ground({ frame, network }: { frame: Frame; network: Network | null }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [picture, setPicture] = useState<HTMLImageElement | null>(null);
+  useEffect(() => {
+    const image = new Image();
+    image.onload = () => setPicture(image);
+    image.src = "/rail/terrain.webp";
+  }, []);
+  useEffect(() => {
+    if (picture && network && frame.width) paintTerrain(canvas.current!, picture, frame, network);
+  }, [picture, network, frame]);
   return (
-    <div className="ground" aria-hidden="true">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/rail/land.webp" alt="" style={box(-191, -300, 2091, 1700)} />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/rail/network.webp" alt="" style={{ ...box(0, 0, 1000, 915), opacity: 0.2 }} />
-    </div>
+    <canvas
+      ref={canvas}
+      className="ground"
+      aria-hidden="true"
+      style={{ width: Math.ceil(frame.width / CELL) * CELL, height: Math.ceil(frame.height / CELL) * CELL }}
+    />
   );
 }

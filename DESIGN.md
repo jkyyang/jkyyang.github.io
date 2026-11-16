@@ -29,7 +29,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 - The bar is a railway line with a station for each part, in the order of the page, and a train at the part on show. The profile links stand apart from the timeline.
 - Not used: yellow as an accent, cream or beige, red themes, gradients in the interface, underlined links, pill shapes, generic icons.
 - Real vehicles and landmarks keep their real colours, yellow included.
-- The game is flat: plain colours, no thickness, shadows, glows or dark outlines. Thin lines, small pieces.
+- The game is pixel art: 4px map pixels, 2px vehicle pixels, never blurred, and dark outlines on the sprites. No shadows or glows. The résumé stays flat, with plain colours and thin lines.
 - The contact screen is a landscape: sky with a plane beside a form that fills the height, then land with our detailed trains crossing.
 - Paper pictures are parts of figures from the papers, in `public/images/papers/`. No film stills or real people from a dataset.
 - Orders bounce when they land. No flat stacked bands.
@@ -56,13 +56,15 @@ The one place for this site's rules. Read it before changing how anything looks,
 
 - The purpose is transport: choose an order, compare what each vehicle charges, send one by clicking it or dragging it onto the order.
 - Prices are for comparing: one vehicle a row, prices in one right-aligned column, cheapest first. On time comes before late, and what the visitor can't afford comes last. One order is always chosen, so prices always show.
-- The panel stands beside the map and nothing but orders lies on the map. It has three sizes of type: 24, 16 and 14.
+- The panel stands beside the map and nothing but orders lies on the map. Names, money and titles are Jersey 10 at 30 and 20. The rest is Barlow at 16 and 14.
 - Orders are small white text tags that drop onto cities. No stickers or pictures. Any vehicle can take any order.
 - Every vehicle has its own speed and cost. In each group a faster vehicle costs more, and none is both faster and cheaper than another.
 - Speeds follow the real order. Planes are close to real cruise speeds, a few km/h apart where the real ones tie. Trains are scaled up from real averages. Money is made up.
 - Some orders are too urgent for any train. The rest are timed for one train, so slower ones come late. Late orders pay half.
 - Trains follow the real rail network, from city to city. Planes fly the great circle, from airport to airport.
-- A railway line is drawn in dark and light blocks, as on OpenStreetMap, with the real bends kept. A flight is one thin solid great circle, as on Great Circle Mapper. On the way, the part travelled is bright and the rest faint, as in Flighty. No white casing, no dotted arcs.
+- Routes are stepped pixels that keep the real bends: sleepers for a railway, a solid white great circle for a flight. The part travelled is bright and the rest faint.
+- The land is painted once per window size from `public/rail/terrain.webp`.
+- The chosen vehicle is shown large above the list. Trains on the map have a front and two cars, one on a phone.
 - A city is a round dot with its name. An airport is a square with a plane and its IATA code. Airports show only while a flight uses them.
 - New game shows the result, the leaderboard and a place to add a name. A score is sent only when the visitor presses the button, beside the words "Your name and city will appear on the leaderboard". No IP address is stored.
 - Progress is saved in the visitor's browser and read first on loading.
@@ -76,6 +78,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 | Planes | 1100×260 | Side view, nose to the right |
 | Stamps | 100×100 | Simple line drawings in one colour, a few strokes. One beside each job and school, in `public/art/marks/`, named after the crest file. Never in the game |
 
+- The game shows pixel sprites built from these drawings by `scripts/build_pixel_vehicles.mjs`, 2 CSS pixels to one of art.
 - All drawings come from scripts in `scripts/`. Change the script, not the SVG.
 - Railway and airline vehicles carry their real names and emblems. Private jets, orders and stamps carry none. Transparent background, no `<text>`, ids that start with the file name.
 - A new vehicle needs a drawing, `speed` and `perKm`.

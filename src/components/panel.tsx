@@ -1,7 +1,7 @@
 "use client";
 
-import type { PointerEvent, ReactNode } from "react";
-import type { Vehicle } from "@/data/vehicles";
+import type { CSSProperties, PointerEvent, ReactNode } from "react";
+import { vehicles, type Vehicle } from "@/data/vehicles";
 import { fleet, isLate, planTrip, type Order, type Trip } from "@/lib/game";
 import type { Network } from "@/lib/rail";
 
@@ -32,13 +32,15 @@ export function Panel(props: {
   children: ReactNode;
   order: Order | null;
   groups: ReturnType<typeof compare>;
+  /** The vehicle pointed at, or the first one. */
+  shown: Vehicle | null;
   /** All the vehicles that can be out at once are out. */
   full: boolean;
   onPress: (event: PointerEvent, vehicle: Vehicle) => void;
   onPick: (vehicle: Vehicle) => void;
   onPoint: (vehicle: Vehicle | null) => void;
 }) {
-  const { order } = props;
+  const { order, shown } = props;
   return (
     <div className="panel">
       {props.children}
@@ -51,6 +53,14 @@ export function Panel(props: {
             <p>
               Pays {money(order.pay)} within {hours(order.within)}
             </p>
+          </div>
+          <div className="panel-show" aria-hidden="true">
+            {shown && (
+              <div
+                className={shown.kind}
+                style={{ "--row": `${-90 * vehicles.indexOf(shown)}px`, "--small": `url(/art/sprites/${shown.id}-0.png)` } as CSSProperties}
+              />
+            )}
           </div>
           <div key={order.id} className="offers" data-drag onPointerLeave={() => props.onPoint(null)}>
             {props.groups.map((group) => (
@@ -68,7 +78,7 @@ export function Panel(props: {
                     onClick={() => props.onPick(vehicle)}
                   >
                     <Side vehicle={vehicle} />
-                    <span className="truncate">{vehicle.name}</span>
+                    <span className="leading-tight">{vehicle.name}</span>
                     <span className="offer-time">{hours(trip.hours)}</span>
                     <span className="offer-price">{money(trip.cost)}</span>
                   </button>
@@ -84,5 +94,5 @@ export function Panel(props: {
 
 /** A vehicle from the side. A train shows its front end. */
 export function Side({ vehicle }: { vehicle: Vehicle }) {
-  return <span className={`side ${vehicle.kind}`} style={{ backgroundImage: `url(/art/vehicles/${vehicle.id}.svg)` }} />;
+  return <span className="side" style={{ backgroundPositionY: -32 * vehicles.indexOf(vehicle) }} />;
 }
