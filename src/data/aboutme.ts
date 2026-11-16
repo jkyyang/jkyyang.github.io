@@ -15,11 +15,14 @@ export const aboutMe = {
     ],
     [{ text: "I build the whole line." }],
   ],
+  /** The skills are those on the résumé. Jobs and degrees are on the timeline, so not here. */
   facts: [
     { label: "Looking for", text: "Full-time software, data or AI engineering, from May 2027" },
-    { label: "Focus", text: "User experience, AI for better workflows" },
-    { label: "Work", text: "Data Engineer Intern, Procor (UTLX, Marmon Rail)" },
-    { label: "Degree", text: "M.Eng., Computer Science, McMaster University" },
+    { label: "Languages", text: "Python, TypeScript, JavaScript, SQL, Java, C++, Go" },
+    { label: "Web and IoT", text: "React, Node.js, FastAPI, Django, ESP32, MQTT" },
+    { label: "Data", text: "PostgreSQL, Azure SQL, Databricks, Snowflake, Power BI" },
+    { label: "Cloud", text: "AWS, Azure, Docker, Kubernetes, Terraform" },
+    { label: "AI", text: "LLM agents, LLM evaluation, RAG, MCP servers, PyTorch" },
     { label: "Home", text: "Mississauga, Ontario" },
   ],
   email: "jackyyang320@gmail.com",

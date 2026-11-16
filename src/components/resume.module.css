@@ -39,46 +39,9 @@
   font-weight: 500;
 }
 
-/* Sky with a plane, and a train pulling in on the land below. */
-.scene {
-  position: relative;
-  overflow: hidden;
-  border-bottom: 96px solid #2b7a52;
-  background: #0f5bd0;
-}
-
-.scene img:first-child {
-  position: absolute;
-  top: 24%;
-  left: 12%;
-  width: 76%;
-}
-
-.scene img:last-child {
-  position: absolute;
-  right: 8%;
-  bottom: -8px;
-  width: auto;
-  max-width: none;
-  height: 88px;
-  animation: arrive 1.8s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes arrive {
-  from {
-    transform: translateX(-1200px);
-  }
-}
-
 @media (min-width: 1024px) {
   .about {
     grid-template-columns: 7fr 5fr;
-  }
-}
-
-@media (max-width: 1023.98px) {
-  .scene {
-    display: none;
   }
 }
 
@@ -229,7 +192,6 @@ h1:hover .hello > span {
 
 @media (prefers-reduced-motion: reduce) {
   .plane,
-  .scene img:last-child,
   .trains > div {
     animation: none;
   }

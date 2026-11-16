@@ -15,22 +15,12 @@ const groups = [
 export function Work() {
   const rail = useRef<HTMLDivElement>(null);
   const [ends, setEnds] = useState({ start: true, end: false });
-  /** Which cards are on the screen, one digit each: "11000". */
-  const [seen, setSeen] = useState("");
-
-  const goTo = (index: number) => {
-    const box = rail.current!;
-    const card = box.querySelectorAll("section > ul > li")[index];
-    const left = card.getBoundingClientRect().left - box.getBoundingClientRect().left - parseFloat(getComputedStyle(box).paddingLeft);
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    box.scrollBy({ left, behavior: still ? "instant" : "smooth" });
-  };
 
   const step = (by: number) => {
     const box = rail.current!;
     const card = box.querySelector("li")!;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    box.scrollBy({ left: by * (card.offsetWidth + 16), behavior: still ? "instant" : "smooth" });
+    box.scrollBy({ left: by * (card.offsetWidth + parseFloat(getComputedStyle(card.parentElement!).columnGap)), behavior: still ? "instant" : "smooth" });
   };
 
   useEffect(() => {
@@ -44,18 +34,6 @@ export function Work() {
       const start = box.scrollLeft < 2;
       const end = box.scrollLeft > box.scrollWidth - box.clientWidth - 2;
       setEnds((was) => (was.start === start && was.end === end ? was : { start, end }));
-      const cards = [...box.querySelectorAll<HTMLElement>("section > ul > li")];
-      const frame = box.getBoundingClientRect();
-      setSeen(
-        cards
-          .map((card) => {
-            // Where the card stands, without the move that rolls it in.
-            const left = card.offsetLeft + card.offsetParent!.getBoundingClientRect().left;
-            const shown = Math.min(left + card.offsetWidth, frame.right) - Math.max(left, frame.left);
-            return shown > card.offsetWidth * 0.6 ? 1 : 0;
-          })
-          .join(""),
-      );
     };
     const onLink = (event: MouseEvent) => {
       const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
@@ -145,34 +123,18 @@ export function Work() {
 
   return (
     <div data-screen className={styles.work}>
-      <div className={styles.arrows}>
-        <div className={styles.stops}>
-          {groups
-            .flatMap(({ id, items }) => items.map((item) => ({ id, item })))
-            .map(({ id, item }, i) => (
-              <button
-                key={item.title}
-                type="button"
-                aria-label={item.title}
-                data-group={id}
-                data-seen={seen[i] === "1" || undefined}
-                onClick={() => goTo(i)}
-              />
-            ))}
-        </div>
+      <p className={styles.arrows}>
         <button type="button" aria-label="Previous" disabled={ends.start} onClick={() => step(-1)}>
           <Arrow />
         </button>
         <button type="button" aria-label="Next" disabled={ends.end} onClick={() => step(1)}>
           <Arrow />
         </button>
-      </div>
+      </p>
       <div ref={rail} data-rail className={styles.rail}>
         {groups.map(({ id, title, items }) => (
           <section key={id} id={id} className={styles.group}>
-            <h2>
-              {title} <span>{items.length}</span>
-            </h2>
+            <h2>{title}</h2>
             <ul>
               {items.map((item) => (
                 <Card key={item.title} item={item} />
@@ -185,9 +147,12 @@ export function Work() {
   );
 }
 
-function Card({ item: { title, image, facts, links } }: { item: Item }) {
+function Card({ item: { when, title, image, facts, links } }: { item: Item }) {
   return (
     <li className={styles.card}>
+      <p className={styles.when}>
+        <span>{when}</span>
+      </p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={image.src} alt={image.alt} loading="lazy" draggable={false} />
       <h3>{title}</h3>
@@ -197,13 +162,12 @@ function Card({ item: { title, image, facts, links } }: { item: Item }) {
             <dt>{label}</dt>
             <dd>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {logo && <img src={`/crests/${logo}`} alt="" />}
-              {text}
+              {logo ? <img src={`/crests/${logo}`} alt={text} /> : text}
             </dd>
           </div>
         ))}
       </dl>
-      <p>
+      <p className={styles.links}>
         {links.map((link) => (
           <a key={link.url} href={link.url} draggable={false}>
             {link.label}

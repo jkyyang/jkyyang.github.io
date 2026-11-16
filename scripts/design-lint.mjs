@@ -131,6 +131,21 @@ function inspect() {
     const values = new Map(headings.map((el) => [el.textContent.trim(), value(el)]));
     if (new Set(values.values()).size > 1) found.add(`headings: ${what} differs, ${[...values].map(([name, v]) => `${name} ${v}`).join(", ")}`);
   }
+  // Projects and papers: no counts, no boxes or colour bands, and a year on each, oldest first.
+  for (const el of all.filter((node) => node.matches("section h2") && !node.closest(".panel, dialog"))) if (/\d/.test(el.textContent)) say("count", el, "has a number in it");
+  for (const el of all.filter((node) => node.matches("[data-rail] li, [data-rail] li h3, [data-rail] li dl"))) {
+    const css = getComputedStyle(el);
+    if (parseFloat(css.borderTopWidth) > 0 || !/, 0\)$/.test(css.backgroundColor)) say("box", el, "has a border or a colour band");
+  }
+  for (const list of document.querySelectorAll("[data-rail] section > ul")) {
+    let before = 0;
+    for (const item of list.children) {
+      const year = Number(item.querySelector("p")?.textContent.match(/\d{4}(?!.*\d{4})/)?.[0]);
+      if (!year) say("time order", item, "has no year at its station");
+      else if (year < before) say("time order", item, `${year} comes after ${before}`);
+      before = year || before;
+    }
+  }
   let last = 0;
   for (const el of all.filter((node) => node.matches("h1, h2, h3, h4"))) {
     const level = Number(el.tagName[1]);
@@ -156,6 +171,37 @@ async function steady() {
   return before === after ? [] : [`steady: controls move when Pause is pressed, ${before} then ${after}`];
 }
 
+/** Sends a train back along the timeline and expects the solid colour to end at its front. Needs motion. */
+async function follows() {
+  const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+  const zone = document.querySelector("[data-run]").parentElement.parentElement;
+  document.querySelector('nav a[href="#experience"]').click();
+  await pause(6500);
+  const found = [];
+  const check = (when) => {
+    for (const line of ["study", "work"]) {
+      const front = Math.max(...[...zone.querySelectorAll(`[data-car=${line}]`)].map((car) => car.getBoundingClientRect().right));
+      for (const fill of zone.querySelectorAll(`[data-run=${line}]`)) {
+        const solid = fill.getBoundingClientRect();
+        const whole = fill.parentElement.getBoundingClientRect();
+        const wanted = Math.min(Math.max(front, whole.left), whole.right);
+        if (Math.abs(solid.right - wanted) > 12) found.push(`fill: ${line} track ${when} is solid to ${Math.round(solid.right)}, its train is at ${Math.round(wanted)}`);
+      }
+    }
+  };
+  check("at rest");
+  const box = zone.getBoundingClientRect();
+  const at = { clientX: box.left + box.width * 0.36, clientY: box.top + (box.width / 900) * 30, bubbles: true, button: 0, pointerId: 1, pointerType: "mouse" };
+  const trainAt = () => zone.querySelector("[data-car=study]").getBoundingClientRect().left - zone.getBoundingClientRect().left;
+  const before = trainAt();
+  zone.dispatchEvent(new PointerEvent("pointerdown", at));
+  zone.dispatchEvent(new PointerEvent("pointerup", at));
+  await pause(2600);
+  if (trainAt() > before - 50) found.push("fill: a click on the line does not send the train back");
+  check("after going back");
+  return found;
+}
+
 /** One planted fault for each rule: [rule, code that plants it]. */
 const H1 = 'document.querySelector("h1")';
 const FAULTS = [
@@ -177,6 +223,10 @@ const FAULTS = [
   ["heading order", `${H1}.outerHTML="<h4>Jack</h4>"`],
   ["panel type", `document.querySelector(".panel-name").style.fontSize="19px"`],
   ["steady", `document.querySelector(".panel-actions").style.display="flex"`],
+  ["count", `document.querySelector("#projects h2").textContent="Projects 2"`],
+  ["box", `document.querySelector("[data-rail] li").style.border="1px solid #d5dae3"`],
+  ["time order", `document.querySelector("[data-rail] ul").append(document.querySelector("[data-rail] li"))`],
+  ["fill", `document.head.append(Object.assign(document.createElement("style"),{textContent:"[data-run]{transform:none!important}"}))`],
   ["tap size", `Object.assign(document.querySelector(".panel-actions button").style,{height:"20px"})`, true],
 ];
 
@@ -208,7 +258,7 @@ async function main() {
     });
 
     /** A fresh tab at one size, with the leaderboard and messages answered locally. */
-    const open = async (width, height) => {
+    const open = async (width, height, motion = false) => {
       const target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })).json();
       const socket = new WebSocket(target.webSocketDebuggerUrl);
       await new Promise((done) => (socket.onopen = done));
@@ -228,7 +278,7 @@ async function main() {
       };
       await Promise.all([send("Runtime.enable"), send("Page.enable")]);
       await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
-      await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+      await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: motion ? "no-preference" : "reduce" }] });
       await send("Page.addScriptToEvaluateOnNewDocument", {
         source: `{const real=fetch;window.fetch=(url,...rest)=>String(url).includes("/api/")?Promise.resolve(new Response(String(url).includes("scores")?'[{"name":"Alex","city":"Toronto","country":"CA","score":5200}]':'{"sent":true}')):real(url,...rest)}`,
       });
@@ -247,10 +297,11 @@ async function main() {
     if (process.argv.includes("--self-test")) {
       let missed = 0;
       for (const [rule, fault, phone] of FAULTS) {
-        const tab = await open(...(phone ? [390, 844] : [1440, 900]));
-        const before = new Set(await look(tab));
+        const moving = rule === "fill";
+        const tab = await open(...(phone ? [390, 844] : [1440, 900]), moving);
+        const before = new Set(moving ? [] : await look(tab));
         await tab.run(`{${fault}}`);
-        const caught = (await look(tab)).some((line) => line.startsWith(`${rule}:`) && !before.has(line));
+        const caught = (moving ? await tab.run(`(${follows})()`) : await look(tab)).some((line) => line.startsWith(`${rule}:`) && !before.has(line));
         if (!caught) missed++;
         console.log(`${caught ? "caught" : "MISSED"}  ${rule}`);
         await tab.close();
@@ -260,6 +311,10 @@ async function main() {
 
     const problems = new Map();
     const note = (lines, where) => lines.forEach((line) => problems.set(line, [...(problems.get(line) || []), where]));
+    const moving = await open(1440, 900, true);
+    note(await moving.run(`(${follows})()`), "1440x900, moving");
+    note(moving.errors, "1440x900, moving");
+    await moving.close();
     for (const [width, height] of SIZES) {
       const tab = await open(width, height);
       note(await look(tab), `${width}x${height}`);

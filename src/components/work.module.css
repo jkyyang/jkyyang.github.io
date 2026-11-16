@@ -1,6 +1,7 @@
 .work {
   --side: clamp(20px, 4vw, 80px);
-  --card: clamp(296px, min(31vw, (100svh - 488px) * 1.33), 640px);
+  --card: clamp(280px, min(28vw, (100svh - 460px) * 1.5), 560px);
+  --gap: 40px;
   position: relative;
   display: flex;
   min-height: calc(100svh - var(--bar));
@@ -13,10 +14,10 @@
   position: relative;
   display: flex;
   flex: none;
-  gap: 16px;
+  gap: 72px;
   overflow: auto hidden;
   overscroll-behavior-x: contain;
-  padding: 32px var(--side) 24px;
+  padding: 40px var(--side) 24px;
   scroll-padding-inline: var(--side);
   scroll-snap-type: x proximity;
   scrollbar-width: none;
@@ -28,8 +29,9 @@
   user-select: none;
 }
 
-/* Each group is a station on one track, and its cards hang from the track. */
+/* Each group is a short line through time, with a station for every item. */
 .group {
+  --line: #0f5bd0;
   position: relative;
   display: flex;
   flex: none;
@@ -38,24 +40,19 @@
   outline: none;
 }
 
+.group + .group {
+  --line: #2b7a52;
+}
+
 .group h2 {
   position: sticky;
   left: 0;
   align-self: flex-start;
-  padding-bottom: 12px;
+  padding-bottom: 20px;
+  color: var(--line);
   font-size: clamp(1.625rem, 2.2vw, 2.5rem);
-  color: #0f5bd0;
   font-weight: 600;
   line-height: 1.2;
-}
-
-.group + .group h2 {
-  color: #2b7a52;
-}
-
-.group h2 span {
-  color: #4d586b;
-  font-weight: 500;
 }
 
 .group > ul {
@@ -63,46 +60,16 @@
   display: grid;
   flex: 1;
   grid-auto-columns: var(--card);
-  grid-template-rows: auto auto 1fr auto;
-  column-gap: 16px;
-  padding-top: 24px;
+  grid-template-rows: auto auto auto 1fr auto;
+  column-gap: var(--gap);
 }
 
-.group > ul::before {
-  position: absolute;
-  top: 4px;
-  right: -16px;
-  left: calc(-1 * var(--side));
-  height: 8px;
-  background: #0f5bd0;
-  content: "";
-}
-
-.group + .group > ul::before {
-  right: calc(-1 * var(--side));
-  left: 0;
-  background: #2b7a52;
-}
-
-.group > ul::after {
-  position: absolute;
-  top: -2px;
-  left: 0;
-  width: 20px;
-  height: 20px;
-  border: 4px solid #0e1a30;
-  border-radius: 50%;
-  background: #fff;
-  content: "";
-}
-
-/* The cards share rows, so titles, facts and buttons line up across them. */
+/* The items share rows, so pictures, titles, facts and buttons line up across them. */
 .card {
+  position: relative;
   display: grid;
-  grid-row: 1 / span 4;
+  grid-row: 1 / span 5;
   grid-template-rows: subgrid;
-  border: 1px solid #d5dae3;
-  background: #fff;
   font-size: 16px;
   scroll-snap-align: start;
   transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
@@ -118,34 +85,71 @@
   transform: translateX(60vw);
 }
 
+/* The year sits on the line, right after its station. */
+.when {
+  position: relative;
+  height: 24px;
+  margin-bottom: 16px;
+  padding-left: 16px;
+  color: var(--line);
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3334;
+}
+
+.when span {
+  position: relative;
+  padding-inline: 8px 12px;
+  background: #fff;
+}
+
+.when::before {
+  position: absolute;
+  top: 10px;
+  right: calc(-1 * var(--gap));
+  left: 0;
+  height: 4px;
+  background: var(--line);
+  content: "";
+}
+
+.card:last-child .when::before {
+  right: 0;
+}
+
+.when::after {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border: 4px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  content: "";
+}
+
 .card > img {
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 3 / 2;
   object-fit: cover;
   object-position: left;
 }
 
 .card h3 {
-  display: flex;
-  min-height: calc(2lh + 24px);
-  align-items: center;
-  padding: 12px 20px;
-  background: #0f5bd0;
-  color: #fff;
-  font-size: clamp(1.0625rem, 1.2vw, 1.375rem);
+  padding-top: 16px;
+  font-size: clamp(1.25rem, 1.5vw, 1.625rem);
   font-weight: 600;
-  line-height: 1.3;
-}
-
-.group + .group .card h3 {
-  background: #2b7a52;
+  line-height: 1.25;
+  text-wrap: balance;
 }
 
 .card dl {
   display: grid;
   align-content: start;
-  gap: 8px;
-  padding: 16px 20px;
+  gap: 4px;
+  padding-block: 12px 20px;
   line-height: 1.4;
 }
 
@@ -165,36 +169,34 @@
 
 .card dd img {
   width: auto;
-  height: 24px;
-  margin-bottom: 4px;
+  height: 28px;
 }
 
-.card > p {
+.links {
   display: flex;
   gap: 4px;
-  padding: 0 20px 20px;
 }
 
-.card > p a {
+.links a {
   display: flex;
   height: 44px;
   align-items: center;
   padding-inline: 20px;
-  background: #0f5bd0;
+  background: var(--line);
   color: #fff;
   font-weight: 600;
 }
 
-.card > p a + a,
-.card > p a:hover {
+.links a + a,
+.links a:hover {
   background: #0e1a30;
 }
 
-.card > p a + a:hover {
-  background: #0f5bd0;
+.links a + a:hover {
+  background: var(--line);
 }
 
-.card > p a:focus-visible,
+.links a:focus-visible,
 .arrows button:focus-visible {
   outline-offset: -4px;
 }
@@ -202,55 +204,12 @@
 .arrows {
   position: absolute;
   z-index: 1;
-  top: 28px;
+  top: 36px;
   right: 0;
   display: flex;
   gap: 4px;
   padding: 0 var(--side) 0 16px;
   background: #fff;
-}
-
-/* A small line with a station for every card. Those on the screen are filled. */
-.stops {
-  display: flex;
-  margin-right: 12px;
-}
-
-.arrows .stops button {
-  --line: #0f5bd0;
-  position: relative;
-  width: 24px;
-  background: none;
-}
-
-.arrows .stops button[data-group="papers"] {
-  --line: #2b7a52;
-}
-
-.stops button::before {
-  position: absolute;
-  top: 20px;
-  right: 0;
-  left: 0;
-  height: 4px;
-  background: var(--line);
-  content: "";
-}
-
-.stops button::after {
-  position: relative;
-  width: 16px;
-  height: 16px;
-  border: 2px solid #0e1a30;
-  border-radius: 50%;
-  background: #fff;
-  content: "";
-  transition: background-color 0.2s;
-}
-
-.stops button[data-seen]::after,
-.stops button:hover::after {
-  background: var(--line);
 }
 
 .arrows button {
@@ -262,7 +221,7 @@
   color: #fff;
 }
 
-.arrows button[aria-label="Previous"] svg {
+.arrows button:first-child svg {
   transform: scaleX(-1);
 }
 
@@ -274,45 +233,29 @@
   background: #d5dae3;
 }
 
-/* A low window: wider cards with lower pictures, so the buttons stay on the screen. */
+/* A low window: less air, so the buttons stay on the screen. */
 @media (min-width: 1024px) and (max-height: 820px) {
-  .work {
-    --card: min(31vw, 480px);
-  }
-
   .rail {
-    padding-top: 20px;
+    padding-top: 24px;
   }
 
   .arrows {
-    top: 16px;
+    top: 20px;
+  }
+
+  .group h2 {
+    padding-bottom: 12px;
   }
 
   .card {
     font-size: 14px;
-  }
-
-  .card > img {
-    aspect-ratio: 1.85;
-  }
-
-  /* A table reads from its top row. */
-  .group + .group .card:first-child > img {
-    object-position: left top;
   }
 }
 
 @media (max-width: 639.98px) {
   .work {
     --card: 80vw;
-  }
-
-  .arrows {
-    padding-left: 0;
-  }
-
-  .stops {
-    margin-right: 4px;
+    --gap: 24px;
   }
 }
 

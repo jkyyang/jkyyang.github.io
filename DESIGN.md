@@ -25,13 +25,13 @@ The one place for this site's rules. Read it before changing how anything looks,
 - `npm run qa` checks the whole site against this file, and a push that fails is not published. `npm run lint` reads the code. `npm run lint:design` opens the built site in Chrome at every size above and checks type, colours, contrast, alignment, gaps, overlaps, cut-off text, tap sizes, and that nothing moves when a button's word changes. A new rule there needs a planted fault in its `--self-test`.
 - Emoji appear once: the greeting beside the name in the résumé.
 - Keep it simple. If something can be left out, leave it out.
-- Projects and papers share one screen: five cards on a rail that slides sideways by swipe, trackpad, mouse, arrow keys or arrow buttons, with the next card always showing at the edge. Projects come first. Every card has a picture cut to fill its frame, a title, rows of keywords and its buttons. Blue is work and green is study, here as on the timeline.
+- Projects and papers share one screen and slide sideways by swipe, trackpad, mouse, arrow keys or arrow buttons, with the next item always showing at the edge. Each group is a short thin line through time, oldest first, with the year at each station. Under it hang a picture, a title, rows of keywords and buttons, with no boxes, colour bands or counts. Projects are blue and papers green, here as on the timeline.
 - The bar is a railway line with a station for each part, in the order of the page, and a train at the part on show. The profile links stand apart from the timeline.
 - Not used: yellow as an accent, cream or beige, red themes, gradients in the interface, underlined links, pill shapes, generic icons.
 - Real vehicles and landmarks keep their real colours, yellow included.
 - The game is pixel art: 4px map pixels, 2px vehicle pixels, never blurred, and dark outlines on the sprites. No shadows or glows. The résumé stays flat, with plain colours and thin lines.
 - The contact screen is a landscape: sky with a plane beside a form that fills the height, then land with our detailed trains crossing.
-- Paper pictures are parts of figures from the papers, in `public/images/papers/`. No film stills or real people from a dataset.
+- Paper pictures are parts of figures from the papers, in `public/images/papers/`. A paper with nothing but tables gets a line drawing on green. No film stills or real people from a dataset.
 - Orders bounce when they land. No flat stacked bands.
 - `prefers-reduced-motion` stops the movement, and everything still works.
 
@@ -47,8 +47,8 @@ The one place for this site's rules. Read it before changing how anything looks,
 - Every job and degree has the same lines in the same order: title, team or lab, company or school, city, dates, advisor or manager with a link, keywords. A line with nothing to say is left out.
 - The timeline's tracks carry years but no names: each one leads to its crest.
 - After a message is sent, the form gives way to a thank-you with the reply address, and the plane flies off.
-- The timeline is a fifth longer than a wide window. The window follows the trains to today, then the line can be pulled back and forth, and a little way into the years ahead. A train can be tugged and springs back, and a click on the line or a crest sends the train there, where the crest hops. Work runs on past today, off the page.
-- Beside the arrows on the cards screen, a small line has one station per card, filled for those on the screen. Each heading says how many there are.
+- The timeline is a fifth longer than a wide window. The window follows the trains to today, then the line can be pulled back and forth, and a little way into the years ahead. A train can be tugged and springs back, and a click on the line or a crest sends the train there, with the solid colour of the track always ending at its front, where the crest hops. Work runs on past today, off the page.
+- About lists skills from the résumé, not the job or degree, which the next screen shows. Beside it trains and planes come, wait and leave in turn. They can be tugged and spring back, and a click sends them off.
 - The crest or company logo is the larger mark, and the line drawing beside it is smaller.
 - Places are written "City, Province", with no country and no short form. Advisors and managers link to their own pages.
 

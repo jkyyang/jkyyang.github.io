@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import { ContactForm } from "@/components/contact-form";
+import { Scene } from "@/components/scene";
 import { Line } from "@/components/line";
 import { Timeline } from "@/components/timeline";
 import { Work } from "@/components/work";
@@ -56,12 +57,7 @@ export function Resume() {
             ))}
           </ul>
           </div>
-          <div className={styles.scene} aria-hidden="true">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/art/vehicles/porter.svg" alt="" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/art/vehicles/cpkc.svg" alt="" />
-          </div>
+          <Scene />
         </section>
 
         <Timeline experience={experience} education={education} today={new Date().toISOString().slice(0, 10)} />

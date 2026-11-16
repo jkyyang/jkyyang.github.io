@@ -409,7 +409,7 @@ function answer(entry: HTMLElement, stop?: HTMLElement) {
  * The line is longer than the window. It can be pulled along, and a little way into the years ahead.
  * A click on the line sends a train there.
  */
-function handle(board: HTMLElement, drawing: Plan, end: Record<Line, number>, ready: () => boolean, place: (study: number, work: number) => void) {
+function handle(board: HTMLElement, drawing: Plan, end: Record<Line, number>, ready: () => boolean, place: (study: number, work: number) => unknown) {
   const { tracks, runs } = drawing;
   const sheet = board.querySelector<HTMLElement>(`.${styles.plan}`)!;
   const zone = board.querySelector<HTMLElement>(`.${styles.tracks}`)!;
@@ -636,15 +636,17 @@ function runAcross(board: HTMLElement, drawing: Plan) {
   function place(study: number, work: number) {
     cars.study.forEach((car, i) => (car.style.transform = stand(tracks.study, study, i)));
     cars.work.forEach((car, i) => (car.style.transform = stand(tracks.work, work, i)));
-  }
-
-  function pose(study: number, work: number) {
-    place(study, work);
+    // The solid colour ends at the front of the train, also when it backs up.
     const x = { study: tracks.study.at(study)[0], work: tracks.work.at(work)[0] };
     for (const fill of fills) {
       const { run, from, to } = fill.dataset;
       fill.style.transform = `scaleX(${filled(x[run as Line], Number(from), Number(to))})`;
     }
+    return x;
+  }
+
+  function pose(study: number, work: number) {
+    const x = place(study, work);
     for (const station of stations) close(station, x[station.dataset.line as Line] < Number(station.dataset.at));
   }
 
