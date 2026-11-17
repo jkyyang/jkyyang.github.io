@@ -3,7 +3,7 @@ export interface Item {
   /** The year or years, shown at its station. Items run from the oldest to the newest. */
   when: string;
   title: string;
-  /** Cut to about 3:2, so that what matters fills the frame. */
+  /** Cut to about 4:3, so that what matters fills the frame. */
   image: { src: string; alt: string };
   /** Keywords, not sentences. A logo is a file in public/crests, shown in place of the text. */
   facts: { label: string; text: string; logo?: string }[];

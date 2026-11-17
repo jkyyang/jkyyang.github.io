@@ -1,0 +1,238 @@
+/* The form on the left, the whole fleet on the right, and the chosen vehicle waiting on the line below. */
+.top {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+  padding-block: 28px 16px;
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 32px;
+}
+
+.title h2 {
+  font-size: clamp(1.625rem, 2.2vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.title a {
+  padding-block: 8px;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.title a:hover {
+  color: #0e1a30;
+}
+
+.form {
+  display: grid;
+  flex: 1;
+  gap: 16px;
+  grid-template: "name" auto "email" auto "message" 1fr "fleet" auto "send" auto / minmax(0, 1fr);
+}
+
+.name {
+  grid-area: name;
+}
+
+.email {
+  grid-area: email;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  grid-area: message;
+}
+
+.name input,
+.email input,
+.message textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 12px;
+  border-radius: 0;
+  background: #fff;
+  color: #0e1a30;
+  font-size: 16px;
+  resize: none;
+}
+
+.message textarea {
+  min-height: 112px;
+  flex: 1;
+}
+
+.send {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 16px;
+  grid-area: send;
+}
+
+.send button,
+.thanks button {
+  height: 44px;
+  flex: none;
+  padding-inline: 20px;
+  background: #0e1a30;
+  color: #fff;
+  font-weight: 600;
+}
+
+.send button:hover,
+.thanks button:hover {
+  background: #fff;
+  color: #0e1a30;
+}
+
+.thanks {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+
+.thanks h3 {
+  outline: none;
+  font-size: clamp(1.625rem, 2.2vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.fleet {
+  min-width: 0;
+  grid-area: fleet;
+}
+
+.fleet strong {
+  font-weight: 600;
+}
+
+/* On a phone the fleet is three rows to swipe through. */
+.fleet > div {
+  display: grid;
+  margin-top: 4px;
+  overflow: auto hidden;
+  grid-auto-columns: 112px;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(3, 44px);
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.fleet label {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.fleet input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.fleet img {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  max-width: none;
+  pointer-events: none;
+  translate: 0 -50%;
+}
+
+.fleet [data-kind="plane"] img {
+  width: calc(100% - 16px);
+}
+
+/* A train shows its front and runs off the side. */
+.fleet [data-kind="train"] img {
+  width: auto;
+  height: 28px;
+}
+
+.fleet label:hover {
+  background: #2b7a52;
+}
+
+.fleet label:has(:checked) {
+  background: #0e1a30;
+}
+
+.fleet label:has(:focus-visible) {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+/* The line, with the land under it. A plane climbs away behind the form. */
+.line {
+  position: relative;
+  z-index: -1;
+  height: 116px;
+  border-bottom: 4px solid #0e1a30;
+  overflow-x: clip;
+}
+
+.line img {
+  position: absolute;
+  right: 8%;
+  max-width: none;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  will-change: transform;
+}
+
+.line img[data-held] {
+  cursor: grabbing;
+}
+
+.line img[data-kind="train"] {
+  bottom: -12px;
+  width: auto;
+  height: 88px;
+}
+
+.line img[data-kind="plane"] {
+  bottom: 12px;
+  width: min(80%, 400px);
+}
+
+@media (min-width: 1024px) {
+  .form {
+    column-gap: 64px;
+    grid-template: "name email fleet" auto "message message fleet" 1fr "send send fleet" auto / 1fr 1fr 2.4fr;
+  }
+
+  .email {
+    margin-left: -48px;
+  }
+
+  .fleet > div {
+    grid-auto-columns: auto;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: none;
+    grid-auto-rows: clamp(44px, 6.4svh, 72px);
+  }
+
+  .line img {
+    right: 36%;
+  }
+}

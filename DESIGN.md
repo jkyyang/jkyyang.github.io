@@ -25,12 +25,11 @@ The one place for this site's rules. Read it before changing how anything looks,
 - `npm run qa` checks the whole site against this file, and a push that fails is not published. `npm run lint` reads the code. `npm run lint:design` opens the built site in Chrome at every size above and checks type, colours, contrast, alignment, gaps, overlaps, cut-off text, tap sizes, and that nothing moves when a button's word changes. A new rule there needs a planted fault in its `--self-test`.
 - Emoji appear once: the greeting beside the name in the résumé.
 - Keep it simple. If something can be left out, leave it out.
-- Projects and papers share one screen and slide sideways by swipe, trackpad, mouse, arrow keys or arrow buttons, with the next item always showing at the edge. Each group is a short thin line through time, oldest first, with the year at each station. Under it hang a picture, a title, rows of keywords and buttons, with no boxes, colour bands or counts. Projects are blue and papers green, here as on the timeline.
+- Projects and papers share one screen and slide sideways by swipe, trackpad, mouse, arrow keys or arrow buttons, with the next item always showing at the edge. Each group is a short thin line through time, oldest first, with the year at each station. Under it hang a picture, a title, rows of keywords and buttons, with no boxes, colour bands or counts. The pictures are tiled, 4px apart. Projects are blue and papers green, here as on the timeline.
 - The bar is a railway line with a station for each part, in the order of the page, and a train at the part on show. The profile links stand apart from the timeline.
 - Not used: yellow as an accent, cream or beige, red themes, gradients in the interface, underlined links, pill shapes, generic icons.
 - Real vehicles and landmarks keep their real colours, yellow included.
 - The game is pixel art: 4px map pixels, 2px vehicle pixels, never blurred, and dark outlines on the sprites. No shadows or glows. The résumé stays flat, with plain colours and thin lines.
-- The contact screen is a landscape: sky with a plane beside a form that fills the height, then land with our detailed trains crossing.
 - Paper pictures are parts of figures from the papers, in `public/images/papers/`. A paper with nothing but tables gets a line drawing on green. No film stills or real people from a dataset.
 - Orders bounce when they land. No flat stacked bands.
 - `prefers-reduced-motion` stops the movement, and everything still works.
@@ -46,7 +45,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 - On a phone or tablet the rail and its train run down the right edge with everything right-aligned beside them, oldest to newest, and the train only moves forward.
 - Every job and degree has the same lines in the same order: title, team or lab, company or school, city, dates, advisor or manager with a link, keywords. A line with nothing to say is left out.
 - The timeline's tracks carry years but no names: each one leads to its crest.
-- After a message is sent, the form gives way to a thank-you with the reply address, and the plane flies off.
+- Contact has the form on the left and the whole fleet, 35 vehicles, on the right. The visitor picks the one that takes the message. It waits on the line at the bottom and leaves when the message is sent, and a thank-you takes the place of the form.
 - The timeline is a fifth longer than a wide window. The window follows the trains to today, then the line can be pulled back and forth, and a little way into the years ahead. A train can be tugged and springs back, and a click on the line or a crest sends the train there, with the solid colour of the track always ending at its front, where the crest hops. Work runs on past today, off the page.
 - About lists skills from the résumé, not the job or degree, which the next screen shows. Beside it trains and planes come, wait and leave in turn. They can be tugged and spring back, and a click sends them off.
 - The crest or company logo is the larger mark, and the line drawing beside it is smaller.
@@ -56,6 +55,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 
 - The purpose is transport: choose an order, compare what each vehicle charges, send one by clicking it or dragging it onto the order.
 - Prices are for comparing: one vehicle a row, prices in one right-aligned column, cheapest first. On time comes before late, and what the visitor can't afford comes last. One order is always chosen, so prices always show.
+- Over the panel the wheel only scrolls the list, never the page.
 - The panel stands beside the map and nothing but orders lies on the map. Names, money and titles are Jersey 10 at 30 and 20. The rest is Barlow at 16 and 14.
 - Orders are small white text tags that drop onto cities. No stickers or pictures. Any vehicle can take any order.
 - Every vehicle has its own speed and cost. In each group a faster vehicle costs more, and none is both faster and cheaper than another.

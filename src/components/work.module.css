@@ -1,7 +1,7 @@
 .work {
   --side: clamp(20px, 4vw, 80px);
-  --card: clamp(280px, min(28vw, (100svh - 460px) * 1.5), 560px);
-  --gap: 40px;
+  --card: clamp(280px, 31vw, 640px);
+  --gap: 4px;
   position: relative;
   display: flex;
   min-height: calc(100svh - var(--bar));
@@ -14,7 +14,7 @@
   position: relative;
   display: flex;
   flex: none;
-  gap: 72px;
+  gap: var(--gap);
   overflow: auto hidden;
   overscroll-behavior-x: contain;
   padding: 40px var(--side) 24px;
@@ -132,13 +132,13 @@
 
 .card > img {
   width: 100%;
-  aspect-ratio: 3 / 2;
+  height: min(var(--card) * 0.75, max(200px, 100svh - 440px));
   object-fit: cover;
-  object-position: left;
+  object-position: left top;
 }
 
 .card h3 {
-  padding-top: 16px;
+  padding: 16px 24px 0 0;
   font-size: clamp(1.25rem, 1.5vw, 1.625rem);
   font-weight: 600;
   line-height: 1.25;
@@ -149,7 +149,7 @@
   display: grid;
   align-content: start;
   gap: 4px;
-  padding-block: 12px 20px;
+  padding: 12px 24px 20px 0;
   line-height: 1.4;
 }
 
@@ -255,7 +255,6 @@
 @media (max-width: 639.98px) {
   .work {
     --card: 80vw;
-    --gap: 24px;
   }
 }
 

@@ -38,7 +38,6 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     let moving = false;
     // A trackpad keeps sending wheel events after the fingers lift. They must not carry on into the next screen.
     let coasting = false;
-    let inList = false;
     let lastWheel = 0;
     let lastPush = 0;
     let before = window.scrollY;
@@ -191,17 +190,14 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
       lastWheel = event.timeStamp;
       lastPush = force;
       if (moving || (coasting && !fresh)) return event.preventDefault();
-      // A list under the pointer scrolls first. At its end, a new push moves the page.
-      const list = (event.target as Element).closest("[data-drag]");
+      // The game's list of vehicles keeps the wheel, also at its end. The map beside it moves the page.
+      const target = event.target as Element;
+      const list = target.closest("[data-drag]") ?? target.closest(".panel")?.querySelector("[data-drag]");
       if (list) {
         const left = event.deltaY > 0 ? list.scrollHeight - list.clientHeight - list.scrollTop : list.scrollTop;
-        if (left > 1) {
-          inList = true;
-          return;
-        }
-        if (inList && !fresh) return event.preventDefault();
+        if (left <= 1 || !list.contains(target)) event.preventDefault();
+        return;
       }
-      inList = false;
       coasting = false;
       if (event.deltaY && push(event.deltaY)) event.preventDefault();
     };
@@ -255,7 +251,7 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
       }
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       const target = event.target as Element;
-      if (target.closest("dialog, input, textarea, select")) return;
+      if (target.closest("dialog, input, textarea, select, [data-drag]")) return;
       const space = event.key === " " && !target.closest("button, a");
       const page = height() * 0.85;
       const by =

@@ -11,7 +11,7 @@ export interface Entry {
   place: string;
   url?: string;
   /** Keywords. A company shows its field, a school shows the projects. Both show the tasks. */
-  keywords: { label: "Field" | "Project" | "Tasks"; words: string[] }[];
+  keywords: { label: "2019–21" | "Field" | "Project" | "Tasks"; words: string[] }[];
   /** Where it is, if known. */
   city?: string;
   advisor?: { name: string; url: string };

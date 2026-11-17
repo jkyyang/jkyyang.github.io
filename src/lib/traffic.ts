@@ -1,0 +1,193 @@
+/** Seconds a vehicle takes to come in. */
+const ARRIVAL = 2.2;
+
+interface Orders {
+  first: string;
+  /** Which vehicle follows this one. Null leaves the place empty until `to` calls one in. */
+  next: (id: string) => string | null;
+  flies: (id: string) => boolean;
+  /** Seconds it waits before it leaves by itself. */
+  wait: number;
+}
+
+export const art = (id: string) => `/art/vehicles/${id}.svg`;
+
+/**
+ * One place for a vehicle: it comes in from the left, waits, leaves to the right, and the next one follows.
+ * It can be tugged and springs back. A click or a push to the right sends it off.
+ */
+export function drive(img: HTMLImageElement, { first, next, flies, wait }: Orders) {
+  const place = img.parentElement!;
+  let id = first;
+  let called: string | null | undefined;
+  let state: "coming" | "waiting" | "leaving" | "away" = "coming";
+  let loading = false;
+  let hurry = false;
+  let width = 0;
+  let from = 0;
+  let x = 0;
+  let speed = 0;
+  let time = 0;
+  let clock = 0;
+  let held: { id: number; x: number; start: number; moved: boolean } | null = null;
+  let tug = 0;
+
+  function measure() {
+    width = place.clientWidth;
+    // The front of a train is all that shows, so it needs only the width of the place.
+    from = flies(id) ? -(img.offsetLeft + img.offsetWidth + 20) : -width;
+  }
+
+  function draw() {
+    const up = flies(id);
+    const out = Math.max(0, x);
+    const y = up ? Math.sin(clock * 1.1) * 6 - out * 0.16 : 0;
+    const tilt = up ? -Math.min(7, out * 0.03) : 0;
+    img.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${tilt.toFixed(2)}deg)`;
+  }
+
+  function leave(fast = false) {
+    state = "leaving";
+    hurry = fast;
+    held = null;
+    tug = 0;
+  }
+
+  async function change() {
+    if (loading) return;
+    state = "away";
+    let coming = called === undefined ? next(id) : called;
+    called = undefined;
+    loading = true;
+    while (coming) {
+      const picture = new Image();
+      picture.src = art(coming);
+      await picture.decode().catch(() => {});
+      if (!called) break;
+      // Another one was called while this one loaded.
+      coming = called;
+      called = undefined;
+    }
+    loading = false;
+    if (!coming) return;
+    id = coming;
+    img.src = art(id);
+    img.dataset.kind = flies(id) ? "plane" : "train";
+    await img.decode().catch(() => {});
+    measure();
+    x = from;
+    time = speed = 0;
+    state = "coming";
+    draw();
+    if (called !== undefined) leave(true);
+  }
+
+  function step(seconds: number) {
+    clock += seconds;
+    if (state === "coming") {
+      time += seconds;
+      const t = Math.min(1, time / ARRIVAL);
+      x = from * (1 - t) ** 3;
+      if (t === 1) {
+        state = "waiting";
+        time = speed = 0;
+      }
+    } else if (state === "waiting") {
+      const grip = held?.moved;
+      for (let i = 0; i < 4; i++) {
+        speed += (((tug - x) * (grip ? 420 : 130) - speed * (grip ? 36 : 10)) * seconds) / 4;
+        x += (speed * seconds) / 4;
+      }
+      if (!held) time += seconds;
+      if (time > wait) leave();
+    } else if (state === "leaving") {
+      speed = Math.min(hurry ? 5200 : 1300, Math.max(speed, 0) + (hurry ? 6000 : 620) * seconds);
+      x += speed * seconds;
+      // Gone when the last of it has passed the right edge.
+      if (img.offsetLeft + x > width + 40) void change();
+    }
+    if (state !== "away") draw();
+  }
+
+  function onDown(event: PointerEvent) {
+    if (event.button !== 0 || (state !== "waiting" && state !== "coming")) return;
+    event.preventDefault();
+    if (state === "coming") {
+      state = "waiting";
+      speed = 0;
+    }
+    held = { id: event.pointerId, x: event.clientX, start: x, moved: false };
+    tug = x;
+  }
+
+  function onMove(event: PointerEvent) {
+    if (!held || event.pointerId !== held.id) return;
+    const by = event.clientX - held.x;
+    if (!held.moved && Math.abs(by) < 5) return;
+    held.moved = true;
+    img.dataset.held = "";
+    tug = held.start + 180 * Math.tanh(by / 180);
+  }
+
+  function onUp(event: PointerEvent) {
+    if (!held || event.pointerId !== held.id) return;
+    const { moved } = held;
+    held = null;
+    tug = time = 0;
+    delete img.dataset.held;
+    if (event.type === "pointerup" && (!moved || speed > 600)) leave();
+  }
+
+  img.addEventListener("pointerdown", onDown);
+  addEventListener("pointermove", onMove);
+  addEventListener("pointerup", onUp);
+  addEventListener("pointercancel", onUp);
+  addEventListener("resize", measure);
+  measure();
+  x = from;
+  draw();
+  return {
+    step,
+    /** Clears the place quickly and brings this one in. */
+    to(vehicle: string) {
+      called = vehicle;
+      if (state === "away") void change();
+      else leave(true);
+    },
+    /** Sends the vehicle off and leaves the place empty. */
+    depart() {
+      called = null;
+      if (state !== "away") leave();
+    },
+    stop() {
+      img.removeEventListener("pointerdown", onDown);
+      removeEventListener("pointermove", onMove);
+      removeEventListener("pointerup", onUp);
+      removeEventListener("pointercancel", onUp);
+      removeEventListener("resize", measure);
+      img.style.transform = "";
+    },
+  };
+}
+
+/** Calls `step` with the seconds since the last frame, only while the element is on the screen. */
+export function whileSeen(element: Element, step: (seconds: number) => void) {
+  let frame = 0;
+  let last = 0;
+  const tick = (now: number) => {
+    const seconds = last ? Math.min((now - last) / 1000, 0.05) : 0;
+    last = now;
+    step(seconds);
+    frame = requestAnimationFrame(tick);
+  };
+  const seen = new IntersectionObserver(([entry]) => {
+    cancelAnimationFrame(frame);
+    last = 0;
+    if (entry.isIntersecting) frame = requestAnimationFrame(tick);
+  });
+  seen.observe(element);
+  return () => {
+    seen.disconnect();
+    cancelAnimationFrame(frame);
+  };
+}

@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { ContactForm } from "@/components/contact-form";
+import { Contact } from "@/components/contact";
 import { Scene } from "@/components/scene";
 import { Line } from "@/components/line";
 import { Timeline } from "@/components/timeline";
@@ -65,28 +65,10 @@ export function Resume() {
         <Work />
       </main>
 
-      {/* Sky above, land below, and our own trains going by. */}
-      <footer id="contact" data-screen className={`${styles.section} flex flex-col bg-sky text-white`}>
-        <div className="page grid flex-1 gap-10 pb-10 pt-8 max-lg:grid-rows-[auto_1fr] lg:grid-cols-2 lg:gap-20">
-          <div className="flex flex-col items-start">
-            <h2 className="text-[clamp(1.625rem,2.2vw,2.5rem)] font-semibold leading-tight">Contact</h2>
-            <a href={`mailto:${aboutMe.email}`} className="mt-3 inline-block py-2 text-[clamp(1.25rem,2.2vw,2.5rem)] font-medium leading-none hover:text-ink">
-              {aboutMe.email}
-            </a>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/art/vehicles/aircanada.svg" alt="" loading="lazy" className={styles.plane} />
-          </div>
-          <ContactForm />
-        </div>
-        <div className={styles.trains} aria-hidden="true">
-          <div>
-            {["via", "cn", "brightline", "go"].map((id) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={id} src={`/art/vehicles/${id}.svg`} alt="" loading="lazy" />
-            ))}
-          </div>
-        </div>
-        <p className="page bg-land py-6 text-[15px]">
+      {/* Sky above, land below. */}
+      <footer id="contact" data-screen className={`${styles.section} isolate flex flex-col bg-sky text-white`}>
+        <Contact />
+        <p className="page bg-land py-4 text-[15px]">
           © {new Date().getFullYear()} {aboutMe.fullName}. Map drawn from Natural Earth and the North American Rail Network, US Bureau
           of Transportation Statistics.
         </p>
