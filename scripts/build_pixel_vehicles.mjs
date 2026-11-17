@@ -1,7 +1,7 @@
 // Turns the vehicle drawings into pixel art, one art pixel to one image pixel. The page shows them at 2 CSS pixels each.
 // Run after draw_vehicles.py: node scripts/build_pixel_vehicles.mjs
 // Three sizes: the parts that run on the map, a sheet for the rows of the panel, and a large sheet for the top of the panel.
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import sharp from "sharp";
 import { vehicles } from "../src/data/vehicles.ts";
 
@@ -108,7 +108,9 @@ function nearest(colours, pixel) {
 /** Cuts a box out of a drawing and draws it again in `width` by `height` big pixels, each the colour that fills most of it. */
 async function pixels(id, [x0, y0, x1, y1], width, height, { colours = 12, full = [4200, 130] } = {}) {
   const zoom = 3;
-  const { data, info } = await sharp(at(`public/art/vehicles/${id}.svg`), { density: 72 * zoom })
+  // Trains start at different places, so each is read on its full width, front at 4200.
+  const drawing = (await readFile(at(`public/art/vehicles/${id}.svg`), "utf8")).replace(/viewBox="[^"]*"/, `viewBox="0 0 ${full.join(" ")}"`);
+  const { data, info } = await sharp(Buffer.from(drawing), { density: 72 * zoom })
     .resize({ width: full[0] * zoom })
     .extract({ left: Math.round(x0 * zoom), top: Math.round(y0 * zoom), width: Math.round((x1 - x0) * zoom), height: Math.round((y1 - y0) * zoom) })
     .ensureAlpha()

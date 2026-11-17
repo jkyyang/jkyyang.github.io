@@ -1,7 +1,7 @@
 // Opens the built site in Chrome at every size in DESIGN.md and checks what a visitor really sees.
 // Run `npm run build` first. `node scripts/design-lint.mjs --self-test` plants faults and expects each to be caught.
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { readdirSync, existsSync, mkdtempSync, rmSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import http from "node:http";
 import { tmpdir } from "node:os";
@@ -202,6 +202,26 @@ async function follows() {
   return found;
 }
 
+/** Expects clear space at both ends of every vehicle, so that none is cut when all of it rolls by. */
+async function whole(names) {
+  const found = [];
+  await Promise.all(
+    names.map(async (name) => {
+      const image = new Image();
+      image.src = `/art/vehicles/${name}`;
+      await image.decode();
+      const canvas = Object.assign(document.createElement("canvas"), { width: image.naturalWidth, height: image.naturalHeight });
+      const brush = canvas.getContext("2d");
+      brush.drawImage(image, 0, 0);
+      for (const [end, x] of [["left", 0], ["right", canvas.width - 1]]) {
+        const inked = brush.getImageData(x, 0, 1, canvas.height).data.filter((value, i) => i % 4 === 3 && value > 40).length;
+        if (inked > canvas.height * 0.1) found.push(`cut vehicle: ${name} runs into the ${end} edge of its picture`);
+      }
+    }),
+  );
+  return found;
+}
+
 /** One planted fault for each rule: [rule, code that plants it]. */
 const H1 = 'document.querySelector("h1")';
 const FAULTS = [
@@ -312,6 +332,8 @@ async function main() {
     const problems = new Map();
     const note = (lines, where) => lines.forEach((line) => problems.set(line, [...(problems.get(line) || []), where]));
     const moving = await open(1440, 900, true);
+    const vehicles = readdirSync(join(OUT, "art/vehicles")).filter((name) => name.endsWith(".svg"));
+    note(await moving.run(`(${whole})(${JSON.stringify(vehicles)})`), "public/art/vehicles");
     note(await moving.run(`(${follows})()`), "1440x900, moving");
     note(moving.errors, "1440x900, moving");
     await moving.close();

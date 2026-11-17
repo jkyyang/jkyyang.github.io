@@ -3,8 +3,8 @@
 Usage: python3 scripts/draw_vehicles.py
 Writes public/art/vehicles/<id>.svg and public/art/scenery/<layer>.svg.
 
-Everything faces right. Trains are 4200 x 130 units, wheels on y=109, about 20 units to the metre, and long enough to
-cross an ultra-wide screen; freight trains mix shared cars from STOCK. Planes are 1100 x 260, and private jets fill
+Everything faces right. Trains are up to 4200 x 130 units, wheels on y=109, about 20 units to the metre. The front is at
+x=4200 and the box starts just before the last whole car, so no car is cut; freight trains mix shared cars from STOCK. Planes are 1100 x 260, and private jets fill
 about 60% of that. Scenery tiles are 1600 x 200 and repeat without a seam.
 Liveries follow the real vehicles. Their names and emblems are outlined paths in scripts/liveries/; private jets carry none.
 """
@@ -19,6 +19,7 @@ from liveries import asia_planes, na_planes, trains
 
 ART = Path(__file__).resolve().parent.parent / "public/art"
 WIDTH, RAIL = 4200, 109
+TAIL, HEAD = 12, 8  # clear space behind the last car and before the front
 INK, GLASS, BAND = "#12161d", "#2f4055", "#1a1f27"
 # Names and emblems: on the body, on the fin (planes) and on the near engine (planes).
 MARKS = {**trains.MARKS, **asia_planes.MARKS, **na_planes.MARKS}
@@ -81,12 +82,12 @@ def gradient(name, *stops, across=False):
             + "</linearGradient>")
 
 
-def save(folder, name, box, body):
-    """Ids get the file's name in front, so several drawings can be inlined in one page."""
+def save(folder, name, box, body, left=0):
+    """`left` is where the picture starts. Ids get the file's name in front, so several drawings can be inlined in one page."""
     body = re.sub(r'(id="|url\(#|href="#)', rf"\1{name}-", body)
     target = ART / folder / f"{name}.svg"
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {box}">{body}</svg>\n')
+    target.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{left} 0 {box}">{body}</svg>\n')
 
 
 # ---------------------------------------------------------------- parts shared by the trains
@@ -186,15 +187,16 @@ def grille(x, y, w, h, fill, slat, step=3.0):
                                                                       stroke_opacity=.3, stroke_width=.8)
 
 
-def train(name, loco, cars, loco_width, car_width, gap=11, extra="", order=(0,), top=30, joint="", first=0):
+def train(name, loco, cars, loco_width, car_width, gap=11, extra="", order=(0,), top=30, joint="", first=0, tail=""):
     """Put the locomotive at the right edge and repeat the cars behind it. `order` cycles through `cars`;
-    `first=1` leaves out the bellows behind a locomotive that has none."""
+    `first=1` leaves out the bellows behind a locomotive that has none. `tail` goes on the last car."""
     start, pitch = WIDTH - loco_width - 2, car_width + gap
-    count = math.ceil(start / pitch)
+    count = math.floor((start - TAIL) / pitch)
+    left = start - count * pitch - TAIL
     defs = SHADE + extra + "".join(define(f"car{i}", car) for i, car in enumerate(cars)) + define("joint", gangway(0, top, w=gap) + joint)
     body = ("".join(use(f"car{order[i % len(order)]}", start - (i + 1) * pitch) for i in range(count))
             + "".join(use("joint", start - i * pitch - gap) for i in range(first, count)))
-    save("vehicles", name, f"{WIDTH} 130", f"<defs>{defs}</defs>{body}{at(start, loco)}{MARKS[name]}")
+    save("vehicles", name, f"{WIDTH - left + HEAD} 130", f"<defs>{defs}</defs>{body}{at(left + TAIL, tail) if tail else ""}{at(start, loco)}{MARKS[name]}", left)
 
 
 # ---------------------------------------------------------------- Siemens Charger and Venture
@@ -365,8 +367,8 @@ acela_coach = (
            + seams((40, 330), 26, 88) + rect(0, 24, 372, 80, "url(#shade)"))
     + windows("slim", 58, 47, 12, 21.5) + sheen(56, 314, 47, 17, 8) + door(20, 45, 17, 42, "#eef1f4") + rect(332, 45, 4, 42, ACELA_RED)
     + roof_boxes([(70, 90, 2), (210, 90, 2)], 24, "#6f93aa"))
-# Its coaches share a bogie at each joint.
-train("acela", acela_power, [acela_coach], 435, 368, gap=12, joint=at(6, use("bogie")),
+# Its coaches share a bogie at each joint, and the last one has its own.
+train("acela", acela_power, [acela_coach], 435, 368, gap=12, joint=at(6, use("bogie")), tail=at(44, use("bogie")),
       extra=GLAZE + define("bogie", bogie()) + define("slim", pane(16, 17)), top=30)
 
 # TTC Flexity streetcars: five low modules, red over white, a pantograph on the wire. They arrive in bunches.
@@ -404,9 +406,9 @@ def streetcar():
 
 
 car, cabin = streetcar()
-save("vehicles", "ttc", f"{WIDTH} 130", f"<defs>{SHADE}{GLAZE}{cabin}{define('car', car)}</defs>" + rect(0, 6, WIDTH, 1.8, "#2b323d")
-     + "".join(use("car", WIDTH - 670 - x) for x in (0, 742, 1484, 2420, 3162, 3904))
-     + MARKS["ttc"])
+save("vehicles", "ttc", f"{670 + 3162 + TAIL + HEAD} 130", f"<defs>{SHADE}{GLAZE}{cabin}{define('car', car)}</defs>"
+     + "".join(use("car", WIDTH - 670 - x) for x in (0, 742, 1484, 2420, 3162))
+     + MARKS["ttc"], WIDTH - 670 - 3162 - TAIL)
 
 # Rocky Mountaineer: navy and gold, a freight-style locomotive and coaches with a glass-domed upper deck.
 ROYAL, GOLD, BRONZE = "#17305f", "#c9a356", "#7a6750"
@@ -597,9 +599,9 @@ UNIT = 446
 
 
 def freight(name, loco, units, order, cars):
-    """One or two locomotives at the right edge, then the cars named in `order`, repeated until the strip is full."""
+    """One or two locomotives at the right edge, then the cars named in `order`, repeated while a whole one fits."""
     x, i, body = WIDTH - 2 - UNIT * units, 0, "".join(use("unit", WIDTH - 2 - UNIT * (n + 1)) for n in range(units))
-    while x > 0:
+    while x - cars[order[i % len(order)]][0] >= TAIL:
         x -= cars[order[i % len(order)]][0]
         body = use(order[i % len(order)], x) + body
         i += 1
@@ -607,7 +609,8 @@ def freight(name, loco, units, order, cars):
                           + line("".join(f"M{x} 3v41" for x in range(10, w - 4, 7)), "#fff", .8, opacity=.16)) for n, w in ((40, 244), (53, 320)))
     defs = (SHADE + BARREL + define("truck", freight_truck()) + ribs + define("unit", loco)
             + "".join(define(key, cars[key][1]) for key in sorted(set(order))))
-    save("vehicles", name, f"{WIDTH} 130", f"<defs>{defs}</defs>{body}{MARKS[name]}")
+    left = x - TAIL
+    save("vehicles", name, f"{WIDTH - left + HEAD} 130", f"<defs>{defs}</defs>{body}{MARKS[name]}", left)
 
 
 SLATE_BLUE, OXIDE, FOREST, STEEL_GREY, TTX = "#2f567f", "#8f3b30", "#2f6b4d", "#a9b1b8", "#dba23a"

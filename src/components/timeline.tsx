@@ -396,9 +396,9 @@ function watch(board: HTMLElement, look: (event?: Event) => void) {
 }
 
 /** The entry answers the train: its crest hops and its station swells. */
-function answer(entry: HTMLElement, stop?: HTMLElement) {
+function answer(entry: HTMLElement, stop?: HTMLElement, hops = true) {
   const easing = "cubic-bezier(0.3, 0, 0.3, 1)";
-  entry.querySelectorAll<HTMLElement>(`.${styles.marks} > img`).forEach((mark, i) => {
+  if (hops) entry.querySelectorAll<HTMLElement>(`.${styles.marks} > img`).forEach((mark, i) => {
     mark.animate({ translate: ["0", "0 -12px", "0 0", "0 -4px", "0"] }, { duration: 640, delay: i * 80, easing });
   });
   stop?.animate({ scale: [1, 1.6, 0.9, 1] }, { duration: 560, easing });
@@ -426,6 +426,7 @@ function handle(board: HTMLElement, drawing: Plan, end: Record<Line, number>, re
   let trip: { line: Line; from: number; to: number; time: number; lasts: number; done: () => void } | undefined;
   let held: { id: number; x: number; y: number; line?: Line; moved: boolean; target: Element } | undefined;
   let grabbed = 0;
+  let dragged = false;
   let running = false;
   let stop = () => {};
 
@@ -488,7 +489,7 @@ function handle(board: HTMLElement, drawing: Plan, end: Record<Line, number>, re
     stop = animate(step);
   }
 
-  function send(line: Line, x: number, entry: Entry, from: number) {
+  function send(line: Line, x: number, entry: Entry, from: number, answered = false) {
     const to = clamp(tracks[line].reach(x) + middle, least[line], end[line]);
     const start = trains[line].home;
     const item = [...board.querySelectorAll<HTMLElement>(`.${styles.entry}`)].find((li) => li.querySelector("h3")!.textContent === entry.title)!;
@@ -496,11 +497,21 @@ function handle(board: HTMLElement, drawing: Plan, end: Record<Line, number>, re
     // Bring the place into the window first, clear of its edges.
     const view = WIDTH + furthest;
     sheetPull.home = clamp(clamp(sheetPull.home, 60 - x, view - 160 - x), furthest, 0);
-    trip = { line, from: start, to, time: 0, lasts: 0.35 + Math.sqrt(Math.abs(to - start)) * 0.05, done: () => answer(item, station) };
+    const lasts = 0.35 + Math.sqrt(Math.abs(to - start)) * 0.05;
+    // A crest that has just hopped doesn't hop again when the train was already there.
+    const done = () => answer(item, station, !answered || lasts > 0.8);
+    trip = { line, from: start, to, time: 0, lasts, done };
     wake();
   }
 
+  /** A crest hops at once, whatever the trains are doing. */
+  function onClick(event: MouseEvent) {
+    const crest = (event.target as Element).closest(`.${styles.marks}`);
+    if (crest && !dragged) answer(crest.closest<HTMLElement>(`.${styles.entry}`)!);
+  }
+
   function onDown(event: PointerEvent) {
+    dragged = false;
     const target = event.target as Element;
     if (!ready() || held || event.button !== 0 || target.closest("a")) return;
     const { top, bottom } = zone.getBoundingClientRect();
@@ -537,6 +548,7 @@ function handle(board: HTMLElement, drawing: Plan, end: Record<Line, number>, re
     trains.study.tug = trains.work.tug = 0;
     // Let go in motion, it glides on a little.
     if (moved && !line) sheetPull.home = clamp(sheetPull.at + sheetPull.speed * 0.25, furthest, 0);
+    dragged = moved;
     if (moved) return wake();
     if (event.type === "pointercancel") return;
     if (line) {
@@ -546,7 +558,7 @@ function handle(board: HTMLElement, drawing: Plan, end: Record<Line, number>, re
     const item = target.closest(`.${styles.marks}`)?.closest(`.${styles.entry}`);
     if (item) {
       const run = runs.find(({ entry }) => entry.title === item.querySelector("h3")!.textContent)!;
-      return send(run.line, run.from, run.entry, run.from);
+      return send(run.line, run.from, run.entry, run.from, true);
     }
     const box = zone.getBoundingClientRect();
     const x = units(event.clientX - box.left);
@@ -581,6 +593,7 @@ function handle(board: HTMLElement, drawing: Plan, end: Record<Line, number>, re
     wake();
   }
 
+  board.addEventListener("click", onClick);
   board.addEventListener("pointerdown", onDown);
   board.addEventListener("wheel", onWheel, { passive: false });
   board.addEventListener("focusin", onFocus);
@@ -606,6 +619,7 @@ function handle(board: HTMLElement, drawing: Plan, end: Record<Line, number>, re
       sheet.style.translate = "";
       sheet.style.removeProperty("--stay");
       sheet.style.removeProperty("--clear");
+      board.removeEventListener("click", onClick);
       board.removeEventListener("pointerdown", onDown);
       board.removeEventListener("wheel", onWheel);
       board.removeEventListener("focusin", onFocus);

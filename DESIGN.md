@@ -79,6 +79,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 | Stamps | 100×100 | Simple line drawings in one colour, a few strokes. One beside each job and school, in `public/art/marks/`, named after the crest file. Never in the game |
 
 - The game shows pixel sprites built from these drawings by `scripts/build_pixel_vehicles.mjs`, 2 CSS pixels to one of art.
+- A train ends on a whole car, with clear space at both ends of its picture, because all of it can roll by.
 - All drawings come from scripts in `scripts/`. Change the script, not the SVG.
 - Railway and airline vehicles carry their real names and emblems. Private jets, orders and stamps carry none. Transparent background, no `<text>`, ids that start with the file name.
 - A new vehicle needs a drawing, `speed` and `perKm`.
