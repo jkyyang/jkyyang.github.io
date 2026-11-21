@@ -1,11 +1,13 @@
 .scene {
+  --city: clamp(240px, 48svh, 432px);
+
   position: relative;
   overflow: hidden;
   border-bottom: 96px solid #2b7a52;
   background: #0f5bd0;
 }
 
-.scene img {
+.scene > img {
   position: absolute;
   cursor: grab;
   touch-action: pan-y;
@@ -13,12 +15,12 @@
   will-change: transform;
 }
 
-.scene img[data-held] {
+.scene > img[data-held] {
   cursor: grabbing;
 }
 
 .plane {
-  top: 24%;
+  top: 14%;
   left: 12%;
   width: 76%;
 }

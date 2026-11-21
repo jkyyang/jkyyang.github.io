@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { vehicles } from "@/data/vehicles";
 import { art, drive, whileSeen } from "@/lib/traffic";
+import { Cities } from "./cities";
 import styles from "./scene.module.css";
 
 const planes = vehicles.filter(({ kind, role }) => kind === "plane" && role !== "private").map(({ id }) => id as string);
@@ -16,7 +17,7 @@ export function Scene() {
   useEffect(() => {
     const scene = root.current!;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const [plane, train] = scene.querySelectorAll("img");
+    const [plane, train] = scene.querySelectorAll<HTMLImageElement>(":scope > img");
     const traffic = [
       drive(plane, { first: "porter", next: after(planes), flies: () => true, wait: 9 }),
       drive(train, { first: "cpkc", next: after(trains), flies: () => false, wait: 6 }),
@@ -30,6 +31,7 @@ export function Scene() {
 
   return (
     <div ref={root} className={styles.scene} aria-hidden="true">
+      <Cities />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={art("porter")} alt="" draggable={false} className={styles.plane} />
       {/* eslint-disable-next-line @next/next/no-img-element */}

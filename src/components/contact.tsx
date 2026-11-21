@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { aboutMe, service } from "@/data/aboutme";
 import { vehicles } from "@/data/vehicles";
 import { art, drive, whileSeen } from "@/lib/traffic";
+import { Cities } from "./cities";
 import styles from "./contact.module.css";
 
 type Status = "idle" | "sending" | "sent" | "failed";
@@ -133,6 +134,7 @@ export function Contact() {
         )}
       </div>
       <div className={styles.line} aria-hidden="true">
+        <Cities />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img ref={vehicle} src={art(FIRST)} data-kind="train" alt="" draggable={false} />
       </div>

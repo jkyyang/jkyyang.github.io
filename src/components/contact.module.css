@@ -182,6 +182,8 @@
 
 /* The line, with the land under it. A plane climbs away behind the form. */
 .line {
+  --city: clamp(168px, 25svh, 228px);
+
   position: relative;
   z-index: -1;
   height: 116px;
@@ -189,7 +191,7 @@
   overflow-x: clip;
 }
 
-.line img {
+.line > img {
   position: absolute;
   right: 8%;
   max-width: none;
@@ -199,17 +201,17 @@
   will-change: transform;
 }
 
-.line img[data-held] {
+.line > img[data-held] {
   cursor: grabbing;
 }
 
-.line img[data-kind="train"] {
+.line > img[data-kind="train"] {
   bottom: -12px;
   width: auto;
   height: 88px;
 }
 
-.line img[data-kind="plane"] {
+.line > img[data-kind="plane"] {
   bottom: 12px;
   width: min(80%, 400px);
 }
@@ -232,7 +234,7 @@
     grid-auto-rows: clamp(44px, 6.4svh, 72px);
   }
 
-  .line img {
+  .line > img {
     right: 36%;
   }
 }
