@@ -9,8 +9,14 @@ import styles from "./contact.module.css";
 
 type Status = "idle" | "sending" | "sent" | "failed";
 
-/** The whole fleet, planes over trains. */
-const fleet = [...vehicles].sort((a, b) => a.kind.localeCompare(b.kind));
+/** The whole fleet by where it runs, trains before planes. */
+const fleet = [
+  { place: "Canada", ids: ["via", "go", "ttc", "northlander", "rocky", "aircanada", "westjet", "porter"] },
+  { place: "United States", ids: ["amtrak", "acela", "brightline", "united", "delta", "american", "alaska", "southwest"] },
+  { place: "Asia", ids: ["ana", "jal", "korean", "singapore", "cathay", "chinaairlines", "eva", "starlux", "airchina", "sichuan"] },
+  { place: "Freight and private", ids: ["cn", "cpkc", "bnsf", "up", "fedex", "ups", "cargojet", "jet-white", "jet-navy"] },
+];
+const order = fleet.flatMap(({ ids }) => ids);
 const nameOf = (id: string) => vehicles.find((vehicle) => vehicle.id === id)!.name;
 const flies = (id: string) => vehicles.some((vehicle) => vehicle.id === id && vehicle.kind === "plane");
 const FIRST = "via";
@@ -29,7 +35,7 @@ export function Contact() {
     const img = vehicle.current!;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const next = (id: string) => {
-      const following = fleet[(fleet.findIndex((one) => one.id === id) + 1) % fleet.length].id;
+      const following = order[(order.indexOf(id) + 1) % order.length];
       setChosen(following);
       return following;
     };
@@ -118,21 +124,25 @@ export function Contact() {
             {/* Hidden from people. Bots fill it in, and the service then drops the message. */}
             <input name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
             <fieldset className={styles.fleet}>
-              <legend>
-                Send it with <strong>{nameOf(chosen)}</strong>
-              </legend>
-              <div>
-                {fleet.map(({ id, name, kind }) => (
-                  <label key={id} data-kind={kind} title={name}>
-                    <input type="radio" name="vehicle" value={id} aria-label={name} checked={chosen === id} onChange={() => choose(id)} />
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={art(id)} alt="" loading="lazy" draggable={false} />
-                  </label>
-                ))}
-              </div>
+              <legend className="sr-only">Send it with</legend>
+              {fleet.map(({ place, ids }) => (
+                <div key={place} role="group" aria-label={place}>
+                  <h3>{place}</h3>
+                  {ids.map((id) => (
+                    <label key={id} data-kind={flies(id) ? "plane" : "train"}>
+                      <input type="radio" name="vehicle" value={id} checked={chosen === id} onChange={() => choose(id)} />
+                      <span>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={art(id)} alt="" loading="lazy" draggable={false} />
+                      </span>
+                      {nameOf(id)}
+                    </label>
+                  ))}
+                </div>
+              ))}
             </fieldset>
             <div className={styles.send}>
-              <button disabled={status === "sending"}>{status === "sending" ? "Sending…" : "Send message"}</button>
+              <button disabled={status === "sending"}>{status === "sending" ? "Sending…" : `Send with ${nameOf(chosen)}`}</button>
               <p role="status">{status === "failed" && "Your message wasn't sent. Try again, or email me directly."}</p>
             </div>
           </form>

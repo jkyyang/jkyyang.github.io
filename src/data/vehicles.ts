@@ -37,8 +37,8 @@ export const vehicles = [
   { id: "fedex", name: "FedEx", kind: "plane", role: "freight", speed: 890, perKm: 0.28, body: "#ffffff", nose: "#4d148c", line: "#ffffff" },
   { id: "ups", name: "UPS", kind: "plane", role: "freight", speed: 861, perKm: 0.23, body: "#ffffff", nose: "#4a2511", line: "#ffffff" },
   { id: "cargojet", name: "Cargojet", kind: "plane", role: "freight", speed: 848, perKm: 0.18, body: "#ffffff", nose: "#1b1b1f", line: "#ffffff" },
-  { id: "jet-white", name: "Private jet", kind: "plane", role: "private", speed: 901, perKm: 0.75, body: "#ffffff", nose: "#17243f", line: "#ffffff" },
-  { id: "jet-navy", name: "Private jet", kind: "plane", role: "private", speed: 784, perKm: 0.55, body: "#1c2c52", nose: "#c9d0da", line: "#ffffff" },
+  { id: "jet-white", name: "Gulfstream G650", kind: "plane", role: "private", speed: 901, perKm: 0.75, body: "#ffffff", nose: "#17243f", line: "#ffffff" },
+  { id: "jet-navy", name: "Gulfstream G550", kind: "plane", role: "private", speed: 850, perKm: 0.55, body: "#1c2c52", nose: "#c9d0da", line: "#ffffff" },
 ] as const;
 
 export type Vehicle = (typeof vehicles)[number];

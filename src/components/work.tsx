@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Item } from "@/data/item";
 import { projects } from "@/data/portfolio";
 import { publications } from "@/data/publication";
+import { Cities } from "./cities";
 import styles from "./work.module.css";
 
 const groups = [
@@ -123,6 +124,7 @@ export function Work() {
 
   return (
     <div data-screen className={styles.work}>
+      <Cities />
       <p className={styles.arrows}>
         <button type="button" aria-label="Previous" disabled={ends.start} onClick={() => step(-1)}>
           <Arrow />

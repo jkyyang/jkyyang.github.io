@@ -68,6 +68,12 @@ function inspect() {
       if (!el.hasAttribute("alt")) say("picture", el, "has no alt");
     }
 
+    // A list that scrolls sideways may go on past the window.
+    const slides = (node) => {
+      for (let box = node.parentElement; box && box !== document.body; box = box.parentElement)
+        if (/auto|scroll/.test(getComputedStyle(box).overflowX) && box.scrollWidth > box.clientWidth) return true;
+      return false;
+    };
     const own = [...el.childNodes].filter((node) => node.nodeType === 3 && node.data.trim());
     if (!own.length || el.closest("[aria-hidden=true], .sr-only")) continue;
     const size = parseFloat(css.fontSize);
@@ -85,7 +91,7 @@ function inspect() {
       const range = document.createRange();
       range.selectNodeContents(node);
       for (const rect of range.getClientRects()) {
-        if (!el.closest("[data-rail], [data-long]") && (rect.left < -1 || rect.right > innerWidth + 1)) say("cut off", el, "runs past the side of the window");
+        if (!el.closest("[data-long]") && !slides(el) && (rect.left < -1 || rect.right > innerWidth + 1)) say("cut off", el, "runs past the side of the window");
         words.push({ el, rect });
       }
     }
@@ -316,6 +322,12 @@ async function main() {
 
     if (process.argv.includes("--self-test")) {
       let missed = 0;
+      const cars = await open(1440, 900, true);
+      await cars.run(`{const draw=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(image,x,y){draw.call(this,image,x-200,y)}}`);
+      const cut = (await cars.run(`(${whole})(["cn.svg"])`)).length > 0;
+      if (!cut) missed++;
+      console.log(`${cut ? "caught" : "MISSED"}  cut vehicle`);
+      await cars.close();
       for (const [rule, fault, phone] of FAULTS) {
         const moving = rule === "fill";
         const tab = await open(...(phone ? [390, 844] : [1440, 900]), moving);

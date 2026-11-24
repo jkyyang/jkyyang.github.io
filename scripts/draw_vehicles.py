@@ -909,10 +909,10 @@ JET_FIN = "M392 131C366 129 350 124 340 114L290 50Q286 44 278 44H242Q236 44 238 
 JET_WING = "M694 183C650 172 556 168 466 157L448 158C462 172 478 186 494 200C560 205 640 201 694 183z"
 
 
-def private_jet(name, body, stripe, second, window_rim, engine):
-    """A long-range business jet: T-tail, engines on the rear fuselage, eight big oval windows. About 60% of an airliner's length."""
-    windows_ = "".join(f'<ellipse cx="{x}" cy="151" rx="9" ry="7.5"/>' for x in range(492, 750, 34))
-    shines = "".join(f"M{x - 6} 148q3-3.500 8-3.500" for x in range(492, 750, 34))
+def private_jet(name, windows, body, stripe, second, window_rim, engine):
+    """A long-range business jet: T-tail, engines on the rear fuselage, big oval windows. About 60% of an airliner's length."""
+    windows_ = "".join(f'<ellipse cx="{x}" cy="151" rx="9" ry="7.5"/>' for x in windows)
+    shines = "".join(f"M{x - 6} 148q3-3.500 8-3.500" for x in windows)
     cockpit = "M797 142L817 141 839 154.500Q840 157 836 157L801 155z"
     far_tail = path("M284 52L226 66Q219 68 223 70L262 62 300 58z", "#7c8794")
     near_tail = "M318 50L214 27Q203 25 197 28L252 55Q290 60 318 50z"
@@ -940,9 +940,9 @@ def private_jet(name, body, stripe, second, window_rim, engine):
               + path("M468 157.500C452 154 442 142 435 121L427 120C429 140 436 152 448 159z", stripe), y=15))
 
 
-# White with a slim navy line, and midnight blue with a silver line.
-private_jet("jet-white", WHITE, "#1b2c54", "#9aa8b8", "#56667a", "#e8ecf1")
-private_jet("jet-navy", "#17213f", "#c9d2dc", "#7f8da3", "#c9d2dc", "#17213f")
+# A Gulfstream G650, white with a slim navy line, and a G550, midnight blue with a silver line. They have eight and seven windows a side.
+private_jet("jet-white", range(492, 750, 34), WHITE, "#1b2c54", "#9aa8b8", "#56667a", "#e8ecf1")
+private_jet("jet-navy", range(504, 750, 38), "#17213f", "#c9d2dc", "#7f8da3", "#c9d2dc", "#17213f")
 
 
 # ---------------------------------------------------------------- scenery: tiles that repeat every 1600 units

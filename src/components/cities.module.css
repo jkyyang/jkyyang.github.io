@@ -1,7 +1,9 @@
-/* Stands on the bottom of its parent, which sets the height with --city. */
+/* Stands on the bottom of its parent, which sets the height with --city. On white, --fade makes it pale. */
 .cities {
   position: absolute;
+  z-index: -1;
   inset: auto 0 0;
+  opacity: var(--fade, 1);
   height: var(--city);
   overflow: hidden;
   pointer-events: none;

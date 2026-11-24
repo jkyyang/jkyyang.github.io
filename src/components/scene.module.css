@@ -2,6 +2,7 @@
   --city: clamp(240px, 48svh, 432px);
 
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   border-bottom: 96px solid #2b7a52;
   background: #0f5bd0;

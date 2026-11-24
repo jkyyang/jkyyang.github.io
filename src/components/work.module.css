@@ -2,7 +2,11 @@
   --side: clamp(20px, 4vw, 80px);
   --card: clamp(280px, 31vw, 640px);
   --gap: 4px;
+  --city: clamp(96px, 64svh - 336px, 280px);
+  --fade: 0.16;
+
   position: relative;
+  isolation: isolate;
   display: flex;
   min-height: calc(100svh - var(--bar));
   flex-direction: column;
