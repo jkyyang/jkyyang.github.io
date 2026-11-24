@@ -15,14 +15,13 @@ export const aboutMe = {
     ],
     [{ text: "I build the whole line." }],
   ],
-  /** The skills are those on the résumé. Jobs and degrees are on the timeline, so not here. */
+  /** The stops of the slogan, each with tools from the jobs and papers on the résumé. The colours are the slogan's. */
   facts: [
-    { label: "Looking for", text: "Full-time software, data or AI engineering, from May 2027" },
-    { label: "Languages", text: "Python, TypeScript, JavaScript, SQL, Java, C++, Go" },
-    { label: "Web and IoT", text: "React, Node.js, FastAPI, Django, ESP32, MQTT" },
-    { label: "Data", text: "PostgreSQL, Azure SQL, Databricks, Snowflake, Power BI" },
-    { label: "Cloud", text: "AWS, Azure, Docker, Kubernetes, Terraform" },
-    { label: "AI", text: "LLM agents, LLM evaluation, RAG, MCP servers, PyTorch" },
+    { label: "Sensor", text: "ESP32 firmware, MQTT, PyTorch", style: "text-land" },
+    { label: "Cloud", text: "Python, SQL, PostgreSQL, Azure, AWS, Docker", style: "text-sky" },
+    { label: "Screen", text: "TypeScript, React, Next.js" },
+    { label: "AI", text: "LLM agents, LLM evaluation, Claude API, Azure OpenAI" },
+    { label: "Next stop", text: "Full-time software, data or AI role, from May 2027" },
     { label: "Home", text: "Mississauga, Ontario" },
   ],
   email: "jackyyang320@gmail.com",

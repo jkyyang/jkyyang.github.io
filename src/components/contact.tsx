@@ -14,6 +14,7 @@ const fleet = [...vehicles].sort((a, b) => a.kind.localeCompare(b.kind));
 const nameOf = (id: string) => vehicles.find((vehicle) => vehicle.id === id)!.name;
 const flies = (id: string) => vehicles.some((vehicle) => vehicle.id === id && vehicle.kind === "plane");
 const FIRST = "via";
+const linkedin = aboutMe.links.find(({ icon }) => icon === "linkedin")!.url;
 
 /** A private message, sent off with a train or plane of the visitor's choice. `npm run read` in the homepage-scores project shows it. */
 export function Contact() {
@@ -81,8 +82,12 @@ export function Contact() {
     <>
       <div className={`page ${styles.top}`}>
         <div className={styles.title}>
-          <h2>Contact</h2>
-          <a href={`mailto:${aboutMe.email}`}>{aboutMe.email}</a>
+          <h2>Write to me, by train or plane</h2>
+          <p>About a job, a project, a paper, or just trains.</p>
+          <p>
+            <a href={`mailto:${aboutMe.email}`}>{aboutMe.email}</a>
+            <a href={linkedin}>LinkedIn</a>
+          </p>
         </div>
         {status === "sent" ? (
           <div className={styles.thanks}>

@@ -38,9 +38,9 @@ export function Resume() {
             ))}
           </p>
           <dl className={styles.facts}>
-            {aboutMe.facts.map(({ label, text }) => (
+            {aboutMe.facts.map(({ label, text, style }: { label: string; text: string; style?: string }) => (
               <div key={label}>
-                <dt>{label}</dt>
+                <dt className={style}>{label}</dt>
                 <dd>{text}</dd>
               </div>
             ))}
