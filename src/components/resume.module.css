@@ -16,6 +16,8 @@
 }
 
 .about {
+  position: relative;
+  isolation: isolate;
   display: grid;
 }
 

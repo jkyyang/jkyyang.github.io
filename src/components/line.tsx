@@ -4,13 +4,13 @@ import { useEffect, useRef } from "react";
 import { tada } from "@/lib/tada";
 import styles from "./line.module.css";
 
-/** In the order of the page. Projects and Papers share a screen, side by side. */
+/** In the order of the page. Projects and Publications share a screen, side by side. A phone has room only for the short names. */
 const stations = [
   { label: "Game", id: "game" },
-  { label: "Jack Yang", id: "about" },
+  { label: "Jack Yang", short: "Jack", id: "about" },
   { label: "Experience", id: "experience" },
   { label: "Projects", id: "projects" },
-  { label: "Papers", id: "papers" },
+  { label: "Publications", short: "Papers", id: "papers" },
   { label: "Contact", id: "contact" },
 ];
 
@@ -36,7 +36,7 @@ export function Line() {
       frame = 0;
       const y = window.scrollY;
       const side = Math.min(1, rail.scrollLeft / slide);
-      // How far along the line, in stations. The rail's own place counts between Projects and Papers.
+      // How far along the line, in stations. The rail's own place counts between Projects and Publications.
       const at = [0, 1, 2, 3 + side, 5];
       let i = 0;
       while (i < 3 && y >= tops[i + 1]) i++;
@@ -146,15 +146,10 @@ export function Line() {
 
   return (
     <nav ref={nav} className={styles.line} aria-label="Page">
-      {stations.map(({ label, id }) => (
+      {stations.map(({ label, short = label, id }) => (
         <a key={id} href={`#${id}`}>
-          {id === "about" ? (
-            <span>
-              Jack<span className={styles.long}>&nbsp;Yang</span>
-            </span>
-          ) : (
-            label
-          )}
+          <span className={styles.long}>{label}</span>
+          <span className={styles.short}>{short}</span>
         </a>
       ))}
       <span data-train className={styles.train} aria-hidden="true">

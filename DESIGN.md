@@ -6,7 +6,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 
 - Two modules: the **game**, and the **résumé** below it. A visit opens on the résumé; scrolling up goes the whole way to the game.
 - Once a session the page slips down to show the game, then drops back. Any input ends it. It never plays for links to a section or with reduced motion.
-- Résumé order: who I am, Education with Experience, Projects, Papers, Contact.
+- Résumé order: who I am, Education with Experience, Projects, Publications, Contact.
 - The page moves one screen at a time and holds at each: game, about, education with experience, projects with papers, contact. A part taller than the window scrolls freely inside. Nothing is cut off or scrolls sideways.
 - Education comes before experience, and on a computer both are on one screen.
 - Check at 1215×756, 1440×900, 1920×1000, 2560×1300, 1024×768, 820×1180, 390×844 and 390×664.
@@ -45,10 +45,11 @@ The one place for this site's rules. Read it before changing how anything looks,
 - On a phone or tablet the rail and its train run down the right edge with everything right-aligned beside them, oldest to newest, and the train only moves forward.
 - Every job and degree has the same lines in the same order: title, team or lab, company or school, city, dates, advisor or manager with a link, keywords. A line with nothing to say is left out.
 - The timeline's tracks carry years but no names: each one leads to its crest.
+- About is one landscape: pale under the text, in full colour to the right of a line. The line can be pulled and springs back. Pulled to the left the landscape covers the text, "Tada!" lands and the game opens.
 - The bar's train can be pulled to any station and the page follows. Pulled to the first one, pixels burst out, "Tada!" lands and the game opens. A click on Game opens it quietly.
 - The skills follow the stops of the slogan (sensor, cloud, screen, AI). Only tools used in a job or a paper on the résumé.
 - Contact opens with a sentence in Jack's own voice and says what to write about.
-- Behind the trains, skylines of the places in the résumé drift by: Toronto, Mississauga, Chengdu, Singapore, Vancouver, Hamilton. Three flat blues and a few pale details, drawn by `scripts/draw_skylines.py`. The train stays the brightest thing. Under Projects and Papers the same skyline stands faded on white.
+- Behind the trains, skylines of the places in the résumé drift by: Toronto, Mississauga, Chengdu, Singapore, Vancouver, Hamilton. Three flat blues and a few pale details, drawn by `scripts/draw_skylines.py`. The train stays the brightest thing. Under Projects and Publications the same skyline stands faded on white.
 - Contact has the form on the left and an index of the whole fleet on the right: a column for each place (Canada, United States, Asia, freight and private), a picture and a name on each line. The visitor picks the one that takes the message. It waits on the line at the bottom and leaves when the message is sent, and a thank-you takes the place of the form. Private jets carry their real model names. The chosen one has a white line around its own shape, never a filled box.
 - The timeline is a fifth longer than a wide window. The window follows the trains to today, then the line can be pulled back and forth, and a little way into the years ahead. A train can be tugged and springs back, and a click on the line or a crest sends the train there, with the solid colour of the track always ending at its front, where the crest hops. Work runs on past today, off the page.
 - About lists skills from the résumé, not the job or degree, which the next screen shows. Beside it trains and planes come, wait and leave in turn. They can be tugged and spring back, and a click sends them off.

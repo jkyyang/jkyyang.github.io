@@ -9,7 +9,7 @@ import styles from "./work.module.css";
 
 const groups = [
   { id: "projects", title: "Projects", items: projects },
-  { id: "papers", title: "Papers", items: publications },
+  { id: "papers", title: "Publications", items: publications },
 ];
 
 /** Projects and papers on one screen, as cards that slide sideways like the cars of a train. */

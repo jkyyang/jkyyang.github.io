@@ -230,6 +230,45 @@ async function whole(names) {
 
 /** One planted fault for each rule: [rule, code that plants it]. */
 const H1 = 'document.querySelector("h1")';
+/** What the page may cost. Sizes are in KB before compression. A slow build machine can't judge frames, so those count only elsewhere. */
+const LIMITS = { busy: 0.5, frames: 50, scripts: 700, pictures: 1800, elements: 2000 };
+
+/** Animations that run where nobody sees them. */
+function unseen() {
+  return document
+    .getAnimations()
+    .filter(({ playState, effect }) => playState === "running" && effect?.target && effect.getTiming().iterations === Infinity)
+    .map(({ effect }) => effect.target)
+    .filter((el) => {
+      const { top, bottom, left, right } = el.getBoundingClientRect();
+      return bottom <= 0 || top >= innerHeight || right <= 0 || left >= innerWidth;
+    })
+    .map((el) => `speed: ${el.tagName.toLowerCase()}.${el.className || el.parentElement.className} keeps moving off the screen`);
+}
+
+/** Visits every screen and measures how hard the page works while nobody touches it. */
+async function speed({ run, send }, ids = ["game", "about", "experience", "projects", "contact"]) {
+  const found = new Set();
+  const seen = [];
+  const busyTime = async () => (await send("Performance.getMetrics")).metrics.find(({ name }) => name === "TaskDuration").value;
+  await send("Performance.enable");
+  for (const id of ids) {
+    await run(`document.querySelector('nav a[href="#${id}"]').click()`);
+    await wait(1500);
+    for (const line of await run(`(${unseen})()`)) found.add(line);
+    const before = await busyTime();
+    const frames = await run("new Promise((done)=>{let n=0;const from=performance.now();const tick=(now)=>{n++;now-from<1500?requestAnimationFrame(tick):done(Math.round(n*1000/(now-from)))};requestAnimationFrame(tick)})");
+    const busy = ((await busyTime()) - before) / 1.5;
+    seen.push(`${id} ${frames} fps, ${Math.round(busy * 100)}% busy`);
+    if (busy > LIMITS.busy) found.add(`speed: ${id} keeps the page busy, at most ${LIMITS.busy * 100}% of the time`);
+    if (frames < LIMITS.frames && !process.env.CI) found.add(`speed: ${id} draws under ${LIMITS.frames} frames a second`);
+  }
+  const size = await run('(()=>{const all=performance.getEntriesByType("resource"),kb=(test)=>Math.round(all.filter(({name})=>test.test(name)).reduce((sum,{decodedBodySize})=>sum+decodedBodySize,0)/1024);return {scripts:kb(/\\.js/),pictures:kb(/\\.(svg|png|webp|jpe?g)/),elements:document.querySelectorAll("*").length}})()');
+  for (const [name, value] of Object.entries(size)) if (value > LIMITS[name]) found.add(`speed: ${value} of ${name}, at most ${LIMITS[name]}`);
+  seen.push(Object.entries(size).map(([name, value]) => `${name} ${value}`).join(", "));
+  return { found: [...found], seen };
+}
+
 const FAULTS = [
   ["shadow", `${H1}.style.boxShadow="0 0 4px #000"`],
   ["gradient", `${H1}.style.backgroundImage="linear-gradient(#fff,#000)"`],
@@ -316,7 +355,7 @@ async function main() {
         socket.close();
         await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`);
       };
-      return { run, close, errors };
+      return { run, send, close, errors };
     };
     const look = async (tab) => [...(await tab.run(`(${inspect})()`)), ...(await tab.run(`(${steady})()`))];
 
@@ -328,6 +367,17 @@ async function main() {
       if (!cut) missed++;
       console.log(`${cut ? "caught" : "MISSED"}  cut vehicle`);
       await cars.close();
+      for (const [name, fault] of [
+        ["off the screen", '{const el=document.body.appendChild(document.createElement("i"));el.style.cssText="position:fixed;left:-500px";el.animate([{opacity:0},{opacity:1}],{duration:500,iterations:Infinity})}'],
+        ["busy", "setInterval(()=>{const from=performance.now();while(performance.now()-from<80);},100)"],
+      ]) {
+        const tab = await open(1440, 900, true);
+        await tab.run(fault);
+        const caught = (await speed(tab, ["about"])).found.some((line) => line.includes(name));
+        if (!caught) missed++;
+        console.log(`${caught ? "caught" : "MISSED"}  speed, ${name}`);
+        await tab.close();
+      }
       for (const [rule, fault, phone] of FAULTS) {
         const moving = rule === "fill";
         const tab = await open(...(phone ? [390, 844] : [1440, 900]), moving);
@@ -347,6 +397,8 @@ async function main() {
     const vehicles = readdirSync(join(OUT, "art/vehicles")).filter((name) => name.endsWith(".svg"));
     note(await moving.run(`(${whole})(${JSON.stringify(vehicles)})`), "public/art/vehicles");
     note(await moving.run(`(${follows})()`), "1440x900, moving");
+    const { found, seen } = await speed(moving);
+    note(found, "1440x900, moving");
     note(moving.errors, "1440x900, moving");
     await moving.close();
     for (const [width, height] of SIZES) {
@@ -360,6 +412,7 @@ async function main() {
       await tab.close();
     }
     for (const [line, where] of problems) console.log(`${line}\n    at ${[...new Set(where)].join(", ")}`);
+    console.log(seen.join("\n"));
     console.log(problems.size ? `\n${problems.size} design problems` : `No design problems at ${SIZES.length} sizes`);
     return problems.size;
   } finally {

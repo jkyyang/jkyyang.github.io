@@ -1,11 +1,21 @@
+/* One landscape behind the whole section: pale under the text, in full colour to the right of --edge. */
 .scene {
   --city: clamp(240px, 48svh, 432px);
 
-  position: relative;
-  isolation: isolate;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   overflow: hidden;
   border-bottom: 96px solid #2b7a52;
   background: #0f5bd0;
+  clip-path: inset(0 0 0 var(--edge, 58.333%));
+}
+
+.pale {
+  z-index: -1;
+  background: none;
+  clip-path: none;
+  opacity: 0.16;
 }
 
 .scene > img {
@@ -22,20 +32,78 @@
 
 .plane {
   top: 14%;
-  left: 12%;
-  width: 76%;
+  right: 5%;
+  width: 32%;
 }
 
 .train {
-  right: 8%;
+  right: 3.5%;
   bottom: -8px;
   width: auto;
   max-width: none;
   height: 88px;
 }
 
+/* The line between the two, a track with a station to pull it by. */
+.edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--edge, 58.333%);
+  z-index: 2;
+  display: grid;
+  width: 48px;
+  margin-left: -24px;
+  cursor: ew-resize;
+  place-items: center;
+  touch-action: none;
+}
+
+.edge::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 22px;
+  width: 4px;
+  background: #0e1a30;
+  content: "";
+}
+
+.edge svg {
+  position: relative;
+  width: 48px;
+  fill: #fff;
+  stroke: #0e1a30;
+  stroke-width: 4;
+  transition: scale 0.25s cubic-bezier(0.3, 1.9, 0.5, 1);
+}
+
+.edge path {
+  fill: none;
+}
+
+.edge:hover svg,
+.edge[data-held] svg {
+  scale: 1.2;
+}
+
+/* Far enough: let go now and the game opens. */
+.edge[data-far] svg {
+  fill: #2b7a52;
+  scale: 1.6;
+}
+
+.edge[data-far] path {
+  stroke: #fff;
+}
+
+.edge:focus-visible {
+  outline-offset: -4px;
+}
+
 @media (max-width: 1023.98px) {
-  .scene {
+  .scene,
+  .edge {
     display: none;
   }
 }

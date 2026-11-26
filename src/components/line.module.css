@@ -67,6 +67,10 @@
   outline-offset: -4px;
 }
 
+.short {
+  display: none;
+}
+
 .train {
   position: absolute;
   bottom: 3px;
@@ -132,5 +136,9 @@
 
   .long {
     display: none;
+  }
+
+  .short {
+    display: inline;
   }
 }

@@ -13,8 +13,11 @@
   display: flex;
   width: max-content;
   height: 100%;
-  animation: drift 300s -22s linear infinite;
-  will-change: transform;
+  animation: drift 300s -283s linear infinite paused;
+}
+
+.cities[data-moving] > div {
+  animation-play-state: running;
 }
 
 /* A hair of overlap, so no gap shows between two cities. */
