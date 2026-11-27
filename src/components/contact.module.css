@@ -26,11 +26,27 @@
   column-gap: 32px;
 }
 
-.title a {
+.title a,
+.title button {
   padding-block: 8px;
   font-weight: 600;
 }
 
+/* "Copied" stands in the name's place, so nothing moves. */
+.title button {
+  display: grid;
+  text-align: left;
+}
+
+.title button > span {
+  grid-area: 1 / 1;
+}
+
+.title [data-copied] > span:first-child {
+  visibility: hidden;
+}
+
+.title button:hover,
 .title a:hover {
   color: #0e1a30;
 }

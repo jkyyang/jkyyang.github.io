@@ -47,7 +47,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 - The timeline's tracks carry years but no names: each one leads to its crest.
 - About is one landscape: pale under the text, in full colour to the right of a line. The line can be pulled and springs back. Pulled to the left the landscape covers the text, "Tada!" lands and the game opens.
 - The bar's train can be pulled to any station and the page follows. Pulled to the first one, pixels burst out, "Tada!" lands and the game opens. A click on Game opens it quietly.
-- The skills follow the stops of the slogan (sensor, cloud, screen, AI). Only tools used in a job or a paper on the résumé.
+- The skills are grouped by the kind of job: Software, Data, AI, IoT. Each says what was built, then what it was built with. Only things in a job or a paper on the résumé, never a bare list of tools.
 - Contact opens with a sentence in Jack's own voice and says what to write about.
 - Behind the trains, skylines of the places in the résumé drift by: Toronto, Mississauga, Chengdu, Singapore, Vancouver, Hamilton. Three flat blues and a few pale details, drawn by `scripts/draw_skylines.py`. The train stays the brightest thing. Under Projects and Publications the same skyline stands faded on white.
 - Contact has the form on the left and an index of the whole fleet on the right: a column for each place (Canada, United States, Asia, freight and private), a picture and a name on each line. The visitor picks the one that takes the message. It waits on the line at the bottom and leaves when the message is sent, and a thank-you takes the place of the form. Private jets carry their real model names. The chosen one has a white line around its own shape, never a filled box.

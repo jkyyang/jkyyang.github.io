@@ -26,6 +26,7 @@ const linkedin = aboutMe.links.find(({ icon }) => icon === "linkedin")!.url;
 export function Contact() {
   const [status, setStatus] = useState<Status>("idle");
   const [sender, setSender] = useState({ name: "", email: "" });
+  const [copied, setCopied] = useState(false);
   const [chosen, setChosen] = useState<string>(FIRST);
   const thanks = useRef<HTMLHeadingElement>(null);
   const vehicle = useRef<HTMLImageElement>(null);
@@ -48,6 +49,12 @@ export function Contact() {
       traffic.current = null;
     };
   }, []);
+
+  async function copy() {
+    await navigator.clipboard.writeText(aboutMe.discord);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1600);
+  }
 
   function choose(id: string) {
     setChosen(id);
@@ -93,6 +100,10 @@ export function Contact() {
           <p>
             <a href={`mailto:${aboutMe.email}`}>{aboutMe.email}</a>
             <a href={linkedin}>LinkedIn</a>
+            <button type="button" onClick={copy} aria-label={`Copy my Discord name, ${aboutMe.discord}`} data-copied={copied || undefined}>
+              <span>Discord {aboutMe.discord}</span>
+              <span role="status">{copied && "Copied"}</span>
+            </button>
           </p>
         </div>
         {status === "sent" ? (

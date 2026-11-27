@@ -15,16 +15,17 @@ export const aboutMe = {
     ],
     [{ text: "I build the whole line." }],
   ],
-  /** The stops of the slogan, each with tools from the jobs and papers on the résumé. The colours are the slogan's. */
+  /** By the kind of job: what was built, then what it was built with. All of it is in the jobs and papers on the résumé. */
   facts: [
-    { label: "Sensor", text: "ESP32 firmware, MQTT, PyTorch", style: "text-land" },
-    { label: "Cloud", text: "Python, SQL, PostgreSQL, Azure, AWS, Docker", style: "text-sky" },
-    { label: "Screen", text: "TypeScript, React, Next.js" },
-    { label: "AI", text: "LLM agents, LLM evaluation, Claude API, Azure OpenAI" },
-    { label: "Next stop", text: "Full-time software, data or AI role, from May 2027" },
-    { label: "Home", text: "Mississauga, Ontario" },
+    { label: "Software", text: "Data portal, pipeline monitor, device dashboard", more: "TypeScript, React, Next.js, Node.js, Python, Django" },
+    { label: "Data", text: "Database migration, nightly pipelines, reporting", more: "SQL, Python, PostgreSQL, DB2, Azure Synapse, Power BI", style: "text-sky" },
+    { label: "AI", text: "Agent that repairs failed data loads, tested on real failures", more: "Azure OpenAI, Claude API, LLM evaluation, PyTorch" },
+    { label: "IoT", text: "Camera firmware that sends field data to the cloud", more: "ESP32, MQTT, AWS, Docker", style: "text-land" },
+    { label: "Next stop", text: "Full-time software, data or AI role, from May 2027", more: "Mississauga, Ontario" },
   ],
   email: "jackyyang320@gmail.com",
+  /** Discord has no page to link to, so the name is copied. */
+  discord: "jkyyang",
   links: [
     { label: "GitHub", icon: "github", url: "https://github.com/jkyyang" },
     { label: "LinkedIn", icon: "linkedin", url: "https://www.linkedin.com/in/jkyyang" },
