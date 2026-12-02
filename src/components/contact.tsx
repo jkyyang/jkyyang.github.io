@@ -96,10 +96,11 @@ export function Contact() {
       <div className={`page ${styles.top}`}>
         <div className={styles.title}>
           <h2>Write to me, by train or plane</h2>
-          <p>About a job, a project, a paper, or just trains.</p>
+          <p>About a job, a project, a paper, trains, or Cities: Skylines.</p>
           <p>
             <a href={`mailto:${aboutMe.email}`}>{aboutMe.email}</a>
             <a href={linkedin}>LinkedIn</a>
+            <a href={aboutMe.steam}>Steam</a>
             <button type="button" onClick={copy} aria-label={`Copy my Discord name, ${aboutMe.discord}`} data-copied={copied || undefined}>
               <span>Discord {aboutMe.discord}</span>
               <span role="status">{copied && "Copied"}</span>
