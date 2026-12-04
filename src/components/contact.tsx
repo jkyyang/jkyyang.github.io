@@ -9,7 +9,7 @@ import styles from "./contact.module.css";
 
 type Status = "idle" | "sending" | "sent" | "failed";
 
-/** The whole fleet by where it runs, trains before planes. A phone shows one place at a time, by its short name. */
+/** The whole fleet by where it runs, trains before planes. One place shows at a time, by its short name. */
 const fleet = [
   { place: "Canada", short: "Canada", ids: ["via", "go", "ttc", "northlander", "rocky", "aircanada", "westjet", "porter"] },
   { place: "United States", short: "US", ids: ["amtrak", "acela", "brightline", "united", "delta", "american", "alaska", "southwest"] },
@@ -21,13 +21,11 @@ const placeOf = (id: string) => fleet.find(({ ids }) => ids.includes(id))!.place
 const nameOf = (id: string) => vehicles.find((vehicle) => vehicle.id === id)!.name;
 const flies = (id: string) => vehicles.some((vehicle) => vehicle.id === id && vehicle.kind === "plane");
 const FIRST = "via";
-const linkedin = aboutMe.links.find(({ icon }) => icon === "linkedin")!.url;
 
 /** A private message, sent off with a train or plane of the visitor's choice. `npm run read` in the homepage-scores project shows it. */
 export function Contact() {
   const [status, setStatus] = useState<Status>("idle");
   const [sender, setSender] = useState({ name: "", email: "" });
-  const [copied, setCopied] = useState(false);
   const [chosen, setChosen] = useState<string>(FIRST);
   const [shown, setShown] = useState(placeOf(FIRST));
   const thanks = useRef<HTMLHeadingElement>(null);
@@ -52,12 +50,6 @@ export function Contact() {
       traffic.current = null;
     };
   }, []);
-
-  async function copy() {
-    await navigator.clipboard.writeText(aboutMe.discord);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
-  }
 
   function choose(id: string) {
     setChosen(id);
@@ -98,24 +90,8 @@ export function Contact() {
     <>
       <div className={`page ${styles.top}`}>
         <div className={styles.title}>
-          <div>
-            <h2>Write to me, by train or plane</h2>
-            <p>About a job, a project, a paper, trains, or Cities: Skylines.</p>
-          </div>
-          <div className={styles.links}>
-            <a href={`mailto:${aboutMe.email}`}>
-              <span>Email</span> <b>{aboutMe.email}</b>
-            </a>
-            <a href={linkedin}>
-              <span>LinkedIn</span> <b>{linkedin.split("/in/")[1].replace("/", "")}</b>
-            </a>
-            <a href={aboutMe.steam.url}>
-              <span>Steam</span> <b>{aboutMe.steam.name}</b>
-            </a>
-            <button type="button" onClick={copy} aria-label={`Copy my Discord name, ${aboutMe.discord}`}>
-              <span role="status">{copied ? "Copied" : "Discord"}</span> <b>{aboutMe.discord}</b>
-            </button>
-          </div>
+          <h2>Write to me, by train or plane</h2>
+          <p>About a job, a project, a paper, trains, or Cities: Skylines.</p>
         </div>
         {status === "sent" ? (
           <div className={styles.thanks}>
@@ -156,7 +132,6 @@ export function Contact() {
               </div>
               {fleet.map(({ place, ids }) => (
                 <div key={place} role="group" aria-label={place} className={styles.place} data-shown={shown === place || undefined}>
-                  <h3>{place}</h3>
                   {ids.map((id) => (
                     <label key={id} data-kind={flies(id) ? "plane" : "train"}>
                       <input type="radio" name="vehicle" value={id} checked={chosen === id} onChange={() => choose(id)} />
@@ -172,7 +147,7 @@ export function Contact() {
             </fieldset>
             <div className={styles.send}>
               <button disabled={status === "sending"}>{status === "sending" ? "Sending…" : `Send with ${nameOf(chosen)}`}</button>
-              <p role="status">{status === "failed" && "Your message wasn't sent. Try again, or email me directly."}</p>
+              <p role="status">{status === "failed" && `Your message wasn't sent. Try again, or write to ${aboutMe.email}.`}</p>
             </div>
           </form>
         )}

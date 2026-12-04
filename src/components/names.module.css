@@ -1,0 +1,11 @@
+.logo {
+  white-space: nowrap;
+}
+
+.logo img {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.3em;
+  vertical-align: -0.2em;
+}

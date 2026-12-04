@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const OUT = new URL("../out", import.meta.url).pathname;
-const SIZES = [[1215, 756], [1440, 900], [1920, 1000], [2560, 1300], [1024, 768], [820, 1180], [390, 844], [390, 664]];
+const SIZES = [[1215, 756], [1440, 900], [1288, 700], [1142, 720], [1920, 1000], [2560, 1300], [1024, 768], [820, 1180], [390, 844], [390, 664]];
 const CHROME = [process.env.CHROME, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome"].find((path) => path && existsSync(path));
 const TYPES = { html: "text/html", css: "text/css", js: "text/javascript", svg: "image/svg+xml", json: "application/json", webp: "image/webp", png: "image/png", woff2: "font/woff2" };
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -107,6 +107,14 @@ function inspect() {
     }
   });
   if (document.documentElement.scrollWidth > innerWidth) found.add("sideways: the page scrolls sideways");
+  if (innerWidth >= 1024)
+    for (const screen of document.querySelectorAll("[data-screen]")) {
+      const { height } = screen.getBoundingClientRect();
+      const room = innerHeight - parseFloat(getComputedStyle(screen).scrollMarginTop);
+      // The timeline runs down the page until the window is wide enough for it.
+      if (screen.id === "experience" && innerWidth < 1100) continue;
+      if (height > room + 8) found.add(`too tall: ${screen.id || "work"} needs ${Math.round(height)}px and has ${Math.round(room)}px`);
+    }
 
   const controls = all.filter((el) => el.matches("a[href], button, input, textarea") && !el.closest(".map"));
   for (const el of controls) {
@@ -279,6 +287,7 @@ const FAULTS = [
   ["small text", `${H1}.style.fontSize="11px"`],
   ["font", `${H1}.style.fontFamily="Georgia"`],
   ["contrast", `${H1}.style.color="#c3d6f3"`],
+  ["too tall", `document.querySelector("#about dl").style.marginTop="500px"`],
   ["cut off", `Object.assign(${H1}.style,{width:"40px",overflow:"hidden",whiteSpace:"nowrap"})`],
   ["overlap", `${H1}.style.transform="translateY(60px)"`],
   ["sideways", `${H1}.style.width="4000px"`],

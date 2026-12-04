@@ -7,9 +7,19 @@
   inset: 0;
   z-index: 1;
   overflow: hidden;
-  border-bottom: 96px solid #2b7a52;
+  border-bottom: 28px solid #2b7a52;
   background: #0f5bd0;
   clip-path: inset(0 0 0 var(--edge, 58.333%));
+}
+
+/* The track the trains run on, over a strip of land. */
+.scene::after {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: 12px;
+  background: url("/art/track.svg");
+  content: "";
 }
 
 .pale {
@@ -40,7 +50,7 @@
 
 .train {
   right: 3.5%;
-  bottom: -8px;
+  bottom: 0;
   width: auto;
   max-width: none;
   height: 88px;

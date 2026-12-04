@@ -27,14 +27,14 @@ export const aboutMe = {
     { label: "Off duty", text: "Cities: Skylines, Cities: Skylines II and other city builders" },
   ],
   email: "jackyyang320@gmail.com",
-  /** Discord has no page to link to, so the name is copied. */
   discord: "jkyyang",
   /** The sign on the first screen, the loudest thing there after the name. */
   seeking: { what: "Seeking new grad roles", detail: "Software, data and AI, from April 2027" },
-  steam: { name: "jkeeey", url: "https://steamcommunity.com/profiles/76561198835196488" },
   links: [
-    { label: "GitHub", icon: "github", url: "https://github.com/jkyyang" },
+    { label: "Email", icon: "mail", url: "mailto:jackyyang320@gmail.com" },
     { label: "LinkedIn", icon: "linkedin", url: "https://www.linkedin.com/in/jkyyang" },
+    { label: "GitHub", icon: "github", url: "https://github.com/jkyyang" },
     { label: "Google Scholar", icon: "scholar", url: "https://scholar.google.ca/citations?user=KqMkTxcAAAAJ" },
+    { label: "Steam", icon: "steam", url: "https://steamcommunity.com/profiles/76561198835196488" },
   ],
 };

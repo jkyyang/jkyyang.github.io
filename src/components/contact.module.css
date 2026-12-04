@@ -1,4 +1,4 @@
-/* The form on the left, the whole fleet on the right, and the chosen vehicle waiting on the line below. */
+/* The form on the left, the fleet on the right, and the chosen vehicle waiting on the line below. */
 .top {
   display: flex;
   flex: 1;
@@ -8,8 +8,6 @@
 }
 
 .title {
-  display: grid;
-  gap: 12px;
   font-size: 18px;
   line-height: 1.4;
   text-wrap: balance;
@@ -19,26 +17,6 @@
   font-size: clamp(1.75rem, 3vw, 3.25rem);
   font-weight: 600;
   line-height: 1.2;
-}
-
-/* Each is the same two lines: where, and the name there. */
-.links {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px 16px;
-}
-
-.links > * {
-  display: grid;
-  text-align: left;
-}
-
-.links b {
-  font-weight: 600;
-}
-
-.links > :hover {
-  color: #0e1a30;
 }
 
 .form {
@@ -124,7 +102,7 @@
   line-height: 1.2;
 }
 
-/* An index of the fleet: a column for each place, a line for each vehicle. On a phone one place shows at a time. */
+/* An index of the fleet: a tile for each place, and the vehicles of the chosen one. */
 .fleet {
   min-width: 0;
   grid-area: fleet;
@@ -160,10 +138,6 @@
 
 .place[data-shown] {
   display: grid;
-}
-
-.fleet h3 {
-  display: none;
 }
 
 .fleet label {
@@ -217,22 +191,11 @@
   transform: translateX(4px);
 }
 
-/* A white line around the vehicle's own shape, with a hair of sky between them so that it shows around a white plane too. */
-.fleet label:has(:checked) img {
+/* A white line around the vehicle's own shape, closed at the end of a train too, where the picture stops. A hair of sky between them
+   makes it show around a white plane. */
+.fleet label:has(:checked) > span {
   filter: drop-shadow(1.5px 0 #0f5bd0) drop-shadow(-1.5px 0 #0f5bd0) drop-shadow(0 1.5px #0f5bd0) drop-shadow(0 -1.5px #0f5bd0)
     drop-shadow(1.5px 0 #fff) drop-shadow(-1.5px 0 #fff) drop-shadow(0 1.5px #fff) drop-shadow(0 -1.5px #fff);
-}
-
-/* On a phone the line closes around the end of a train too, where the picture stops. */
-@media (max-width: 1023.98px) {
-  .fleet label:has(:checked) img {
-    filter: none;
-  }
-
-  .fleet label:has(:checked) > span {
-    filter: drop-shadow(1.5px 0 #0f5bd0) drop-shadow(-1.5px 0 #0f5bd0) drop-shadow(0 1.5px #0f5bd0) drop-shadow(0 -1.5px #0f5bd0)
-      drop-shadow(1.5px 0 #fff) drop-shadow(-1.5px 0 #fff) drop-shadow(0 1.5px #fff) drop-shadow(0 -1.5px #fff);
-  }
 }
 
 @media (max-width: 379.98px) {
@@ -264,9 +227,18 @@
 
   position: relative;
   z-index: -1;
-  height: 116px;
-  border-bottom: 4px solid #0e1a30;
+  height: 124px;
   overflow-x: clip;
+}
+
+/* The same track as on the first screen. */
+.line::after {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: 12px;
+  background: url("/art/track.svg");
+  content: "";
 }
 
 .line > img {
@@ -284,61 +256,43 @@
 }
 
 .line > img[data-kind="train"] {
-  bottom: -12px;
+  bottom: 0;
   width: auto;
   height: 88px;
 }
 
 .line > img[data-kind="plane"] {
-  bottom: 12px;
+  bottom: 24px;
   width: min(80%, 400px);
 }
 
 @media (min-width: 1024px) {
-  .title {
-    align-items: end;
-    justify-content: space-between;
-    grid-template-columns: auto auto;
-  }
-
-  .links {
-    gap: clamp(24px, 3vw, 48px);
-    grid-template-columns: repeat(4, auto);
-  }
-
   .form {
     column-gap: 48px;
     grid-template: "name fleet" auto "email fleet" auto "message fleet" 1fr "send fleet" auto / minmax(0, 1fr) minmax(0, 2.6fr);
   }
 
-  .places {
-    display: none;
+  .place {
+    column-gap: 48px;
+    padding-top: 20px;
+    grid-template-rows: repeat(5, clamp(48px, 9svh - 8px, 88px));
   }
 
-  .fleet {
-    display: grid;
-    gap: clamp(8px, 1.4vw, 20px);
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .fleet label {
+    gap: 24px;
+    font-size: 18px;
   }
 
-  .place,
-  .place[data-shown] {
-    position: relative;
-    display: grid;
-    align-content: start;
-    padding-top: 32px;
-    grid-auto-columns: auto;
-    grid-auto-flow: row;
-    grid-auto-rows: clamp(32px, 5.4svh, 56px);
-    grid-template-rows: none;
+  .fleet label > span {
+    width: 168px;
   }
 
-  .fleet h3 {
-    position: absolute;
-    top: 0;
-    display: block;
-    font-size: 16px;
-    font-weight: 600;
+  .fleet [data-kind="plane"] img {
+    width: 156px;
+  }
+
+  .fleet [data-kind="train"] img {
+    height: 40px;
   }
 
   .line > img {
@@ -353,14 +307,8 @@
     padding-block: 16px 0;
   }
 
-  .title {
-    align-items: start;
-  }
-
-  .place,
-  .place[data-shown] {
-    padding-top: 28px;
-    grid-auto-rows: 32px;
+  .place {
+    padding-top: 12px;
   }
 
   .form {

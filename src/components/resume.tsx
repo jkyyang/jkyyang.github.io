@@ -1,7 +1,9 @@
 import { Fragment } from "react";
 import { Contact } from "@/components/contact";
+import { Discord } from "@/components/discord";
 import { Scene } from "@/components/scene";
 import { Line } from "@/components/line";
+import { Names } from "@/components/names";
 import { Timeline } from "@/components/timeline";
 import { Work } from "@/components/work";
 import { aboutMe } from "@/data/aboutme";
@@ -41,7 +43,9 @@ export function Resume() {
             {aboutMe.facts.map(({ label, text, style }: { label: string; text: string; style?: string }) => (
               <div key={label}>
                 <dt className={style}>{label}</dt>
-                <dd>{text}</dd>
+                <dd>
+                  <Names text={text} />
+                </dd>
               </div>
             ))}
           </dl>
@@ -67,6 +71,9 @@ export function Resume() {
                 </a>
               </li>
             ))}
+            <li>
+              <Discord name={aboutMe.discord} />
+            </li>
           </ul>
           </div>
           <Scene />
@@ -80,7 +87,7 @@ export function Resume() {
       {/* Sky above, land below. */}
       <footer id="contact" data-screen className={`${styles.section} isolate flex flex-col bg-sky text-white`}>
         <Contact />
-        <p className="page bg-land py-4 text-[15px]">
+        <p className="page bg-land pb-3 pt-1 text-[15px]">
           © {new Date().getFullYear()} {aboutMe.fullName}. Map drawn from Natural Earth and the North American Rail Network, US Bureau
           of Transportation Statistics.
         </p>

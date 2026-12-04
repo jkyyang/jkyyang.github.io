@@ -136,7 +136,7 @@
 
 .card > img {
   width: 100%;
-  height: min(var(--card) * 0.75, max(200px, 100svh - 484px));
+  height: min(var(--card) * 0.75, max(200px, 100svh - 496px));
   object-fit: cover;
   object-position: left top;
 }
@@ -177,7 +177,7 @@
   font-weight: 500;
 }
 
-.card dd img {
+.card dd > img {
   width: auto;
   height: 28px;
 }
@@ -246,11 +246,11 @@
 /* A low window: less air, so the buttons stay on the screen. */
 @media (min-width: 1024px) and (max-height: 820px) {
   .rail {
-    padding-top: 24px;
+    padding-top: 16px;
   }
 
   .arrows {
-    top: 20px;
+    top: 12px;
   }
 
   .group h2 {

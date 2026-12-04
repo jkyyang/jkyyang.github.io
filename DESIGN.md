@@ -21,7 +21,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 | White | `#ffffff` | Page, order tags |
 
 - Type is Barlow, kept modest: section headings about 32px at 1440 wide, text about 16px. No giant words. Names on the map are small plain white type.
-- Spacing is in steps of 4px. Controls in a row have equal widths, so a word that changes moves nothing. The three profile links are signs of one size, each with its own logo and colour.
+- Spacing is in steps of 4px. Controls in a row have equal widths, so a word that changes moves nothing.
 - `npm run qa` checks the whole site against this file, and a push that fails is not published. `npm run lint` reads the code. `npm run lint:design` opens the built site in Chrome at every size above and checks type, colours, contrast, alignment, gaps, overlaps, cut-off text, tap sizes, and that nothing moves when a button's word changes. A new rule there needs a planted fault in its `--self-test`.
 - Emoji appear once: the greeting beside the name in the résumé.
 - Keep it simple. If something can be left out, leave it out.
@@ -46,18 +46,21 @@ The one place for this site's rules. Read it before changing how anything looks,
 - On a phone or tablet the train runs down the left edge through Education, crosses a yard of parallel tracks to the right edge, turning from green to blue, and runs down through Experience. Text is always left-aligned. In Experience its block stands against the rail on the right. Oldest to newest, and the train only moves forward.
 - Every job and degree has the same lines in the same order: title, team or lab, company or school, city, dates, advisor or manager with a link, keywords. A line with nothing to say is left out.
 - The timeline's tracks carry years but no names: each one leads to its crest.
+- Trains stand on a track with sleepers, over a thin strip of land, the same on About and Contact. Green is never a large empty block.
 - About is one landscape: pale under the text, in full colour to the right of a line. The line can be pulled and springs back. Pulled to the left the landscape covers the text, "Tada!" lands and the game opens.
 - The bar's train can be pulled to any station and the page follows. The game has no station: it opens by scrolling up, or by the line on the first screen, with pixels and "Tada!".
 - What Jack is seeking stands on About as a blue station sign over the links, as wide as they are, and leads to Contact. Nothing else beside the text is blue.
+- A tool, a venue or a way to reach Jack that has a logo shows it before the name, in the brand's own colour, white on blue. Logos are from Simple Icons, listed in `src/components/names.tsx`.
+- Seeking is the only coloured sign on About. Under it stand the six ways to find Jack (Email, LinkedIn, GitHub, Google Scholar, Steam, Discord), all ink and one size, each with its logo. Contact does not repeat them.
+- On a wide window every screen fits the window. The lint measures it.
 - About shows a skill set: Software, Data, AI, Cloud, IoT, a line each, only names of skills on the résumé, strongest first. No sentences about what was built, and no office tools such as Power BI.
-- On a phone the fleet shows one place at a time, chosen by four tiles, with nothing half in view.
 - A figure on white is laid on pale sky and shown whole.
 - A paper shows its authors' own keywords, then the method, the result if there is one, and the venue.
 - The ways to reach Jack stand opposite the heading, each the same two lines: where, and the name there. After sending, the thanks stand in the middle of the sky.
 - A plane that leaves runs level, then pulls up, with its nose along the path. On About its nose waits at 0.618 of the sky.
 - Contact opens with a sentence in Jack's own voice and says what to write about.
 - Behind the trains, skylines of the places in the résumé drift by: Toronto, Mississauga, Chengdu, Singapore, Vancouver, Hamilton. Three flat blues and a few pale details, drawn by `scripts/draw_skylines.py`. The train stays the brightest thing. Under Projects and Publications the same skyline stands faded on white.
-- Contact has the form on the left and an index of the whole fleet on the right: a column for each place (Canada, United States, Asia, freight and private), a picture and a name on each line. The visitor picks the one that takes the message. It waits on the line at the bottom and leaves when the message is sent, and a thank-you takes the place of the form. Private jets carry their real model names. The chosen one has a white line around its own shape, never a filled box.
+- Contact has the form on the left and an index of the fleet on the right: four tiles for the places (Canada, US, Asia, Freight), and under them the vehicles of the chosen place only, two columns of large pictures with names. Never the whole fleet at once, and nothing half in view. The visitor picks the one that takes the message. It waits on the line at the bottom and leaves when the message is sent, and a thank-you takes the place of the form. Private jets carry their real model names. The chosen one has a white line around its own shape, never a filled box.
 - The timeline is a fifth longer than a wide window. The window follows the trains to today, then the line can be pulled back and forth, and a little way into the years ahead. A train can be tugged and springs back, and a click on the line or a crest sends the train there, with the solid colour of the track always ending at its front, where the crest hops. Work runs on past today, off the page.
 - About lists skills from the résumé, not the job or degree, which the next screen shows. Beside it trains and planes come, wait and leave in turn. They can be tugged and spring back, and a click sends them off.
 - The crest or company logo is the larger mark, and the line drawing beside it is smaller.

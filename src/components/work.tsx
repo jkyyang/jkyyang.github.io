@@ -5,6 +5,7 @@ import type { Item } from "@/data/item";
 import { projects } from "@/data/portfolio";
 import { publications } from "@/data/publication";
 import { Cities } from "./cities";
+import { Names } from "./names";
 import styles from "./work.module.css";
 
 const groups = [
@@ -164,7 +165,7 @@ function Card({ item: { when, title, image, facts, links } }: { item: Item }) {
             <dt>{label}</dt>
             <dd>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {logo ? <img src={`/crests/${logo}`} alt={text} /> : text}
+              {logo ? <img src={`/crests/${logo}`} alt={text} /> : <Names text={text} />}
             </dd>
           </div>
         ))}
