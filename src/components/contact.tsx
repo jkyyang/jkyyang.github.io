@@ -9,14 +9,15 @@ import styles from "./contact.module.css";
 
 type Status = "idle" | "sending" | "sent" | "failed";
 
-/** The whole fleet by where it runs, trains before planes. */
+/** The whole fleet by where it runs, trains before planes. A phone shows one place at a time, by its short name. */
 const fleet = [
-  { place: "Canada", ids: ["via", "go", "ttc", "northlander", "rocky", "aircanada", "westjet", "porter"] },
-  { place: "United States", ids: ["amtrak", "acela", "brightline", "united", "delta", "american", "alaska", "southwest"] },
-  { place: "Asia", ids: ["ana", "jal", "korean", "singapore", "cathay", "chinaairlines", "eva", "starlux", "airchina", "sichuan"] },
-  { place: "Freight and private", ids: ["cn", "cpkc", "bnsf", "up", "fedex", "ups", "cargojet", "jet-white", "jet-navy"] },
+  { place: "Canada", short: "Canada", ids: ["via", "go", "ttc", "northlander", "rocky", "aircanada", "westjet", "porter"] },
+  { place: "United States", short: "US", ids: ["amtrak", "acela", "brightline", "united", "delta", "american", "alaska", "southwest"] },
+  { place: "Asia", short: "Asia", ids: ["ana", "jal", "korean", "singapore", "cathay", "chinaairlines", "eva", "starlux", "airchina", "sichuan"] },
+  { place: "Freight and private", short: "Freight", ids: ["cn", "cpkc", "bnsf", "up", "fedex", "ups", "cargojet", "jet-white", "jet-navy"] },
 ];
 const order = fleet.flatMap(({ ids }) => ids);
+const placeOf = (id: string) => fleet.find(({ ids }) => ids.includes(id))!.place;
 const nameOf = (id: string) => vehicles.find((vehicle) => vehicle.id === id)!.name;
 const flies = (id: string) => vehicles.some((vehicle) => vehicle.id === id && vehicle.kind === "plane");
 const FIRST = "via";
@@ -28,6 +29,7 @@ export function Contact() {
   const [sender, setSender] = useState({ name: "", email: "" });
   const [copied, setCopied] = useState(false);
   const [chosen, setChosen] = useState<string>(FIRST);
+  const [shown, setShown] = useState(placeOf(FIRST));
   const thanks = useRef<HTMLHeadingElement>(null);
   const vehicle = useRef<HTMLImageElement>(null);
   const traffic = useRef<ReturnType<typeof drive>>(null);
@@ -38,6 +40,7 @@ export function Contact() {
     const next = (id: string) => {
       const following = order[(order.indexOf(id) + 1) % order.length];
       setChosen(following);
+      setShown(placeOf(following));
       return following;
     };
     const run = drive(img, { first: FIRST, next, flies, wait: Infinity });
@@ -95,17 +98,24 @@ export function Contact() {
     <>
       <div className={`page ${styles.top}`}>
         <div className={styles.title}>
-          <h2>Write to me, by train or plane</h2>
-          <p>About a job, a project, a paper, trains, or Cities: Skylines.</p>
-          <p>
-            <a href={`mailto:${aboutMe.email}`}>{aboutMe.email}</a>
-            <a href={linkedin}>LinkedIn</a>
-            <a href={aboutMe.steam}>Steam</a>
-            <button type="button" onClick={copy} aria-label={`Copy my Discord name, ${aboutMe.discord}`} data-copied={copied || undefined}>
-              <span>Discord {aboutMe.discord}</span>
-              <span role="status">{copied && "Copied"}</span>
+          <div>
+            <h2>Write to me, by train or plane</h2>
+            <p>About a job, a project, a paper, trains, or Cities: Skylines.</p>
+          </div>
+          <div className={styles.links}>
+            <a href={`mailto:${aboutMe.email}`}>
+              <span>Email</span> <b>{aboutMe.email}</b>
+            </a>
+            <a href={linkedin}>
+              <span>LinkedIn</span> <b>{linkedin.split("/in/")[1].replace("/", "")}</b>
+            </a>
+            <a href={aboutMe.steam.url}>
+              <span>Steam</span> <b>{aboutMe.steam.name}</b>
+            </a>
+            <button type="button" onClick={copy} aria-label={`Copy my Discord name, ${aboutMe.discord}`}>
+              <span role="status">{copied ? "Copied" : "Discord"}</span> <b>{aboutMe.discord}</b>
             </button>
-          </p>
+          </div>
         </div>
         {status === "sent" ? (
           <div className={styles.thanks}>
@@ -137,8 +147,15 @@ export function Contact() {
             <input name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
             <fieldset className={styles.fleet}>
               <legend className="sr-only">Send it with</legend>
+              <div className={styles.places}>
+                {fleet.map(({ place, short }) => (
+                  <button key={place} type="button" aria-label={place} aria-pressed={shown === place} onClick={() => setShown(place)}>
+                    {short}
+                  </button>
+                ))}
+              </div>
               {fleet.map(({ place, ids }) => (
-                <div key={place} role="group" aria-label={place}>
+                <div key={place} role="group" aria-label={place} className={styles.place} data-shown={shown === place || undefined}>
                   <h3>{place}</h3>
                   {ids.map((id) => (
                     <label key={id} data-kind={flies(id) ? "plane" : "train"}>

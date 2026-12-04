@@ -11,8 +11,7 @@ export const education: Entry[] = [
     advisor: { name: "Prof. Irene Ye Yuan", url: "https://www.eng.mcmaster.ca/cas/faculty/dr-irene-ye-yuan/" },
     city: "Hamilton, Ontario",
     keywords: [
-      { label: "Project", words: ["Human-computer interaction", "Creative teamwork", "Podcast creation"] },
-      { label: "Tasks", words: ["HCI research"] },
+      { label: "Research", words: ["Human-computer interaction", "How people make podcasts together"] },
     ],
   },
   {
@@ -23,9 +22,8 @@ export const education: Entry[] = [
     crest: "sichuan.webp",
     city: "Chengdu, Sichuan",
     keywords: [
-      { label: "2019–21", words: ["Mechanical engineering", "3D modelling", "Circuits and electronics"] },
-      { label: "Project", words: ["ReflexGest", "Hand gesture recognition", "Visible light sensing"] },
-      { label: "Tasks", words: ["IoT sensing", "Machine learning", "Embedded hardware"] },
+      { label: "Studied", words: ["Mechanical engineering", "3D modelling", "Electronics", "Computer science"] },
+      { label: "Research", words: ["Hand gesture recognition from visible light"] },
     ],
   },
 ];

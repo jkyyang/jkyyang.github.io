@@ -4,30 +4,34 @@ export const service = "https://homepage-scores.vercel.app";
 export const aboutMe = {
   name: "Jack Yang",
   fullName: "Jiaqi (Jack) Yang",
-  /** Two clauses. A line can break between them. */
+  /** Three clauses. A line can break between them. */
   slogan: [
     [
-      { text: "From " },
+      { text: "From IoT " },
       { text: "sensor", style: "text-land" },
       { text: " to " },
       { text: "cloud", style: "text-sky" },
-      { text: " to screen," },
+      { text: " to full-stack app," },
     ],
+    [{ text: "from data to fine-tuned model," }],
     [{ text: "I build the whole line." }],
   ],
-  /** By the kind of job: what was built, then what it was built with. All of it is in the jobs and papers on the résumé. */
+  /** The skill set, by the kind of job, strongest first. Only names of skills on the résumé: what was built is on the next screens. */
   facts: [
-    { label: "Software", text: "Data portal, pipeline monitor, device dashboard", more: "TypeScript, React, Next.js, Node.js, Python, Django" },
-    { label: "Data", text: "Database migration, nightly pipelines, reporting", more: "SQL, Python, PostgreSQL, DB2, Azure Synapse, Power BI", style: "text-sky" },
-    { label: "AI", text: "Agent that repairs failed data loads, tested on real failures", more: "Azure OpenAI, Claude API, LLM evaluation, PyTorch" },
-    { label: "IoT", text: "Camera firmware that sends field data to the cloud", more: "ESP32, MQTT, AWS, Docker", style: "text-land" },
-    { label: "Next stop", text: "Full-time software, data or AI role, from May 2027", more: "Mississauga, Ontario" },
+    { label: "Software", text: "TypeScript, Python, Java, C++, Go, React, Next.js, Node.js" },
+    { label: "Data", text: "SQL, PostgreSQL, Spark, Databricks, Snowflake, ETL, Data analysis" },
+    { label: "AI", text: "PyTorch, CUDA, Pre-training, LoRA fine-tuning, Evaluation, LLM agents" },
+    { label: "Cloud", text: "Azure, AWS, Docker, Kubernetes, Terraform, CI/CD", style: "text-sky" },
+    { label: "IoT", text: "Embedded systems, On-device machine learning, ESP32, MQTT, AWS IoT", style: "text-land" },
+    { label: "Home", text: "Mississauga, Ontario" },
     { label: "Off duty", text: "Cities: Skylines, Cities: Skylines II and other city builders" },
   ],
   email: "jackyyang320@gmail.com",
   /** Discord has no page to link to, so the name is copied. */
   discord: "jkyyang",
-  steam: "https://steamcommunity.com/profiles/76561198835196488",
+  /** The sign on the first screen, the loudest thing there after the name. */
+  seeking: { what: "Seeking new grad roles", detail: "Software, data and AI, from April 2027" },
+  steam: { name: "jkeeey", url: "https://steamcommunity.com/profiles/76561198835196488" },
   links: [
     { label: "GitHub", icon: "github", url: "https://github.com/jkyyang" },
     { label: "LinkedIn", icon: "linkedin", url: "https://www.linkedin.com/in/jkyyang" },

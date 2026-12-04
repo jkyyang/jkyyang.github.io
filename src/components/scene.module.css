@@ -1,6 +1,7 @@
 /* One landscape behind the whole section: pale under the text, in full colour to the right of --edge. */
 .scene {
   --city: clamp(240px, 48svh, 432px);
+  --edge-home: 58.333%;
 
   position: absolute;
   inset: 0;
@@ -32,8 +33,9 @@
 
 .plane {
   top: 14%;
-  right: 5%;
-  width: 32%;
+  /* The nose is at 0.618 of the sky, with the open air ahead of it. */
+  right: calc((100% - var(--edge-home)) * 0.382);
+  width: 24%;
 }
 
 .train {

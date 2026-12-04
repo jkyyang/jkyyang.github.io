@@ -1,10 +1,11 @@
 const COLOURS = ["#0f5bd0", "#2b7a52", "#0e1a30", "#c3d6f3", "#c6ddd1", "#ffffff"];
 const SQUARES = 90;
 
-/** The game opens: pixels burst out of an element and rain down, and "Tada!" lands in the middle of the screen. */
-export function tada(from: Element) {
+/** Pixels burst out of an element, toward the middle, and rain down. A word lands in the middle of the screen, unless it is empty. */
+export function tada(from: Element, text = "Tada!") {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const box = from.getBoundingClientRect();
+  const side = box.left > innerWidth / 2 ? -1 : 1;
   const layer = document.createElement("div");
   layer.setAttribute("aria-hidden", "true");
   layer.style.cssText = "position:fixed;inset:0;z-index:50;overflow:hidden;pointer-events:none";
@@ -13,7 +14,7 @@ export function tada(from: Element) {
     const square = document.createElement("i");
     const size = 8 + 4 * Math.floor(Math.random() * 4);
     square.style.cssText = `position:absolute;left:${box.left + box.width / 2}px;top:${box.bottom}px;width:${size}px;height:${size}px;background:${COLOURS[i % COLOURS.length]}`;
-    const x = Math.random() ** 0.8 * innerWidth * 0.95;
+    const x = side * Math.random() ** 0.8 * innerWidth * 0.95;
     const up = innerHeight * (0.1 + Math.random() * 0.55);
     square.animate(
       [
@@ -27,7 +28,7 @@ export function tada(from: Element) {
   }
 
   const word = document.createElement("p");
-  word.textContent = "Tada!";
+  word.textContent = text;
   word.style.cssText =
     "position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(120px,24vw,320px)/1 var(--font-pixel);color:#fff;-webkit-text-stroke:16px #0e1a30;paint-order:stroke fill";
   word.animate(

@@ -10,8 +10,8 @@ export interface Entry {
   /** The company or school. */
   place: string;
   url?: string;
-  /** Keywords. A company shows its field, a school shows the projects. Both show the tasks. */
-  keywords: { label: "2019–21" | "Field" | "Project" | "Tasks"; words: string[] }[];
+  /** Keywords. A degree shows what was studied and researched. A job shows its field or project, then the tasks. */
+  keywords: { label: "Studied" | "Research" | "Field" | "Project" | "Tasks"; words: string[] }[];
   /** Where it is, if known. */
   city?: string;
   advisor?: { name: string; url: string };

@@ -253,7 +253,8 @@ async function speed({ run, send }, ids = ["game", "about", "experience", "proje
   const busyTime = async () => (await send("Performance.getMetrics")).metrics.find(({ name }) => name === "TaskDuration").value;
   await send("Performance.enable");
   for (const id of ids) {
-    await run(`document.querySelector('nav a[href="#${id}"]').click()`);
+    // The game has no station on the bar, so this makes its own link.
+    await run(`{const link=document.body.appendChild(document.createElement("a"));link.href="#${id}";link.click();link.remove()}`);
     await wait(1500);
     for (const line of await run(`(${unseen})()`)) found.add(line);
     const before = await busyTime();

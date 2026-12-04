@@ -11,18 +11,6 @@ interface Stop {
 /** Runs as the page is read, before it is painted. A refresh or Back is left to the browser, which returns to the same place. */
 const OPEN = `{const root=document.documentElement;if(root.classList.contains("opening")){const to=location.hash&&document.getElementById(location.hash.slice(1));if(to)to.scrollIntoView();else scrollTo(0,document.getElementById("game").offsetHeight);root.classList.remove("opening")}}`;
 
-/** The page slips down to show the game above it, waits, and drops back. In milliseconds. */
-const PEEK = { after: 2400, out: 500, hold: 700, back: 600 };
-const PEEKED = "game-peek";
-
-/** A ball dropped on the floor: 0 to 1, touching 1 three times. */
-function bounce(t: number) {
-  if (t < 1 / 2.75) return 7.5625 * t * t;
-  if (t < 2 / 2.75) return 7.5625 * (t - 1.5 / 2.75) ** 2 + 0.75;
-  if (t < 2.5 / 2.75) return 7.5625 * (t - 2.25 / 2.75) ** 2 + 0.9375;
-  return 7.5625 * (t - 2.625 / 2.75) ** 2 + 0.984375;
-}
-
 /**
  * The game, then the résumé, which slides over it. A visit opens on the résumé. The page moves one screen at a time: any scroll, swipe or key
  * that leaves a screen goes the whole way to the next one and holds there. Screens are marked with `data-screen`.
@@ -44,10 +32,6 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     let heldAt = -1000;
     /** The screen the page rests on, to return to when the window changes size. */
     let resting: number | null = null;
-
-    /** "moving" while the page shows the game by itself, "held" when a press has stopped it. */
-    let peek: "moving" | "held" | null = null;
-    let timer = 0;
 
     const jump = (top: number) => window.scrollTo({ top, behavior: "instant" });
 
@@ -71,7 +55,6 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     };
 
     const go = (top: number) => {
-      peek = null;
       cancelAnimationFrame(frame);
       const from = window.scrollY;
       const far = Math.abs(top - from) / height();
@@ -91,53 +74,6 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
         else moving = false;
       };
       frame = requestAnimationFrame(step);
-    };
-
-    const startPeek = () => {
-      if (document.hidden) {
-        timer = window.setTimeout(startPeek, PEEK.after);
-        return;
-      }
-      const home = height();
-      if (Math.abs(window.scrollY - home) > 2 || document.querySelector("dialog[open]")) return;
-      try {
-        if (sessionStorage.getItem(PEEKED)) return;
-        sessionStorage.setItem(PEEKED, "1");
-      } catch {
-        return; // Without storage it would play on every visit to the page.
-      }
-      const depth = home * 0.22;
-      const start = performance.now();
-      let set = window.scrollY;
-      peek = "moving";
-      const step = (now: number) => {
-        // Something else moved the page, such as the scroll bar.
-        if (Math.abs(window.scrollY - set) > 2) {
-          peek = null;
-          return onScroll();
-        }
-        const time = Math.max(0, now - start);
-        const t = Math.min(1, Math.max(0, (time - PEEK.out - PEEK.hold) / PEEK.back));
-        const out = 1 - (1 - Math.min(1, time / PEEK.out)) ** 3;
-        jump(home - depth * out * (1 - bounce(t)));
-        set = window.scrollY;
-        if (t < 1) frame = requestAnimationFrame(step);
-        else peek = null;
-      };
-      frame = requestAnimationFrame(step);
-    };
-    /** Anything the visitor does ends the peek. True if the page was showing the game at the time. */
-    const endPeek = () => {
-      clearTimeout(timer);
-      if (!peek) return false;
-      cancelAnimationFrame(frame);
-      peek = "held";
-      return true;
-    };
-    const onPress = () => endPeek();
-    // Pressed and let go without a swipe or a link: back to the résumé.
-    const onRelease = () => {
-      if (peek) timer = window.setTimeout(() => peek && go(height()), 80);
     };
 
     /** Moves by `by` pixels if that crosses the edge of a screen. False leaves the move to the browser. */
@@ -164,12 +100,6 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     const zoomed = () => (window.visualViewport?.scale ?? 1) > 1.05;
 
     const onWheel = (event: WheelEvent) => {
-      if (endPeek()) {
-        event.preventDefault();
-        lastWheel = event.timeStamp;
-        lastPush = Math.abs(event.deltaY);
-        return go(event.deltaY < 0 ? 0 : height());
-      }
       const dialog = document.querySelector("dialog[open]");
       if (dialog) {
         if (dialog.scrollHeight <= dialog.clientHeight || !dialog.contains(event.target as Element)) event.preventDefault();
@@ -205,7 +135,6 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     let finger: number | null = null;
     let fingerX = 0;
     const onTouchStart = (event: TouchEvent) => {
-      endPeek();
       const free = !(event.target as Element).closest("[data-drag], dialog, input, textarea");
       finger = event.touches.length === 1 && free && !moving && !zoomed() ? event.touches[0].clientY : null;
       fingerX = event.touches[0].clientX;
@@ -216,19 +145,11 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
       const up = finger - event.touches[0].clientY;
       // A sideways swipe belongs to the cards, for as long as the finger is down.
       const across = Math.abs(event.touches[0].clientX - fingerX);
-      if (across > 6 && across > Math.abs(up) && !peek) {
+      if (across > 6 && across > Math.abs(up)) {
         finger = null;
         return;
       }
       if (Math.abs(up) <= 6) return;
-      if (peek) {
-        if (event.cancelable) event.preventDefault();
-        if (Math.abs(up) > 22) {
-          finger = null;
-          go(up < 0 ? 0 : height());
-        }
-        return;
-      }
       const all = stops();
       const i = indexAt(all, window.scrollY);
       const inside = up > 0 ? window.scrollY < all[i].end - 1 : window.scrollY > all[i].top + 1;
@@ -244,11 +165,6 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     };
 
     const onKey = (event: KeyboardEvent) => {
-      if (endPeek()) {
-        const up = event.key === "ArrowUp" || event.key === "PageUp" || event.key === "Home" || (event.key === " " && event.shiftKey);
-        if (up || /^(Arrow|Page| $)/.test(event.key)) event.preventDefault();
-        return go(up ? 0 : height());
-      }
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       const target = event.target as Element;
       if (target.closest("dialog, input, textarea, select, [data-drag]")) return;
@@ -266,7 +182,7 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     // The scroll bar, the Tab key and a phone's own coasting can still stop between two screens.
     const onScroll = () => {
       show();
-      if (!moving && !peek) {
+      if (!moving) {
         const y = window.scrollY;
         const all = stops();
         const i = indexAt(all, y);
@@ -286,7 +202,6 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     };
 
     const onResize = () => {
-      if (endPeek()) return go(height());
       if (resting !== null && !moving) jump(stops()[resting].top);
     };
 
@@ -294,8 +209,6 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
       const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
       const named = link && document.getElementById(link.hash.slice(1));
       const target = named && (named.closest<HTMLElement>("[data-screen]") ?? named);
-      // The part of the game that shows is a way in.
-      if (peek && !link && box.contains(event.target as Element)) go(0);
       if (!target || event.metaKey || event.ctrlKey || event.shiftKey) return;
       event.preventDefault();
       history.pushState(null, "", link.hash);
@@ -313,18 +226,9 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     document.addEventListener("click", onClick);
-    window.addEventListener("pointerdown", onPress, { capture: true, passive: true });
-    window.addEventListener("pointerup", onRelease);
-    window.addEventListener("pointercancel", onRelease);
     onScroll();
-    const visit = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-    if (visit?.type === "navigate" && !location.hash && !still.matches) timer = window.setTimeout(startPeek, PEEK.after);
     return () => {
       cancelAnimationFrame(frame);
-      clearTimeout(timer);
-      window.removeEventListener("pointerdown", onPress, { capture: true });
-      window.removeEventListener("pointerup", onRelease);
-      window.removeEventListener("pointercancel", onRelease);
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchmove", onTouchMove);

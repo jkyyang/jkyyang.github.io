@@ -136,9 +136,15 @@
 
 .card > img {
   width: 100%;
-  height: min(var(--card) * 0.75, max(200px, 100svh - 440px));
+  height: min(var(--card) * 0.75, max(200px, 100svh - 484px));
   object-fit: cover;
   object-position: left top;
+}
+
+.card > img[data-whole] {
+  background: #e4eff8;
+  object-fit: contain;
+  object-position: center;
 }
 
 .card h3 {

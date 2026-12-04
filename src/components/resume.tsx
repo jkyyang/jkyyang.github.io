@@ -23,7 +23,7 @@ export function Resume() {
               <span>👋</span>😄✌️
             </span>
           </h1>
-          <p className="mt-6 max-w-[20em] text-balance text-[clamp(min(6.1vw,1.625rem),2.4vw,2.75rem)] font-medium leading-tight">
+          <p className="mt-6 max-w-[24em] text-balance text-[clamp(min(6.1vw,1.625rem),2.4vw,2.75rem)] font-medium leading-tight">
             {aboutMe.slogan.map((clause, i) => (
               <Fragment key={i}>
                 {i > 0 && " "}
@@ -38,17 +38,26 @@ export function Resume() {
             ))}
           </p>
           <dl className={styles.facts}>
-            {aboutMe.facts.map(({ label, text, more, style }: { label: string; text: string; more?: string; style?: string }) => (
+            {aboutMe.facts.map(({ label, text, style }: { label: string; text: string; style?: string }) => (
               <div key={label}>
                 <dt className={style}>{label}</dt>
-                <dd>
-                  <p>{text}</p>
-                  {more && <p>{more}</p>}
-                </dd>
+                <dd>{text}</dd>
               </div>
             ))}
           </dl>
           <ul className={styles.links}>
+            <li className={styles.sign}>
+              <a href="#contact">
+                <span>
+                  <strong>{aboutMe.seeking.what}</strong>
+                  <br />
+                  {aboutMe.seeking.detail}
+                </span>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 12H20M13 5L20 12L13 19" />
+                </svg>
+              </a>
+            </li>
             {aboutMe.links.map((link) => (
               <li key={link.url}>
                 <a href={link.url}>

@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { tada } from "@/lib/tada";
 import styles from "./line.module.css";
 
-/** In the order of the page. Projects and Publications share a screen, side by side. A phone has room only for the short names. */
+/** In the order of the page. The game has no station: it is above the page, or behind the line on the first screen. Projects and Publications share a screen, side by side. A phone has room only for the short names. */
 const stations = [
-  { label: "Game", id: "game" },
   { label: "Jack Yang", short: "Jack", id: "about" },
   { label: "Experience", id: "experience" },
   { label: "Projects", id: "projects" },
@@ -37,12 +35,12 @@ export function Line() {
       const y = window.scrollY;
       const side = Math.min(1, rail.scrollLeft / slide);
       // How far along the line, in stations. The rail's own place counts between Projects and Publications.
-      const at = [0, 1, 2, 3 + side, 5];
+      const at = [0, 1, 2 + side, 4];
       let i = 0;
-      while (i < 3 && y >= tops[i + 1]) i++;
+      while (i < 2 && y >= tops[i + 1]) i++;
       const part = Math.min(1, Math.max(0, (y - tops[i]) / (tops[i + 1] - tops[i])));
       const place = at[i] + (at[i + 1] - at[i]) * part;
-      const from = Math.min(4, Math.floor(place));
+      const from = Math.min(3, Math.floor(place));
       const x = centres[from] + (centres[from + 1] - centres[from]) * (place - from);
       if (pulled) return;
       if (waiting) {
@@ -73,15 +71,14 @@ export function Line() {
       if (!pulled) return;
       const before = nearest(pulled.x);
       const x = pulled.from + event.clientX - pulled.by;
-      const inside = Math.min(centres[5], Math.max(centres[0], x));
-      // Past the last station the train only stretches the line a little.
+      const inside = Math.min(centres[4], Math.max(centres[0], x));
+      // Past either end the train only stretches the line a little.
       pulled.x = inside + 24 * Math.tanh((x - inside) / 60);
       put(pulled.x);
       const near = nearest(pulled.x);
       if (near !== before) mark(near);
-      if (x <= centres[0]) release();
     };
-    /** Runs into the nearest station, and the page follows. The first station is the game. */
+    /** Runs into the nearest station, and the page follows. */
     const release = () => {
       if (!pulled) return;
       const { x, from } = pulled;
@@ -101,7 +98,6 @@ export function Line() {
         waiting = 0;
         draw();
       }, 1600);
-      if (near === 0) tada(links[0]);
       links[near].click();
     };
     const keep = (event: TouchEvent) => event.stopPropagation();
@@ -113,8 +109,8 @@ export function Line() {
       });
       const last = document.documentElement.scrollHeight - window.innerHeight;
       const top = (el: HTMLElement) => el.getBoundingClientRect().top + window.scrollY - bar.offsetHeight;
-      tops = [0, top(parts[1]), top(parts[2]), top(parts[3]), Math.min(last, top(parts[5]))];
-      slide = Math.max(1, Math.min(rail.scrollWidth - rail.clientWidth, parts[4].offsetLeft - parts[3].offsetLeft));
+      tops = [top(parts[0]), top(parts[1]), top(parts[2]), Math.min(last, top(parts[4]))];
+      slide = Math.max(1, Math.min(rail.scrollWidth - rail.clientWidth, parts[3].offsetLeft - parts[2].offsetLeft));
       draw();
     };
     const queue = () => (frame ||= requestAnimationFrame(draw));

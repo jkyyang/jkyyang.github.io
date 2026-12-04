@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import type { Entry } from "@/data/experience";
+import { tada } from "@/lib/tada";
 import styles from "./timeline.module.css";
 
 // The diagram is drawn in units, 100 to a year, and scales with the page. x is always a date.
@@ -11,6 +12,8 @@ const WIDTH = YEARS * 100;
 const HEIGHT = 116;
 /** Years past the edge of the page, there for whoever pulls the line along. */
 const AHEAD = 6;
+/** The job after graduation: the track is planned from this date, and its station stands just past the edge. */
+const NEXT = { from: "2027-05", at: 912, width: 230 };
 
 // Study runs above, work below. Three months of track is as long as the two work tracks are apart,
 // so the crossings between them are at 45 degrees.
@@ -23,6 +26,12 @@ const CAR = 26;
 const PITCH = 29;
 /** The two trains leave coupled, study in front. */
 const COUPLED = CARS * PITCH;
+
+// On a phone the line changes sides in a yard of parallel tracks. In pixels: their distances from the top of the yard.
+const YARD = [32, 60, 88, 116, 144];
+const THROUGH = 2;
+/** The rail's middle from the edge of the page. */
+const RAIL = 12;
 
 type Line = "work" | "study";
 type Point = [number, number];
@@ -70,6 +79,7 @@ function lay(corners: Corner[]) {
   ];
   return {
     d,
+    length: lengths[lengths.length - 1],
     at(distance: number) {
       let i = 1;
       while (i < points.length - 1 && lengths[i] < distance) i++;
@@ -244,6 +254,16 @@ export function Timeline(props: { experience: Entry[]; education: Entry[]; today
               <b className={styles.end} />
             </div>
           ))}
+          <div
+            className={`${styles.run} ${styles.work} ${styles.planned}`}
+            style={{ "--x": toUnits(NEXT.from), "--y": WORK, "--length": WIDTH + AHEAD * 100 - toUnits(NEXT.from) } as CSSProperties}
+          >
+            <i data-run="work" data-from={toUnits(NEXT.from)} data-to={WIDTH + AHEAD * 100} style={{ transform: "scaleX(0)" }} />
+            <b className={styles.end} />
+          </div>
+          <div className={`${styles.run} ${styles.planned}`} style={{ "--x": NEXT.at, "--y": WORK, "--length": 0 } as CSSProperties}>
+            <b className={styles.stop} data-at={NEXT.at} data-line="work" data-next data-closed="" />
+          </div>
           {(["work", "study"] as const).map((line) =>
             Array.from({ length: CARS }, (_, i) => (
               <Car key={line + i} line={line} index={i} transform={stand(tracks[line], nose[line], i)} />
@@ -251,16 +271,31 @@ export function Timeline(props: { experience: Entry[]; education: Entry[]; today
           )}
         </div>
 
+        <div className={styles.yard} aria-hidden="true">
+          {YARD.map((y, i) => i !== THROUGH && <i key={y} style={{ "--y": `${y}px` } as CSSProperties} />)}
+          <i className={styles.through} style={{ "--y": `${YARD[THROUGH]}px` } as CSSProperties} />
+          {[
+            { line: "work", y: YARD[1], from: "48%" },
+            { line: "study", y: YARD[4], from: "20%" },
+          ].map(({ line, y, from }) => (
+            <span key={y} className={styles.standing} style={{ left: from, top: y }}>
+              {Array.from({ length: CARS }, (_, car) => (
+                <Car key={car} line={line as Line} index={car} transform={`translateX(${44 * (CARS - 1 - car)}px)`} />
+              ))}
+            </span>
+          ))}
+        </div>
+
         <section className={`${styles.below} ${styles.work}`}>
           <h2>Experience</h2>
-          <Entries entries={experience} runs={runs.filter((run) => run.line === "work")} />
+          <Entries entries={experience} runs={runs.filter((run) => run.line === "work")} next />
         </section>
       </div>
     </div>
   );
 }
 
-function Entries({ entries, runs }: { entries: Entry[]; runs: Plan["runs"] }) {
+function Entries({ entries, runs, next: planned }: { entries: Entry[]; runs: Plan["runs"]; next?: boolean }) {
   const firsts = runs.filter((run) => !run.again);
   // Oldest first, so the train on a phone runs forward in time.
   const inOrder = [...entries].sort((a, b) => a.runs[0].start.localeCompare(b.runs[0].start));
@@ -337,6 +372,30 @@ function Entries({ entries, runs }: { entries: Entry[]; runs: Plan["runs"] }) {
           </li>
         );
       })}
+      {planned && (
+        <li
+          data-at={NEXT.at}
+          data-line="work"
+          data-next
+          className={`${styles.entry} ${styles.next}`}
+          style={{ "--at": NEXT.at, "--width": NEXT.width, "--y": WORK } as CSSProperties}
+        >
+          <span className={styles.post} aria-hidden="true" />
+          <span className={styles.rail} aria-hidden="true">
+            <i>
+              <i data-bar />
+            </i>
+          </span>
+          <div className={styles.about}>
+            <h3>Next stop: your team?</h3>
+            <p className={styles.place}>I would love to work with you.</p>
+            <p>Seeking a new grad role, from April 2027</p>
+            <p>
+              <a href="#contact">Write to me</a>
+            </p>
+          </div>
+        </li>
+      )}
     </ol>
   );
 }
@@ -406,10 +465,10 @@ function answer(entry: HTMLElement, stop?: HTMLElement, hops = true) {
 
 /**
  * Hands on the wide diagram, once the trains stand still. A train can be tugged and rolls back.
- * The line is longer than the window. It can be pulled along, and a little way into the years ahead.
+ * The line is longer than the window. It can be pulled along, and on past today to the next stop.
  * A click on the line sends a train there.
  */
-function handle(board: HTMLElement, drawing: Plan, end: Record<Line, number>, ready: () => boolean, place: (study: number, work: number) => unknown) {
+function handle(board: HTMLElement, drawing: Plan, end: Record<Line, number>, ready: () => boolean, place: (study: number, work: number) => Record<Line, number>) {
   const { tracks, runs } = drawing;
   const sheet = board.querySelector<HTMLElement>(`.${styles.plan}`)!;
   const zone = board.querySelector<HTMLElement>(`.${styles.tracks}`)!;
@@ -432,16 +491,21 @@ function handle(board: HTMLElement, drawing: Plan, end: Record<Line, number>, re
 
   let width = 1;
   let furthest = 0;
+  /** Past today, as far as the next stop. */
+  let last = 0;
+  const next = [...board.querySelectorAll<HTMLElement>("[data-next]")];
+  let surprised = false;
   const units = (pixels: number) => (pixels / width) * WIDTH;
   function size() {
     width = zone.clientWidth;
     const { paddingLeft, paddingRight } = getComputedStyle(board);
     furthest = Math.min(0, units(board.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)) - WIDTH);
+    last = furthest - 250;
   }
   size();
   /** Free between the ends, stiff beyond them. */
   const bound = (at: number) =>
-    at > 0 ? rubber(at, 40) : at < furthest ? furthest + rubber(at - furthest, 220) : at;
+    at > 0 ? rubber(at, 40) : at < last ? last + rubber(at - last, 80) : at;
 
   function follow(part: ReturnType<typeof spring>, target: number, seconds: number, tight: boolean) {
     for (let i = 0; i < 4; i++) {
@@ -461,7 +525,11 @@ function handle(board: HTMLElement, drawing: Plan, end: Record<Line, number>, re
     ahead.style.opacity = String(clamp(beyond / 30));
     sheet.style.setProperty("--clear", clamp(1 - beyond / 60).toFixed(2));
     // The work train runs on into the years ahead as they come into view.
-    place(trains.study.at, trains.work.at + beyond * 0.7);
+    const front = place(trains.study.at, trains.work.at + beyond * 0.88).work;
+    const arrived = front >= NEXT.at;
+    next.forEach((part) => close(part, !arrived));
+    if (arrived && !surprised) tada(next[0], "");
+    surprised ||= arrived;
   }
 
   function step(seconds: number) {
@@ -547,7 +615,7 @@ function handle(board: HTMLElement, drawing: Plan, end: Record<Line, number>, re
     delete board.dataset.held;
     trains.study.tug = trains.work.tug = 0;
     // Let go in motion, it glides on a little.
-    if (moved && !line) sheetPull.home = clamp(sheetPull.at + sheetPull.speed * 0.25, furthest, 0);
+    if (moved && !line) sheetPull.home = clamp(sheetPull.at + sheetPull.speed * 0.25, last, 0);
     dragged = moved;
     if (moved) return wake();
     if (event.type === "pointercancel") return;
@@ -563,6 +631,10 @@ function handle(board: HTMLElement, drawing: Plan, end: Record<Line, number>, re
     const box = zone.getBoundingClientRect();
     const x = units(event.clientX - box.left);
     const y = units(event.clientY - box.top);
+    if (x > drawing.workEnd + 12 && Math.abs(y - WORK) < 14) {
+      sheetPull.home = last;
+      return wake();
+    }
     const far = (run: Plan["runs"][number]) => Math.max(run.from - x, x - run.to, 0) + Math.abs(run.y - y) * 3;
     const run = runs.reduce((best, other) => (far(other) < far(best) ? other : best));
     send(run.line, clamp(x, run.from, run.to), run.entry, run.from);
@@ -572,7 +644,7 @@ function handle(board: HTMLElement, drawing: Plan, end: Record<Line, number>, re
   function onWheel(event: WheelEvent) {
     if (!ready() || event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
     event.preventDefault();
-    sheetPull.home = clamp(sheetPull.home - units(event.deltaX), furthest, 0);
+    sheetPull.home = clamp(sheetPull.home - units(event.deltaX), last, 0);
     wake();
   }
 
@@ -581,7 +653,7 @@ function handle(board: HTMLElement, drawing: Plan, end: Record<Line, number>, re
     const item = (event.target as Element).closest<HTMLElement>(`.${styles.entry}`);
     if (!ready() || held || !item || !(event.target as Element).matches(":focus-visible")) return;
     const x = Number(item.dataset.at);
-    sheetPull.home = clamp(clamp(sheetPull.home, 60 - x, WIDTH + furthest - 260 - x), furthest, 0);
+    sheetPull.home = "next" in item.dataset ? last : clamp(clamp(sheetPull.home, 60 - x, WIDTH + furthest - 260 - x), furthest, 0);
     wake();
   }
 
@@ -718,17 +790,19 @@ function runAcross(board: HTMLElement, drawing: Plan) {
   };
 }
 
-/** The tall diagram. The train follows the reader down the line, with the weight of a train. */
+/** The tall diagram. The train follows the reader down the line, with the weight of a train, and changes sides in the yard. */
 function runDown(board: HTMLElement) {
   const train = board.querySelector<HTMLElement>(`.${styles.down}`)!;
   const cars = [...train.children] as HTMLElement[];
   const rest = cars.map((car) => car.style.transform);
-  const second = board.querySelector(`.${styles.below}`)!;
+  const yard = board.querySelector<HTMLElement>(`.${styles.yard}`)!;
   const entries = [...board.querySelectorAll<HTMLElement>(`.${styles.entry}`)];
   const bars = [...board.querySelectorAll<HTMLElement>("[data-bar]")];
 
   // Distances are from the first station. The train waits just above it.
   const START = -16;
+  /** Where its track begins, well above the last car. */
+  const FAR_UP = -400;
   let marks = measure();
   let y = START;
   let speed = 0;
@@ -742,20 +816,41 @@ function runDown(board: HTMLElement) {
       const { top, bottom } = element.getBoundingClientRect();
       return { top: top - origin, bottom: bottom - origin };
     };
+    // Down the left, across the yard, down the right. x is from the left rail.
+    const { top, bottom } = span(yard);
+    const across = yard.clientWidth - 2 * RAIL;
+    const over = top + YARD[THROUGH];
+    const track = lay([[0, FAR_UP], [0, over, 33], [across, over, 33], [across, bottom + 100]]);
     return {
-      second: span(second).top,
+      top,
+      bottom,
+      across,
+      track,
+      /** How much longer the way through the yard is than the yard is high. */
+      detour: track.length - (bottom + 100 - FAR_UP),
       stations: entries.map((entry) => span(entry.querySelector(`.${styles.rail}`)!).top),
       bars: bars.map((bar) => span(bar.parentElement!)),
       end: span(bars[bars.length - 1].parentElement!).bottom,
     };
   }
 
+  /** The distance along the track for a distance down the page. Outside the yard they run in step. */
+  function along(down: number) {
+    const t = clamp((down - marks.top) / (marks.bottom - marks.top));
+    return down - FAR_UP + marks.detour * t * t * (3 - 2 * t);
+  }
+
   function draw() {
+    const nose = along(y);
     cars.forEach((car, i) => {
-      const middle = y - 44 * i - 20;
-      car.style.transform = `translateY(${middle.toFixed(2)}px) rotate(90deg)`;
-      car.classList.toggle(styles.work, middle > marks.second);
-      car.classList.toggle(styles.study, middle <= marks.second);
+      const middle = nose - 44 * i - 20;
+      const front = marks.track.at(middle + 14);
+      const rear = marks.track.at(middle - 14);
+      const x = (front[0] + rear[0]) / 2;
+      const turn = Math.atan2(front[1] - rear[1], front[0] - rear[0]);
+      car.style.transform = `translate(${x.toFixed(2)}px, ${((front[1] + rear[1]) / 2).toFixed(2)}px) rotate(${turn.toFixed(4)}rad)`;
+      car.classList.toggle(styles.work, x > marks.across / 2);
+      car.classList.toggle(styles.study, x <= marks.across / 2);
     });
     furthest = Math.max(furthest, y);
     bars.forEach((bar, i) => {

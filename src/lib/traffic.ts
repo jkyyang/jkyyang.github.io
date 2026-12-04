@@ -1,5 +1,7 @@
 /** Seconds a vehicle takes to come in. */
 const ARRIVAL = 2.2;
+/** A plane that leaves climbs at this slope, reached after so many pixels. */
+const CLIMB = { slope: 0.24, bend: 480 };
 
 interface Orders {
   first: string;
@@ -41,8 +43,11 @@ export function drive(img: HTMLImageElement, { first, next, flies, wait }: Order
   function draw() {
     const up = flies(id);
     const out = Math.max(0, x);
-    const y = up ? Math.sin(clock * 1.1) * 6 - out * 0.16 : 0;
-    const tilt = up ? -Math.min(7, out * 0.03) : 0;
+    // It runs level, then pulls up. The nose always points along the path.
+    const bend = Math.min(out, CLIMB.bend);
+    const climb = (CLIMB.slope * bend * bend) / (2 * CLIMB.bend) + CLIMB.slope * (out - bend);
+    const y = up ? Math.sin(clock * 1.1) * 6 * (1 - bend / CLIMB.bend) - climb : 0;
+    const tilt = up ? (-Math.atan((CLIMB.slope * bend) / CLIMB.bend) * 180) / Math.PI : 0;
     img.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${tilt.toFixed(2)}deg)`;
   }
 
@@ -101,7 +106,7 @@ export function drive(img: HTMLImageElement, { first, next, flies, wait }: Order
       if (!held) time += seconds;
       if (time > wait) leave();
     } else if (state === "leaving") {
-      speed = Math.min(hurry ? 5200 : 1300, Math.max(speed, 0) + (hurry ? 6000 : 620) * seconds);
+      speed = Math.min(hurry ? 5200 : 1300, Math.max(speed, 0) + (hurry ? 6000 : 420) * seconds);
       x += speed * seconds;
       // Gone when the last of it has passed the right edge.
       if (img.offsetLeft + x > width + 40) void change();

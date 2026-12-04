@@ -5,7 +5,7 @@
   z-index: 20;
   display: grid;
   height: var(--bar);
-  grid-template-columns: repeat(6, auto);
+  grid-template-columns: repeat(5, auto);
   justify-content: space-between;
   padding-inline: calc(clamp(20px, 4vw, 80px) - 12px);
   background: #fff;
@@ -125,8 +125,9 @@
 }
 
 @media (max-width: 639.98px) {
+  /* Room for the train at both ends. */
   .line {
-    padding-inline: 4px;
+    padding-inline: 16px 8px;
     font-size: clamp(14px, 3.75vw, 16px);
   }
 

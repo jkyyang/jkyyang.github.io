@@ -156,7 +156,7 @@ function Card({ item: { when, title, image, facts, links } }: { item: Item }) {
         <span>{when}</span>
       </p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={image.src} alt={image.alt} loading="lazy" draggable={false} />
+      <img src={image.src} alt={image.alt} loading="lazy" draggable={false} data-whole={image.whole} />
       <h3>{title}</h3>
       <dl>
         {facts.map(({ label, text, logo }) => (

@@ -5,7 +5,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 ## The page
 
 - Two modules: the **game**, and the **résumé** below it. A visit opens on the résumé; scrolling up goes the whole way to the game.
-- Once a session the page slips down to show the game, then drops back. Any input ends it. It never plays for links to a section or with reduced motion.
+- The page never moves by itself.
 - Résumé order: who I am, Education with Experience, Projects, Publications, Contact.
 - The page moves one screen at a time and holds at each: game, about, education with experience, projects with papers, contact. A part taller than the window scrolls freely inside. Nothing is cut off or scrolls sideways.
 - Education comes before experience, and on a computer both are on one screen.
@@ -39,15 +39,22 @@ The one place for this site's rules. Read it before changing how anything looks,
 - No taglines, no helper sentences, no invented claims. If the design needs a sentence to explain it, change the design.
 - Text is 14px or larger. Text on the site is in English and lives in `src/data/`.
 - Papers have no author lists.
-- Schools show keywords for the programme. Companies show their field, then the tasks.
+- After today the work line goes on as planned track. Pulled along, it brings in the last station, "Next stop: your team?", with a burst of pixels the first time and a link to Contact. It stays until it is pulled back.
+- Degrees show what was studied and what was researched, never "Project" or "Tasks", and no years as a label. Jobs show their field or project, then the tasks.
 - Procor is written "Procor (UTLX, Marmon Rail)". VisNARN is "Used at Procor", TurnerBox is "Developed at Everyday Design Studio, Simon Fraser University".
 - Home is Mississauga, Ontario. It is not marked on the map.
-- On a phone or tablet the rail and its train run down the right edge with everything right-aligned beside them, oldest to newest, and the train only moves forward.
+- On a phone or tablet the train runs down the left edge through Education, crosses a yard of parallel tracks to the right edge, turning from green to blue, and runs down through Experience. Text is always left-aligned. In Experience its block stands against the rail on the right. Oldest to newest, and the train only moves forward.
 - Every job and degree has the same lines in the same order: title, team or lab, company or school, city, dates, advisor or manager with a link, keywords. A line with nothing to say is left out.
 - The timeline's tracks carry years but no names: each one leads to its crest.
 - About is one landscape: pale under the text, in full colour to the right of a line. The line can be pulled and springs back. Pulled to the left the landscape covers the text, "Tada!" lands and the game opens.
-- The bar's train can be pulled to any station and the page follows. Pulled to the first one, pixels burst out, "Tada!" lands and the game opens. A click on Game opens it quietly.
-- The skills are grouped by the kind of job: Software, Data, AI, IoT. Each says what was built, then what it was built with. Only things in a job or a paper on the résumé, never a bare list of tools.
+- The bar's train can be pulled to any station and the page follows. The game has no station: it opens by scrolling up, or by the line on the first screen, with pixels and "Tada!".
+- What Jack is seeking stands on About as a blue station sign over the links, as wide as they are, and leads to Contact. Nothing else beside the text is blue.
+- About shows a skill set: Software, Data, AI, Cloud, IoT, a line each, only names of skills on the résumé, strongest first. No sentences about what was built, and no office tools such as Power BI.
+- On a phone the fleet shows one place at a time, chosen by four tiles, with nothing half in view.
+- A figure on white is laid on pale sky and shown whole.
+- A paper shows its authors' own keywords, then the method, the result if there is one, and the venue.
+- The ways to reach Jack stand opposite the heading, each the same two lines: where, and the name there. After sending, the thanks stand in the middle of the sky.
+- A plane that leaves runs level, then pulls up, with its nose along the path. On About its nose waits at 0.618 of the sky.
 - Contact opens with a sentence in Jack's own voice and says what to write about.
 - Behind the trains, skylines of the places in the résumé drift by: Toronto, Mississauga, Chengdu, Singapore, Vancouver, Hamilton. Three flat blues and a few pale details, drawn by `scripts/draw_skylines.py`. The train stays the brightest thing. Under Projects and Publications the same skyline stands faded on white.
 - Contact has the form on the left and an index of the whole fleet on the right: a column for each place (Canada, United States, Asia, freight and private), a picture and a name on each line. The visitor picks the one that takes the message. It waits on the line at the bottom and leaves when the message is sent, and a thank-you takes the place of the form. Private jets carry their real model names. The chosen one has a white line around its own shape, never a filled box.

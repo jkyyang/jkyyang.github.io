@@ -70,9 +70,13 @@ export function Edge() {
       else run();
     };
     const arrive = () => {
-      const game = document.querySelector<HTMLAnchorElement>('nav a[href="#game"]')!;
-      tada(game);
+      tada(document.querySelector("nav a")!);
+      // A link, so the page turns as it does for any other.
+      const game = document.createElement("a");
+      game.href = "#game";
+      section.append(game);
       game.click();
+      game.remove();
       // Back in its place once the game covers the screen.
       timer = window.setTimeout(() => {
         opening = false;
