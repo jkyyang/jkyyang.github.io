@@ -43,6 +43,36 @@
   font-weight: 500;
 }
 
+/* The two games by their logos, then the one on this page. */
+.facts .games {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.games dt {
+  width: 5em;
+  margin-right: -8px;
+}
+
+.games dd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.games img {
+  width: auto;
+  height: 40px;
+}
+
+.games a {
+  padding-block: 8px;
+  color: #0f5bd0;
+  font-weight: 600;
+}
+
 @media (min-width: 1024px) {
   .about {
     grid-template-columns: 7fr 5fr;

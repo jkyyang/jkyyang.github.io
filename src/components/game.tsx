@@ -14,6 +14,7 @@ import { CELL, type Frame } from "@/lib/pixels";
 import type { Network } from "@/lib/rail";
 import { loadGame, saveGame } from "@/lib/save";
 import { paintTerrain } from "@/lib/terrain";
+import { playing } from "@/lib/traffic";
 import { useGame } from "@/lib/use-game";
 
 const START = 1000;
@@ -31,7 +32,7 @@ export function Game() {
   const [network, setNetwork] = useState<Network | null>(null);
   const [failed, setFailed] = useState(false);
   const [paused, setPaused] = useState(false);
-  const [covered, setCovered] = useState(false);
+  const [covered, setCovered] = useState(true);
   const [frame, setFrame] = useState<Frame | null>(null);
 
   const [waiting, setWaiting] = useState<Order[]>([]);
@@ -71,11 +72,10 @@ export function Game() {
       })
       .then(setNetwork)
       .catch(() => setFailed(true));
-    // Nothing needs to move while the résumé covers the game.
-    const check = () => setCovered(window.scrollY > window.innerHeight * 0.95);
-    check();
-    window.addEventListener("scroll", check, { passive: true });
-    return () => window.removeEventListener("scroll", check);
+    // Nothing needs to move while the game is closed.
+    const check = () => setCovered(!playing());
+    window.addEventListener("game", check);
+    return () => window.removeEventListener("game", check);
   }, []);
 
   useEffect(() => {

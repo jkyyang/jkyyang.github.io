@@ -8,20 +8,20 @@ interface Stop {
   end: number;
 }
 
-/** Runs as the page is read, before it is painted. A refresh or Back is left to the browser, which returns to the same place. */
-const OPEN = `{const root=document.documentElement;if(root.classList.contains("opening")){const to=location.hash&&document.getElementById(location.hash.slice(1));if(to)to.scrollIntoView();else scrollTo(0,document.getElementById("game").offsetHeight);root.classList.remove("opening")}}`;
-
 /**
- * The game, then the résumé, which slides over it. A visit opens on the résumé. The page moves one screen at a time: any scroll, swipe or key
- * that leaves a screen goes the whole way to the next one and holds there. Screens are marked with `data-screen`.
+ * The résumé, and the game, which lies over it once opened. Only a link to `#game` opens the game, never a scroll.
+ * The résumé moves one screen at a time: any scroll, swipe or key that leaves a screen goes the whole way to the next one and holds there.
+ * Screens are marked with `data-screen`.
  */
 export function Modules({ game, children }: { game: ReactNode; children: ReactNode }) {
   const stage = useRef<HTMLDivElement>(null);
+  const resume = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const box = stage.current!;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     const height = () => box.offsetHeight;
+    const playing = () => "open" in box.dataset;
     let frame = 0;
     let moving = false;
     // A trackpad keeps sending wheel events after the fingers lift. They must not carry on into the next screen.
@@ -37,7 +37,7 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
 
     const stops = (): Stop[] => {
       const last = document.documentElement.scrollHeight - window.innerHeight;
-      const all = [{ top: 0, end: 0 }];
+      const all: Stop[] = [];
       for (const screen of document.querySelectorAll<HTMLElement>("[data-screen]")) {
         const margin = parseFloat(getComputedStyle(screen).scrollMarginTop) || 0;
         const top = Math.round(screen.getBoundingClientRect().top + window.scrollY - margin);
@@ -49,9 +49,14 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     /** The screen at y, or the one just left on the way down. */
     const indexAt = (all: Stop[], y: number) => Math.max(0, all.findLastIndex((stop) => stop.top <= y + 1));
 
-    const show = () => {
-      const hidden = window.scrollY > height() * 0.99;
-      if (box.inert !== hidden) box.inert = hidden;
+    /** Lays the game over the résumé, or takes it away. */
+    const play = (open: boolean) => {
+      if (open === playing()) return;
+      box.toggleAttribute("data-open", open);
+      box.inert = !open;
+      resume.current!.inert = open;
+      document.documentElement.classList.toggle("playing", open);
+      window.dispatchEvent(new Event("game"));
     };
 
     const go = (top: number) => {
@@ -100,12 +105,7 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     const zoomed = () => (window.visualViewport?.scale ?? 1) > 1.05;
 
     const onWheel = (event: WheelEvent) => {
-      const dialog = document.querySelector("dialog[open]");
-      if (dialog) {
-        if (dialog.scrollHeight <= dialog.clientHeight || !dialog.contains(event.target as Element)) event.preventDefault();
-        return;
-      }
-      if (event.ctrlKey || zoomed()) return;
+      if (playing() || event.ctrlKey || zoomed()) return;
       // A push that starts sideways stays with the cards until it ends, however it bends.
       const same = event.timeStamp - lastWheel < 110;
       if (Math.abs(event.deltaX) > Math.abs(event.deltaY) ? !same || sideways || !coasting : same && sideways) {
@@ -120,14 +120,6 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
       lastWheel = event.timeStamp;
       lastPush = force;
       if (moving || (coasting && !fresh)) return event.preventDefault();
-      // The game's list of vehicles keeps the wheel, also at its end. The map beside it moves the page.
-      const target = event.target as Element;
-      const list = target.closest("[data-drag]") ?? target.closest(".panel")?.querySelector("[data-drag]");
-      if (list) {
-        const left = event.deltaY > 0 ? list.scrollHeight - list.clientHeight - list.scrollTop : list.scrollTop;
-        if (left <= 1 || !list.contains(target)) event.preventDefault();
-        return;
-      }
       coasting = false;
       if (event.deltaY && push(event.deltaY)) event.preventDefault();
     };
@@ -135,8 +127,8 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     let finger: number | null = null;
     let fingerX = 0;
     const onTouchStart = (event: TouchEvent) => {
-      const free = !(event.target as Element).closest("[data-drag], dialog, input, textarea");
-      finger = event.touches.length === 1 && free && !moving && !zoomed() ? event.touches[0].clientY : null;
+      const free = !(event.target as Element).closest("input, textarea");
+      finger = event.touches.length === 1 && free && !playing() && !moving && !zoomed() ? event.touches[0].clientY : null;
       fingerX = event.touches[0].clientX;
     };
     const onTouchMove = (event: TouchEvent) => {
@@ -166,8 +158,9 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
 
     const onKey = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (playing()) return;
       const target = event.target as Element;
-      if (target.closest("dialog, input, textarea, select, [data-drag]")) return;
+      if (target.closest("input, textarea")) return;
       const space = event.key === " " && !target.closest("button, a");
       const page = height() * 0.85;
       const by =
@@ -181,12 +174,13 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
 
     // The scroll bar, the Tab key and a phone's own coasting can still stop between two screens.
     const onScroll = () => {
-      show();
       if (!moving) {
         const y = window.scrollY;
         const all = stops();
         const i = indexAt(all, y);
         const next = all[i + 1];
+        // After a refresh the browser stops at a heading, a little above its screen.
+        if (next && y > all[i].end + 1 && y < next.top && y >= next.top - 24) return jump(next.top);
         if (next && y > all[i].end + 1 && y < next.top - 1) {
           const down = y > before;
           const edge = down ? all[i].end : next.top;
@@ -212,12 +206,16 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
       if (!target || event.metaKey || event.ctrlKey || event.shiftKey) return;
       event.preventDefault();
       history.pushState(null, "", link.hash);
+      play(target === box);
+      if (target === box) return box.focus({ preventScroll: true });
       const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
       const last = document.documentElement.scrollHeight - window.innerHeight;
-      go(target === box ? 0 : Math.min(last, Math.round(target.getBoundingClientRect().top + window.scrollY - margin)));
+      go(Math.min(last, Math.round(target.getBoundingClientRect().top + window.scrollY - margin)));
       target.tabIndex = -1;
       target.focus({ preventScroll: true });
     };
+
+    const onHistory = () => play(location.hash === "#game");
 
     window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("touchstart", onTouchStart, { passive: true });
@@ -225,9 +223,13 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     window.addEventListener("keydown", onKey);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
+    window.addEventListener("popstate", onHistory);
     document.addEventListener("click", onClick);
+    onHistory();
     onScroll();
     return () => {
+      play(false);
+      window.removeEventListener("popstate", onHistory);
       cancelAnimationFrame(frame);
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("touchstart", onTouchStart);
@@ -241,11 +243,10 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
 
   return (
     <>
-      <div ref={stage} id="game" className="stage sticky top-0 h-svh overflow-hidden bg-ink outline-none">
+      <div ref={resume}>{children}</div>
+      <div ref={stage} id="game" tabIndex={-1} inert className="stage bg-ink outline-none">
         {game}
       </div>
-      <div className="relative z-10 bg-white">{children}</div>
-      <script dangerouslySetInnerHTML={{ __html: OPEN }} />
     </>
   );
 }

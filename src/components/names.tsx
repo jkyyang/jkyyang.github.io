@@ -1,37 +1,20 @@
 import { Fragment } from "react";
 import styles from "./names.module.css";
 
-/** Names that have a logo in public/art/logos. The logos are from Simple Icons (CC0), each in its brand's colour. */
+/** Names that have a logo in public/art/logos, from Simple Icons (CC0), each in the brand's colour. */
 const logos: Record<string, string> = {
-  "TypeScript": "typescript",
-  "Python": "python",
-  "Java": "openjdk",
-  "C++": "cplusplus",
-  "Go": "go",
-  "React": "react",
-  "Next.js": "nextdotjs",
-  "Node.js": "nodedotjs",
-  "PostgreSQL": "postgresql",
-  "Spark": "apachespark",
-  "Databricks": "databricks",
-  "Snowflake": "snowflake",
-  "PyTorch": "pytorch",
-  "CUDA": "nvidia",
-  "Azure": "microsoftazure",
-  "AWS": "amazonaws",
-  "AWS IoT": "amazonaws",
-  "Docker": "docker",
-  "Kubernetes": "kubernetes",
-  "Terraform": "terraform",
-  "CI/CD": "githubactions",
-  "ESP32": "espressif",
-  "ESP32-CAM": "espressif",
-  "MQTT": "mqtt",
-  "Django": "django",
-  "Vercel": "vercel",
-  "arXiv": "arxiv",
-  "IEEE Transactions on Mobile Computing": "ieee",
-  "Proceedings of the ACM on Human-Computer Interaction": "acm",
+  "TypeScript": "typescript.svg",
+  "React": "react.svg",
+  "Node.js": "nodedotjs.svg",
+  "PostgreSQL": "postgresql.svg",
+  "AWS": "amazonaws.svg",
+  "ESP32-CAM": "espressif.svg",
+  "MQTT": "mqtt.svg",
+  "Django": "django.svg",
+  "Vercel": "vercel.svg",
+  "arXiv": "arxiv.svg",
+  "IEEE Transactions on Mobile Computing": "ieee.svg",
+  "Proceedings of the ACM on Human-Computer Interaction": "acm.svg",
 };
 
 /** A list of names, "Python, SQL", each after its logo if it has one. A name never breaks from its logo. */
@@ -44,7 +27,7 @@ export function Names({ text }: { text: string }) {
         <>
           <span className={styles.logo}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/art/logos/${logos[name]}.svg`} alt="" draggable={false} />
+            <img src={`/art/logos/${logos[name]}`} alt="" draggable={false} />
             {"\u2060"}
           </span>
           {name}

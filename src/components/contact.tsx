@@ -122,7 +122,7 @@ export function Contact() {
             {/* Hidden from people. Bots fill it in, and the service then drops the message. */}
             <input name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
             <fieldset className={styles.fleet}>
-              <legend className="sr-only">Send it with</legend>
+              <legend>Send it with</legend>
               <div className={styles.places}>
                 {fleet.map(({ place, short }) => (
                   <button key={place} type="button" aria-label={place} aria-pressed={shown === place} onClick={() => setShown(place)}>

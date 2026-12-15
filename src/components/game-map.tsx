@@ -13,7 +13,7 @@ const INK = "#0e1a30";
 /** A small plane pointing up, on a 12 by 12 grid. */
 const AIRPORT = "M-1-5H1V-2H2V-1H4V1H1V3H2V4H-2V3H-1V1H-4V-1H-2V-2H-1Z";
 /** The part of the map every screen shows, in drawing units. */
-export const VIEW = { x: 45, y: 165, width: 985, height: 640 };
+export const VIEW = { x: -35, y: 165, width: 1050, height: 640 };
 
 type Box = { x: number; y: number; w: number; h: number };
 

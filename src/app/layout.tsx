@@ -25,14 +25,24 @@ export const metadata: Metadata = {
   },
 };
 
-/** A new visit opens on the résumé, below the game. Nothing is painted until `OPEN` in modules.tsx has moved there. */
-const HIDE = `if(performance.getEntriesByType("navigation")[0]?.type==="navigate")document.documentElement.classList.add("opening")`;
+/**
+ * For some minutes after a deploy GitHub Pages can answer 404 for the new scripts, and a kept page can ask for scripts that are gone. If a
+ * script fails, this waits until the newest page and all its scripts are there, and loads the page again, once a minute at most.
+ */
+const MEND = `{const recent=()=>{try{return Date.now()-sessionStorage.getItem("again")<60000}catch{return true}};
+let waiting=false;
+addEventListener("error",({target})=>{
+if(waiting||target.tagName!=="SCRIPT"||!target.src.includes("/_next/")||recent())return;
+waiting=true;
+const get=async url=>{const answer=await fetch(url,{cache:"reload"});if(!answer.ok)throw 0;return answer.text()};
+const retry=async left=>{try{const page=await get(location.pathname);await Promise.all([...new Set(page.match(/\\/_next\\/static\\/[^"\\\\]+\\.js/g))].map(get));sessionStorage.setItem("again",Date.now());location.reload()}catch{if(left)setTimeout(retry,4000,left-1)}};
+retry(60)},true)}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en">
       <head>
-        <script dangerouslySetInnerHTML={{ __html: HIDE }} />
+        <script dangerouslySetInnerHTML={{ __html: MEND }} />
       </head>
       <body className={`${barlow.variable} ${pixel.variable} bg-white font-sans text-[17px] leading-relaxed text-ink antialiased`}>
         {children}

@@ -175,7 +175,10 @@ export function drive(img: HTMLImageElement, { first, next, flies, wait }: Order
   };
 }
 
-/** Calls `step` with the seconds since the last frame, only while the element is on the screen. */
+/** The game lies over the page. A "game" event on the window tells when that changes. */
+export const playing = () => document.getElementById("game")!.hasAttribute("data-open");
+
+/** Calls `step` with the seconds since the last frame, only while the element is on the screen and the game is closed. */
 export function whileSeen(element: Element, step: (seconds: number) => void) {
   let frame = 0;
   let last = 0;
@@ -185,13 +188,20 @@ export function whileSeen(element: Element, step: (seconds: number) => void) {
     step(seconds);
     frame = requestAnimationFrame(tick);
   };
-  const seen = new IntersectionObserver(([entry]) => {
+  let near = false;
+  const check = () => {
     cancelAnimationFrame(frame);
     last = 0;
-    if (entry.isIntersecting) frame = requestAnimationFrame(tick);
+    if (near && !playing()) frame = requestAnimationFrame(tick);
+  };
+  const seen = new IntersectionObserver(([entry]) => {
+    near = entry.isIntersecting;
+    check();
   });
   seen.observe(element);
+  addEventListener("game", check);
   return () => {
+    removeEventListener("game", check);
     seen.disconnect();
     cancelAnimationFrame(frame);
   };

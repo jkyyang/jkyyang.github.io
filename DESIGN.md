@@ -4,10 +4,10 @@ The one place for this site's rules. Read it before changing how anything looks,
 
 ## The page
 
-- Two modules: the **game**, and the **résumé** below it. A visit opens on the résumé; scrolling up goes the whole way to the game.
+- Two modules: the **résumé**, and the **game**, which lies over it once opened. Scrolling never opens the game. The line on the first screen opens it, pulled or pressed, and so does "My own game" under Off duty. "Résumé" or Back closes it.
 - The page never moves by itself.
 - Résumé order: who I am, Education with Experience, Projects, Publications, Contact.
-- The page moves one screen at a time and holds at each: game, about, education with experience, projects with papers, contact. A part taller than the window scrolls freely inside. Nothing is cut off or scrolls sideways.
+- The page moves one screen at a time and holds at each: about, education with experience, projects with papers, contact. A part taller than the window scrolls freely inside. Nothing is cut off or scrolls sideways.
 - Education comes before experience, and on a computer both are on one screen.
 - Check at 1215×756, 1440×900, 1920×1000, 2560×1300, 1024×768, 820×1180, 390×844 and 390×664.
 
@@ -48,9 +48,10 @@ The one place for this site's rules. Read it before changing how anything looks,
 - The timeline's tracks carry years but no names: each one leads to its crest.
 - Trains stand on a track with sleepers, over a thin strip of land, the same on About and Contact. Green is never a large empty block.
 - About is one landscape: pale under the text, in full colour to the right of a line. The line can be pulled and springs back. Pulled to the left the landscape covers the text, "Tada!" lands and the game opens.
-- The bar's train can be pulled to any station and the page follows. The game has no station: it opens by scrolling up, or by the line on the first screen, with pixels and "Tada!".
+- The bar's train can be pulled to any station and the page follows. The game has no station.
 - What Jack is seeking stands on About as a blue station sign over the links, as wide as they are, and leads to Contact. Nothing else beside the text is blue.
-- A tool, a venue or a way to reach Jack that has a logo shows it before the name, in the brand's own colour, white on blue. Logos are from Simple Icons, listed in `src/components/names.tsx`.
+- The skills on About are plain text without logos. Off duty shows the two games as their logos, large enough to read, then a link to the game here. In projects and papers a tool or venue shows its logo before the name, from `src/components/names.tsx`.
+- If a script fails to load, the page loads itself again once the files are there.
 - Seeking is the only coloured sign on About. Under it stand the six ways to find Jack (Email, LinkedIn, GitHub, Google Scholar, Steam, Discord), all ink and one size, each with its logo. Contact does not repeat them.
 - On a wide window every screen fits the window. The lint measures it.
 - About shows a skill set: Software, Data, AI, Cloud, IoT, a line each, only names of skills on the résumé, strongest first. No sentences about what was built, and no office tools such as Power BI.
@@ -60,6 +61,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 - A plane that leaves runs level, then pulls up, with its nose along the path. On About its nose waits at 0.618 of the sky.
 - Contact opens with a sentence in Jack's own voice and says what to write about.
 - Behind the trains, skylines of the places in the résumé drift by: Toronto, Mississauga, Chengdu, Singapore, Vancouver, Hamilton. Three flat blues and a few pale details, drawn by `scripts/draw_skylines.py`. The train stays the brightest thing. Under Projects and Publications the same skyline stands faded on white.
+- The form on Contact is light: clear fields with a white line under each, never white boxes, and it lines up with the fleet: the first field with the four tiles, the button with the last vehicles.
 - Contact has the form on the left and an index of the fleet on the right: four tiles for the places (Canada, US, Asia, Freight), and under them the vehicles of the chosen place only, two columns of large pictures with names. Never the whole fleet at once, and nothing half in view. The visitor picks the one that takes the message. It waits on the line at the bottom and leaves when the message is sent, and a thank-you takes the place of the form. Private jets carry their real model names. The chosen one has a white line around its own shape, never a filled box.
 - The timeline is a fifth longer than a wide window. The window follows the trains to today, then the line can be pulled back and forth, and a little way into the years ahead. A train can be tugged and springs back, and a click on the line or a crest sends the train there, with the solid colour of the track always ending at its front, where the crest hops. Work runs on past today, off the page.
 - About lists skills from the résumé, not the job or degree, which the next screen shows. Beside it trains and planes come, wait and leave in turn. They can be tugged and spring back, and a click sends them off.

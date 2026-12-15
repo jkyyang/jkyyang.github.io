@@ -3,7 +3,6 @@ import { Contact } from "@/components/contact";
 import { Discord } from "@/components/discord";
 import { Scene } from "@/components/scene";
 import { Line } from "@/components/line";
-import { Names } from "@/components/names";
 import { Timeline } from "@/components/timeline";
 import { Work } from "@/components/work";
 import { aboutMe } from "@/data/aboutme";
@@ -43,11 +42,20 @@ export function Resume() {
             {aboutMe.facts.map(({ label, text, style }: { label: string; text: string; style?: string }) => (
               <div key={label}>
                 <dt className={style}>{label}</dt>
-                <dd>
-                  <Names text={text} />
-                </dd>
+                <dd>{text}</dd>
               </div>
             ))}
+            <div className={styles.games}>
+              <dt>Off duty</dt>
+              {aboutMe.offDuty.map(({ name, logo, url, short }: { name: string; logo?: string; url?: string; short?: string }) => (
+                <dd key={name}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {logo && <img src={logo} alt={name} />}
+                  {short && <span aria-hidden="true">{short}</span>}
+                  {url && <a href={url}>{name}</a>}
+                </dd>
+              ))}
+            </div>
           </dl>
           <ul className={styles.links}>
             <li className={styles.sign}>

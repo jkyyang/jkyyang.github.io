@@ -23,11 +23,16 @@ export const aboutMe = {
     { label: "AI", text: "PyTorch, CUDA, Pre-training, LoRA fine-tuning, Evaluation, LLM agents" },
     { label: "Cloud", text: "Azure, AWS, Docker, Kubernetes, Terraform, CI/CD", style: "text-sky" },
     { label: "IoT", text: "Embedded systems, On-device machine learning, ESP32, MQTT, AWS IoT", style: "text-land" },
-    { label: "Home", text: "Mississauga, Ontario" },
-    { label: "Off duty", text: "Cities: Skylines, Cities: Skylines II and other city builders" },
+    { label: "Based in", text: "Mississauga, Ontario" },
   ],
   email: "jackyyang320@gmail.com",
   discord: "jkyyang",
+  /** Games. The first logo is the name itself. The last is the game on this page. */
+  offDuty: [
+    { name: "Cities: Skylines", logo: "/art/logos/skylines.webp" },
+    { name: "Cities: Skylines II", logo: "/art/logos/skylines2.webp", short: "II" },
+    { name: "My own game", url: "#game" },
+  ],
   /** The sign on the first screen, the loudest thing there after the name. */
   seeking: { what: "Seeking new grad roles", detail: "Software, data and AI, from April 2027" },
   links: [

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import styles from "./line.module.css";
 
-/** In the order of the page. The game has no station: it is above the page, or behind the line on the first screen. Projects and Publications share a screen, side by side. A phone has room only for the short names. */
+/** In the order of the page. The game has no station: it is behind the line on the first screen. Projects and Publications share a screen, side by side. A phone has room only for the short names. */
 const stations = [
   { label: "Jack Yang", short: "Jack", id: "about" },
   { label: "Experience", id: "experience" },
