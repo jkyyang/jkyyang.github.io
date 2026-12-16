@@ -43,7 +43,7 @@
   font-weight: 500;
 }
 
-/* The two games by their logos, then the one on this page. */
+/* The two games by their logos. */
 .facts .games {
   display: flex;
   align-items: center;
@@ -67,11 +67,6 @@
   height: 40px;
 }
 
-.games a {
-  padding-block: 8px;
-  color: #0f5bd0;
-  font-weight: 600;
-}
 
 @media (min-width: 1024px) {
   .about {

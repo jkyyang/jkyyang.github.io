@@ -4,7 +4,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 
 ## The page
 
-- Two modules: the **résumé**, and the **game**, which lies over it once opened. Scrolling never opens the game. The line on the first screen opens it, pulled or pressed, and so does "My own game" under Off duty. "Résumé" or Back closes it.
+- Two modules: the **résumé**, and the **game**, which lies over it once opened. Scrolling never opens the game. Only the line on the first screen opens it, pulled or pressed, so a phone has no way in. "Résumé" or Back closes it.
 - The page never moves by itself.
 - Résumé order: who I am, Education with Experience, Projects, Publications, Contact.
 - The page moves one screen at a time and holds at each: about, education with experience, projects with papers, contact. A part taller than the window scrolls freely inside. Nothing is cut off or scrolls sideways.
@@ -50,7 +50,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 - About is one landscape: pale under the text, in full colour to the right of a line. The line can be pulled and springs back. Pulled to the left the landscape covers the text, "Tada!" lands and the game opens.
 - The bar's train can be pulled to any station and the page follows. The game has no station.
 - What Jack is seeking stands on About as a blue station sign over the links, as wide as they are, and leads to Contact. Nothing else beside the text is blue.
-- The skills on About are plain text without logos. Off duty shows the two games as their logos, large enough to read, then a link to the game here. In projects and papers a tool or venue shows its logo before the name, from `src/components/names.tsx`.
+- The skills on About are plain text without logos. Off duty shows the two games as their logos, large enough to read. In projects and papers a tool or venue shows its logo before the name, from `src/components/names.tsx`.
 - If a script fails to load, the page loads itself again once the files are there.
 - Seeking is the only coloured sign on About. Under it stand the six ways to find Jack (Email, LinkedIn, GitHub, Google Scholar, Steam, Discord), all ink and one size, each with its logo. Contact does not repeat them.
 - On a wide window every screen fits the window. The lint measures it.

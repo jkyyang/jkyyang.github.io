@@ -22,16 +22,15 @@ export const aboutMe = {
     { label: "Data", text: "SQL, PostgreSQL, Spark, Databricks, Snowflake, ETL, Data analysis" },
     { label: "AI", text: "PyTorch, CUDA, Pre-training, LoRA fine-tuning, Evaluation, LLM agents" },
     { label: "Cloud", text: "Azure, AWS, Docker, Kubernetes, Terraform, CI/CD", style: "text-sky" },
-    { label: "IoT", text: "Embedded systems, On-device machine learning, ESP32, MQTT, AWS IoT", style: "text-land" },
+    { label: "IoT", text: "On-device machine learning, ESP32, MQTT, AWS IoT", style: "text-land" },
     { label: "Based in", text: "Mississauga, Ontario" },
   ],
   email: "jackyyang320@gmail.com",
   discord: "jkyyang",
-  /** Games. The first logo is the name itself. The last is the game on this page. */
+  /** Games. The first logo is the name itself. */
   offDuty: [
     { name: "Cities: Skylines", logo: "/art/logos/skylines.webp" },
-    { name: "Cities: Skylines II", logo: "/art/logos/skylines2.webp", short: "II" },
-    { name: "My own game", url: "#game" },
+    { name: "Cities: Skylines II", logo: "/art/logos/skylines2.webp" },
   ],
   /** The sign on the first screen, the loudest thing there after the name. */
   seeking: { what: "Seeking new grad roles", detail: "Software, data and AI, from April 2027" },

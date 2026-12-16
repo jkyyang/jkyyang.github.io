@@ -47,12 +47,10 @@ export function Resume() {
             ))}
             <div className={styles.games}>
               <dt>Off duty</dt>
-              {aboutMe.offDuty.map(({ name, logo, url, short }: { name: string; logo?: string; url?: string; short?: string }) => (
+              {aboutMe.offDuty.map(({ name, logo }: { name: string; logo: string }) => (
                 <dd key={name}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {logo && <img src={logo} alt={name} />}
-                  {short && <span aria-hidden="true">{short}</span>}
-                  {url && <a href={url}>{name}</a>}
+                  <img src={logo} alt={name} />
                 </dd>
               ))}
             </div>

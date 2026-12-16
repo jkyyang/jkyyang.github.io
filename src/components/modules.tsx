@@ -76,7 +76,11 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
         // Leaves at once and settles gently, like a damped spring that doesn't swing back.
         jump(from + (top - from) * (1 - (1 - t) ** 4));
         if (t < 1) frame = requestAnimationFrame(step);
-        else moving = false;
+        else {
+          moving = false;
+          // The last steps are under a pixel, so the browser may not report them.
+          onScroll();
+        }
       };
       frame = requestAnimationFrame(step);
     };
@@ -223,6 +227,9 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     window.addEventListener("keydown", onKey);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
+    // The timeline takes its new height a moment after the window.
+    const size = new ResizeObserver(onResize);
+    size.observe(resume.current!);
     window.addEventListener("popstate", onHistory);
     document.addEventListener("click", onClick);
     onHistory();
@@ -237,6 +244,7 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
+      size.disconnect();
       document.removeEventListener("click", onClick);
     };
   }, []);

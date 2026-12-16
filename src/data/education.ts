@@ -22,7 +22,7 @@ export const education: Entry[] = [
     crest: "sichuan.webp",
     city: "Chengdu, Sichuan",
     keywords: [
-      { label: "Studied", words: ["Mechanical engineering", "3D modelling", "Electronics", "Computer science"] },
+      { label: "Studied", words: ["Computer science", "IoT"] },
       { label: "Research", words: ["Hand gesture recognition from visible light"] },
     ],
   },
