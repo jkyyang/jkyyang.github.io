@@ -10,6 +10,7 @@ import {
   earned, isLate, MAX_RUNNING, MAX_WAITING, nextOrder, planTrip, serviceTrip,
   type Order, type Service, type Trip,
 } from "@/lib/game";
+import { still } from "@/lib/motion";
 import { CELL, type Frame } from "@/lib/pixels";
 import type { Network } from "@/lib/rail";
 import { loadGame, saveGame } from "@/lib/save";
@@ -64,7 +65,7 @@ export function Game() {
       count.current = save.count;
     }
     setReady(true);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setPaused(true);
+    if (still()) setPaused(true);
     fetch("/rail/network.json")
       .then((response) => {
         if (!response.ok) throw new Error(`network.json: ${response.status}`);

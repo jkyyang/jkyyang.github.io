@@ -114,13 +114,6 @@ h1:hover .hello > span {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hello > span,
-  h1:hover .hello > span {
-    animation: none;
-  }
-}
-
 /* Every way to find Jack: signs of one size and one colour. */
 .links {
   display: grid;

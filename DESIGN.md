@@ -32,7 +32,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 - The game is pixel art: 4px map pixels, 2px vehicle pixels, never blurred, and dark outlines on the sprites. No shadows or glows. The résumé stays flat, with plain colours and thin lines.
 - Paper pictures are parts of figures from the papers, in `public/images/papers/`. A paper with nothing but tables gets a line drawing on green. No film stills or real people from a dataset.
 - Orders bounce when they land. No flat stacked bands.
-- `prefers-reduced-motion` stops the movement, and everything still works.
+- Windows sends `prefers-reduced-motion` for everyone who turned "Animation effects" off. It stops only what moves the whole screen (turning a page, opening the game, "Tada!"). Trains, planes, skylines, the timeline and cards keep moving. See `src/lib/motion.ts`.
 
 ## Words
 

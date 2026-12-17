@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { aboutMe, service } from "@/data/aboutme";
 import { vehicles } from "@/data/vehicles";
+import { still } from "@/lib/motion";
 import { art, drive, whileSeen } from "@/lib/traffic";
 import { Cities } from "./cities";
 import styles from "./contact.module.css";
@@ -34,7 +35,7 @@ export function Contact() {
 
   useEffect(() => {
     const img = vehicle.current!;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (still()) return;
     const next = (id: string) => {
       const following = order[(order.indexOf(id) + 1) % order.length];
       setChosen(following);

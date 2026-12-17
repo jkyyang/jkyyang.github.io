@@ -57,12 +57,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .line a[aria-current]::after {
-    animation: none;
-  }
-}
-
 .line a:focus-visible {
   outline-offset: -4px;
 }

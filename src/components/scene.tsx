@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { vehicles } from "@/data/vehicles";
+import { still } from "@/lib/motion";
 import { art, drive, whileSeen } from "@/lib/traffic";
 import { Cities } from "./cities";
 import { Edge } from "./edge";
@@ -17,7 +18,7 @@ export function Scene() {
 
   useEffect(() => {
     const scene = root.current!;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (still()) return;
     const [plane, train] = scene.querySelectorAll<HTMLImageElement>(":scope > img");
     const traffic = [
       drive(plane, { first: "porter", next: after(planes), flies: () => true, wait: 9 }),

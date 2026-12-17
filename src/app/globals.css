@@ -512,10 +512,3 @@ button:focus-visible {
     transform: none;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .fade,
-  .order {
-    animation: none;
-  }
-}

@@ -241,6 +241,9 @@ const H1 = 'document.querySelector("h1")';
 /** What the page may cost. Sizes are in KB before compression. A slow build machine can't judge frames, so those count only elsewhere. */
 const LIMITS = { busy: 0.5, frames: 50, scripts: 700, pictures: 1800, elements: 2000 };
 
+/** Holds a page at rest, so that it can be measured. */
+const STILL = `{const real=matchMedia;window.matchMedia=(query)=>query==="(update: fast)"?real("not all"):real(query);addEventListener("DOMContentLoaded",()=>document.head.insertAdjacentHTML("beforeend","<style>*{animation:none!important;transition:none!important}</style>"))}`;
+
 /** Animations that run where nobody sees them. */
 function unseen() {
   return document
@@ -355,7 +358,7 @@ async function main() {
       await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
       await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: motion ? "no-preference" : "reduce" }] });
       await send("Page.addScriptToEvaluateOnNewDocument", {
-        source: `{const real=fetch;window.fetch=(url,...rest)=>String(url).includes("/api/")?Promise.resolve(new Response(String(url).includes("scores")?'[{"name":"Alex","city":"Toronto","country":"CA","score":5200}]':'{"sent":true}')):real(url,...rest)}`,
+        source: `${motion ? "" : STILL}{const real=fetch;window.fetch=(url,...rest)=>String(url).includes("/api/")?Promise.resolve(new Response(String(url).includes("scores")?'[{"name":"Alex","city":"Toronto","country":"CA","score":5200}]':'{"sent":true}')):real(url,...rest)}`,
       });
       await send("Page.navigate", { url: `${site}#game` });
       for (let i = 0; i < 100 && !(await run('document.readyState==="complete"&&!!document.querySelector(".order")')); i++) await wait(100);

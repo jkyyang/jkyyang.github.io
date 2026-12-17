@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { calm } from "@/lib/motion";
 
 /** Where a screen rests. One taller than the window scrolls freely from `top` to `end`. */
 interface Stop {
@@ -19,7 +20,6 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
 
   useEffect(() => {
     const box = stage.current!;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     const height = () => box.offsetHeight;
     const playing = () => "open" in box.dataset;
     let frame = 0;
@@ -64,7 +64,7 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
       const from = window.scrollY;
       const far = Math.abs(top - from) / height();
       coasting = true;
-      if (still.matches || far < 0.002) {
+      if (calm() || far < 0.002) {
         moving = false;
         return jump(top);
       }

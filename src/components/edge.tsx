@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { calm } from "@/lib/motion";
 import { tada } from "@/lib/tada";
 import styles from "./scene.module.css";
 
@@ -16,7 +17,6 @@ export function Edge() {
   useEffect(() => {
     const knob = button.current!;
     const section = knob.parentElement!;
-    const still = matchMedia("(prefers-reduced-motion: reduce)");
     let held: { by: number; from: number; moved: boolean } | null = null;
     let opening = false;
     let x = 0;
@@ -66,7 +66,7 @@ export function Edge() {
       held = null;
       delete knob.dataset.held;
       speed = Math.min(speed, 0);
-      if (still.matches) arrive();
+      if (calm()) arrive();
       else run();
     };
     const arrive = () => {
@@ -108,7 +108,6 @@ export function Edge() {
       held = null;
       delete knob.dataset.held;
       if (x < home() * FAR) open();
-      else if (still.matches) rest();
       else run();
     };
     // A click or Enter opens the game as well. The click that ends a pull doesn't.

@@ -34,9 +34,3 @@
     transform: translateX(-50%);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .cities > div {
-    animation: none;
-  }
-}

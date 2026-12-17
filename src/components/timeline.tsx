@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import type { Entry } from "@/data/experience";
+import { still } from "@/lib/motion";
 import { tada } from "@/lib/tada";
 import styles from "./timeline.module.css";
 
@@ -184,7 +185,7 @@ export function Timeline(props: { experience: Entry[]; education: Entry[]; today
   const reached = { work: tracks.work.at(nose.work)[0], study: tracks.study.at(nose.study)[0] };
 
   useEffect(() => {
-    if (!root.current || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!root.current || still()) return;
     const board = root.current;
     const wide = matchMedia("(min-width: 1100px)");
     let stop = () => {};

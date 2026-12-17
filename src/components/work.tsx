@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Item } from "@/data/item";
 import { projects } from "@/data/portfolio";
 import { publications } from "@/data/publication";
+import { calm, still } from "@/lib/motion";
 import { Cities } from "./cities";
 import { Names } from "./names";
 import styles from "./work.module.css";
@@ -21,13 +22,11 @@ export function Work() {
   const step = (by: number) => {
     const box = rail.current!;
     const card = box.querySelector("li")!;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    box.scrollBy({ left: by * (card.offsetWidth + parseFloat(getComputedStyle(card.parentElement!).columnGap)), behavior: still ? "instant" : "smooth" });
+    box.scrollBy({ left: by * (card.offsetWidth + parseFloat(getComputedStyle(card.parentElement!).columnGap)), behavior: still() ? "instant" : "smooth" });
   };
 
   useEffect(() => {
     const box = rail.current!;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     const show = (hash: string, behavior: ScrollBehavior) => {
       const group = groups.some(({ id }) => `#${id}` === hash) && document.getElementById(hash.slice(1));
       if (group) box.scrollTo({ left: group.offsetLeft - parseFloat(getComputedStyle(box).paddingLeft), behavior });
@@ -39,7 +38,7 @@ export function Work() {
     };
     const onLink = (event: MouseEvent) => {
       const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
-      if (link) show(link.hash, still.matches ? "instant" : "smooth");
+      if (link) show(link.hash, calm() ? "instant" : "smooth");
     };
     const onHash = () => show(location.hash, "instant");
     const onKey = (event: KeyboardEvent) => {
@@ -78,7 +77,7 @@ export function Work() {
     // The cards roll in the first time the screen comes up.
     let arrive: IntersectionObserver | undefined;
     let rolling = 0;
-    if (!still.matches && box.getBoundingClientRect().top > window.innerHeight * 0.6) {
+    if (!still() && box.getBoundingClientRect().top > window.innerHeight * 0.6) {
       box.dataset.away = "";
       arrive = new IntersectionObserver(
         ([entry]) => {

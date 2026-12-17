@@ -1,9 +1,11 @@
+import { calm } from "./motion";
+
 const COLOURS = ["#0f5bd0", "#2b7a52", "#0e1a30", "#c3d6f3", "#c6ddd1", "#ffffff"];
 const SQUARES = 90;
 
 /** Pixels burst out of an element, toward the middle, and rain down. A word lands in the middle of the screen, unless it is empty. */
 export function tada(from: Element, text = "Tada!") {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (calm()) return;
   const box = from.getBoundingClientRect();
   const side = box.left > innerWidth / 2 ? -1 : 1;
   const layer = document.createElement("div");

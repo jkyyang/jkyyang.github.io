@@ -267,9 +267,3 @@
     --card: 80vw;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .card {
-    transition: none;
-  }
-}
