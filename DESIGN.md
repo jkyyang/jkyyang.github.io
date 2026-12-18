@@ -7,9 +7,9 @@ The one place for this site's rules. Read it before changing how anything looks,
 - Two modules: the **résumé**, and the **game**, which lies over it once opened. Scrolling never opens the game. Only the line on the first screen opens it, pulled or pressed, so a phone has no way in. "Résumé" or Back closes it.
 - The page never moves by itself.
 - Résumé order: who I am, Education with Experience, Projects, Publications, Contact.
-- The page moves one screen at a time and holds at each: about, education with experience, projects with papers, contact. A part taller than the window scrolls freely inside. Nothing is cut off or scrolls sideways.
+- With a wheel or keys the page moves one screen at a time and holds at each: about, education with experience, projects with papers, contact. A part taller than the window scrolls freely inside. Under a finger the page scrolls freely and no script moves it. Nothing is cut off or scrolls sideways.
 - Education comes before experience, and on a computer both are on one screen.
-- Check at 1215×756, 1440×900, 1920×1000, 2560×1300, 1024×768, 820×1180, 390×844 and 390×664.
+- Check at 1215×756, 1440×900, 1920×1000, 2560×1300, 1024×768, 820×1180, 390×844, 390×664 and 320×640.
 
 ## Look
 
@@ -43,7 +43,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 - Degrees show what was studied and what was researched, never "Project" or "Tasks", and no years as a label. Jobs show their field or project, then the tasks.
 - Procor is written "Procor (UTLX, Marmon Rail)". VisNARN is "Used at Procor", TurnerBox is "Developed at Everyday Design Studio, Simon Fraser University".
 - Home is Mississauga, Ontario. It is not marked on the map.
-- On a phone or tablet the train runs down the left edge through Education, crosses a yard of parallel tracks to the right edge, turning from green to blue, and runs down through Experience. Text is always left-aligned. In Experience its block stands against the rail on the right. Oldest to newest, and the train only moves forward.
+- On a phone or tablet the train runs down the left edge through Education, crosses a yard of parallel tracks to the right edge, turning from green to blue, and runs down through Experience. Text is always left-aligned. In Experience its block stands against the rail on the right. Oldest to newest, and the train follows the scrolling both ways, back up the page too.
 - Every job and degree has the same lines in the same order: title, team or lab, company or school, city, dates, advisor or manager with a link, keywords. A line with nothing to say is left out.
 - The timeline's tracks carry years but no names: each one leads to its crest.
 - Trains stand on a track with sleepers, over a thin strip of land, the same on About and Contact. Green is never a large empty block.
@@ -60,7 +60,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 - The ways to reach Jack stand opposite the heading, each the same two lines: where, and the name there. After sending, the thanks stand in the middle of the sky.
 - A plane that leaves runs level, then pulls up, with its nose along the path. On About its nose waits at 0.618 of the sky.
 - Contact opens with a sentence in Jack's own voice and says what to write about.
-- Behind the trains, skylines of the places in the résumé drift by: Toronto, Mississauga, Chengdu, Singapore, Vancouver, Hamilton. Three flat blues and a few pale details, drawn by `scripts/draw_skylines.py`. The train stays the brightest thing. Under Projects and Publications the same skyline stands faded on white.
+- Behind the trains, skylines of the places in the résumé drift by: Toronto, Mississauga, Chengdu, Singapore, Vancouver, Hamilton. Three flat blues and a few pale details, drawn by `scripts/draw_skylines.py`. The train stays the brightest thing. Under Projects and Publications the same skyline stands faded on white. On a phone or tablet it is 280px high, with clear air over the train and under the cards.
 - The form on Contact is light: clear fields with a white line under each, never white boxes, and it lines up with the fleet: the first field with the four tiles, the button with the last vehicles.
 - Contact has the form on the left and an index of the fleet on the right: four tiles for the places (Canada, US, Asia, Freight), and under them the vehicles of the chosen place only, two columns of large pictures with names. Never the whole fleet at once, and nothing half in view. The visitor picks the one that takes the message. It waits on the line at the bottom and leaves when the message is sent, and a thank-you takes the place of the form. Private jets carry their real model names. The chosen one has a white line around its own shape, never a filled box.
 - The timeline is a fifth longer than a wide window. The window follows the trains to today, then the line can be pulled back and forth, and a little way into the years ahead. A train can be tugged and springs back, and a click on the line or a crest sends the train there, with the solid colour of the track always ending at its front, where the crest hops. Work runs on past today, off the page.

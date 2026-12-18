@@ -118,14 +118,12 @@ export function Edge() {
       if (!section.style.getPropertyValue("--edge")) x = home();
       open();
     };
-    const keep = (event: TouchEvent) => event.stopPropagation();
 
     knob.addEventListener("pointerdown", onDown);
     knob.addEventListener("pointermove", onMove);
     knob.addEventListener("pointerup", onUp);
     knob.addEventListener("pointercancel", onUp);
     knob.addEventListener("click", onClick);
-    knob.addEventListener("touchstart", keep, { passive: true });
     window.addEventListener("resize", rest);
     return () => {
       rest();
@@ -135,7 +133,6 @@ export function Edge() {
       knob.removeEventListener("pointerup", onUp);
       knob.removeEventListener("pointercancel", onUp);
       knob.removeEventListener("click", onClick);
-      knob.removeEventListener("touchstart", keep);
       window.removeEventListener("resize", rest);
     };
   }, []);

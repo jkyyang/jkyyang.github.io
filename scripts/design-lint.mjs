@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const OUT = new URL("../out", import.meta.url).pathname;
-const SIZES = [[1215, 756], [1440, 900], [1288, 700], [1142, 720], [1920, 1000], [2560, 1300], [1024, 768], [820, 1180], [390, 844], [390, 664]];
+const SIZES = [[1215, 756], [1440, 900], [1288, 700], [1142, 720], [1920, 1000], [2560, 1300], [1024, 768], [820, 1180], [390, 844], [390, 664], [320, 640]];
 const CHROME = [process.env.CHROME, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome"].find((path) => path && existsSync(path));
 const TYPES = { html: "text/html", css: "text/css", js: "text/javascript", svg: "image/svg+xml", json: "application/json", webp: "image/webp", png: "image/png", woff2: "font/woff2" };
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -122,6 +122,13 @@ function inspect() {
     const inText = el.matches("a") && el.closest("p, dd, li")?.textContent.trim() !== el.textContent.trim();
     if (innerWidth < 600 && !inText && el.getBoundingClientRect().height < 32) say("tap size", el, `${Math.round(el.getBoundingClientRect().height)}px high, at least 32`);
   }
+  for (const el of controls.filter((node) => node.matches("a, button") && getComputedStyle(node).display === "flex")) {
+    const inside = document.createRange();
+    inside.selectNodeContents(el);
+    const text = inside.getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    if (text.right > box.right - 4 || text.left < box.left) say("spill", el, `${Math.round(text.width)}px of content in ${Math.round(box.width)}px`);
+  }
   // Controls side by side: one height, one middle, one gap.
   for (const parent of new Set(controls.map((el) => (el.parentElement.matches("li") ? el.parentElement.parentElement : el.parentElement)))) {
     const boxes = controls.filter((el) => (el.parentElement.matches("li") ? el.parentElement.parentElement : el.parentElement) === parent).map((el) => ({ el, box: el.getBoundingClientRect() }));
@@ -216,6 +223,33 @@ async function follows() {
   return found;
 }
 
+/** Scrolls the tall timeline down and back up, and expects the train, its solid track and the crests to go along both ways. Needs motion and a phone. */
+async function returns() {
+  const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+  const zone = document.querySelector("#experience");
+  const cars = [...zone.querySelectorAll("[data-car]")].filter((car) => car.checkVisibility());
+  const bars = [...zone.querySelectorAll("[data-bar]")];
+  const state = () => ({
+    train: Math.max(...cars.map((car) => car.getBoundingClientRect().bottom)) - zone.getBoundingClientRect().top,
+    solid: bars.reduce((sum, bar) => sum + bar.getBoundingClientRect().height, 0),
+    closed: zone.querySelectorAll("[data-closed]").length,
+  });
+  const goTo = async (part) => {
+    const { top, height } = zone.getBoundingClientRect();
+    scrollTo({ top: scrollY + top + (height - innerHeight) * part, behavior: "instant" });
+    await pause(2500);
+    return state();
+  };
+  document.documentElement.style.scrollSnapType = "none";
+  const first = await goTo(0.1);
+  const far = await goTo(0.9);
+  const back = await goTo(0.1);
+  const found = [];
+  if (far.train < first.train + 300) found.push("back: the train does not run down with the page");
+  for (const [name, value] of Object.entries(first)) if (Math.abs(back[name] - value) > 12) found.push(`back: after scrolling back, ${name} is ${Math.round(back[name])} and was ${Math.round(value)}`);
+  return found;
+}
+
 /** Expects clear space at both ends of every vehicle, so that none is cut when all of it rolls by. */
 async function whole(names) {
   const found = [];
@@ -300,11 +334,13 @@ const FAULTS = [
   ["headings", `document.querySelector("#experience h2").style.fontSize="50px"`],
   ["heading order", `${H1}.outerHTML="<h4>Jack</h4>"`],
   ["panel type", `document.querySelector(".panel-name").style.fontSize="19px"`],
+  ["spill", `document.querySelectorAll("section li a")[1].style.width="60px"`],
   ["steady", `document.querySelector(".panel-actions").style.display="flex"`],
   ["count", `document.querySelector("#projects h2").textContent="Projects 2"`],
   ["box", `document.querySelector("[data-rail] li").style.border="1px solid #d5dae3"`],
   ["time order", `document.querySelector("[data-rail] ul").append(document.querySelector("[data-rail] li"))`],
   ["fill", `document.head.append(Object.assign(document.createElement("style"),{textContent:"[data-run]{transform:none!important}"}))`],
+  ["back", `document.head.append(Object.assign(document.createElement("style"),{textContent:"#experience [data-car]{transform:none!important}"}))`, true],
   ["tap size", `Object.assign(document.querySelector(".panel-actions button").style,{height:"20px"})`, true],
 ];
 
@@ -392,11 +428,11 @@ async function main() {
         await tab.close();
       }
       for (const [rule, fault, phone] of FAULTS) {
-        const moving = rule === "fill";
-        const tab = await open(...(phone ? [390, 844] : [1440, 900]), moving);
+        const moving = { fill: follows, back: returns }[rule];
+        const tab = await open(...(phone ? [390, 844] : [1440, 900]), Boolean(moving));
         const before = new Set(moving ? [] : await look(tab));
         await tab.run(`{${fault}}`);
-        const caught = (moving ? await tab.run(`(${follows})()`) : await look(tab)).some((line) => line.startsWith(`${rule}:`) && !before.has(line));
+        const caught = (moving ? await tab.run(`(${moving})()`) : await look(tab)).some((line) => line.startsWith(`${rule}:`) && !before.has(line));
         if (!caught) missed++;
         console.log(`${caught ? "caught" : "MISSED"}  ${rule}`);
         await tab.close();
@@ -414,6 +450,12 @@ async function main() {
     note(found, "1440x900, moving");
     note(moving.errors, "1440x900, moving");
     await moving.close();
+    for (const [width, height] of [[390, 844], [820, 1180]]) {
+      const tab = await open(width, height, true);
+      note(await tab.run(`(${returns})()`), `${width}x${height}, moving`);
+      note(tab.errors, `${width}x${height}, moving`);
+      await tab.close();
+    }
     for (const [width, height] of SIZES) {
       const tab = await open(width, height);
       note(await look(tab), `${width}x${height}`);

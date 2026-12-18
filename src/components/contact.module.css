@@ -284,6 +284,15 @@
   width: min(80%, 400px);
 }
 
+/* On a phone the skyline rises well over the train. */
+@media (max-width: 1023.98px) {
+  .line {
+    --city: 280px;
+
+    height: 232px;
+  }
+}
+
 @media (min-width: 1024px) {
   .form {
     --row: clamp(48px, 9svh - 8px, 88px);

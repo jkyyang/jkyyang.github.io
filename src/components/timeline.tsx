@@ -807,7 +807,6 @@ function runDown(board: HTMLElement) {
   let marks = measure();
   let y = START;
   let speed = 0;
-  let furthest = START;
   let moving = false;
   let stop = () => {};
 
@@ -853,19 +852,19 @@ function runDown(board: HTMLElement) {
       car.classList.toggle(styles.work, x > marks.across / 2);
       car.classList.toggle(styles.study, x <= marks.across / 2);
     });
-    furthest = Math.max(furthest, y);
     bars.forEach((bar, i) => {
-      bar.style.transform = `scaleY(${filled(furthest, marks.bars[i].top, marks.bars[i].bottom)})`;
+      bar.style.transform = `scaleY(${filled(y, marks.bars[i].top, marks.bars[i].bottom)})`;
     });
-    entries.forEach((entry, i) => close(entry, furthest < marks.stations[i]));
+    entries.forEach((entry, i) => close(entry, y < marks.stations[i]));
   }
 
   function step(seconds: number) {
     const origin = train.getBoundingClientRect().top;
-    const below = Math.max(0, board.getBoundingClientRect().bottom - innerHeight);
+    const below = Math.max(0, board.getBoundingClientRect().bottom - document.documentElement.clientHeight);
+    // The height without a phone's address bar, which comes and goes and would shake the train.
     // It keeps two thirds down the screen, then runs ahead to arrive as the end of the line comes into view.
-    // It never backs up: scrolling back leaves it where it got to.
-    const target = clamp(Math.max(innerHeight * 0.62 - origin, marks.end - 2 * below, furthest), START, marks.end);
+    // Scrolling back takes it back the same way.
+    const target = clamp(Math.max(document.documentElement.clientHeight * 0.62 - origin, marks.end - 2 * below), START, marks.end);
     for (let i = 0; i < 4; i++) {
       const pull = clamp((target - y) * 26 - speed * 10.2, -5200, 5200);
       speed += (pull * seconds) / 4;
@@ -883,7 +882,7 @@ function runDown(board: HTMLElement) {
       stop();
       moving = false;
       speed = 0;
-      y = furthest = START;
+      y = START;
       return draw();
     }
     if (moving) return;

@@ -100,7 +100,6 @@ export function Line() {
       }, 1600);
       links[near].click();
     };
-    const keep = (event: TouchEvent) => event.stopPropagation();
     const measure = () => {
       const left = bar.getBoundingClientRect().left;
       centres = links.map((link) => {
@@ -119,8 +118,6 @@ export function Line() {
     train.addEventListener("pointermove", move);
     train.addEventListener("pointerup", release);
     train.addEventListener("pointercancel", release);
-    // The page doesn't turn while the train is pulled.
-    train.addEventListener("touchstart", keep, { passive: true });
 
     measure();
     const size = new ResizeObserver(measure);
@@ -134,7 +131,6 @@ export function Line() {
       train.removeEventListener("pointermove", move);
       train.removeEventListener("pointerup", release);
       train.removeEventListener("pointercancel", release);
-      train.removeEventListener("touchstart", keep);
       size.disconnect();
       document.removeEventListener("scroll", queue, { capture: true });
     };

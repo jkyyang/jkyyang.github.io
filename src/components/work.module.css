@@ -262,6 +262,15 @@
   }
 }
 
+/* On a phone the skyline has its own air under the cards. */
+@media (max-width: 1023.98px) {
+  .work {
+    --city: 280px;
+
+    padding-bottom: 140px;
+  }
+}
+
 @media (max-width: 639.98px) {
   .work {
     --card: 80vw;

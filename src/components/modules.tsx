@@ -11,7 +11,8 @@ interface Stop {
 
 /**
  * The résumé, and the game, which lies over it once opened. Only a link to `#game` opens the game, never a scroll.
- * The résumé moves one screen at a time: any scroll, swipe or key that leaves a screen goes the whole way to the next one and holds there.
+ * With a wheel or keys the résumé moves one screen at a time: a scroll that leaves a screen goes the whole way to the next one and holds there.
+ * Under a finger it scrolls freely.
  * Screens are marked with `data-screen`.
  */
 export function Modules({ game, children }: { game: ReactNode; children: ReactNode }) {
@@ -32,6 +33,8 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     let heldAt = -1000;
     /** The screen the page rests on, to return to when the window changes size. */
     let resting: number | null = null;
+    let touched = window.matchMedia("(pointer: coarse)").matches;
+    let width = window.innerWidth;
 
     const jump = (top: number) => window.scrollTo({ top, behavior: "instant" });
 
@@ -110,6 +113,7 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
 
     const onWheel = (event: WheelEvent) => {
       if (playing() || event.ctrlKey || zoomed()) return;
+      touched = false;
       // A push that starts sideways stays with the cards until it ends, however it bends.
       const same = event.timeStamp - lastWheel < 110;
       if (Math.abs(event.deltaX) > Math.abs(event.deltaY) ? !same || sideways || !coasting : same && sideways) {
@@ -128,36 +132,12 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
       if (event.deltaY && push(event.deltaY)) event.preventDefault();
     };
 
-    let finger: number | null = null;
-    let fingerX = 0;
-    const onTouchStart = (event: TouchEvent) => {
-      const free = !(event.target as Element).closest("input, textarea");
-      finger = event.touches.length === 1 && free && !playing() && !moving && !zoomed() ? event.touches[0].clientY : null;
-      fingerX = event.touches[0].clientX;
-    };
-    const onTouchMove = (event: TouchEvent) => {
-      if (moving && event.cancelable) return event.preventDefault();
-      if (finger === null || event.touches.length !== 1) return;
-      const up = finger - event.touches[0].clientY;
-      // A sideways swipe belongs to the cards, for as long as the finger is down.
-      const across = Math.abs(event.touches[0].clientX - fingerX);
-      if (across > 6 && across > Math.abs(up)) {
-        finger = null;
-        return;
-      }
-      if (Math.abs(up) <= 6) return;
-      const all = stops();
-      const i = indexAt(all, window.scrollY);
-      const inside = up > 0 ? window.scrollY < all[i].end - 1 : window.scrollY > all[i].top + 1;
-      if (inside || !all[up > 0 ? i + 1 : i - 1]) {
-        finger = null;
-        return;
-      }
-      if (event.cancelable) event.preventDefault();
-      if (Math.abs(up) > 22) {
-        finger = null;
-        push(up);
-      }
+    // A finger moves the page itself. Phones coast on their own, and a script that moves the page meanwhile makes it shake.
+    const onTouch = () => {
+      touched = true;
+      if (!moving) return;
+      cancelAnimationFrame(frame);
+      moving = false;
     };
 
     const onKey = (event: KeyboardEvent) => {
@@ -173,10 +153,11 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
         : event.key === "PageDown" || (space && !event.shiftKey) ? page
         : event.key === "PageUp" || space ? -page
         : 0;
+      if (by) touched = false;
       if (by && (moving || push(by))) event.preventDefault();
     };
 
-    // The scroll bar, the Tab key and a phone's own coasting can still stop between two screens.
+    // The scroll bar and the Tab key can still stop between two screens.
     const onScroll = () => {
       if (!moving) {
         const y = window.scrollY;
@@ -184,8 +165,8 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
         const i = indexAt(all, y);
         const next = all[i + 1];
         // After a refresh the browser stops at a heading, a little above its screen.
-        if (next && y > all[i].end + 1 && y < next.top && y >= next.top - 24) return jump(next.top);
-        if (next && y > all[i].end + 1 && y < next.top - 1) {
+        if (!touched && next && y > all[i].end + 1 && y < next.top && y >= next.top - 24) return jump(next.top);
+        if (!touched && next && y > all[i].end + 1 && y < next.top - 1) {
           const down = y > before;
           const edge = down ? all[i].end : next.top;
           const wasInside = down ? before < edge - 1 && before >= all[i].top : before > edge + 1 && before <= next.end;
@@ -200,6 +181,10 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     };
 
     const onResize = () => {
+      // A phone's address bar comes and goes while the page scrolls. Only a turned phone counts.
+      const turned = window.innerWidth !== width;
+      width = window.innerWidth;
+      if (touched && !turned) return;
       if (resting !== null && !moving) jump(stops()[resting].top);
     };
 
@@ -222,8 +207,7 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     const onHistory = () => play(location.hash === "#game");
 
     window.addEventListener("wheel", onWheel, { passive: false });
-    window.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("touchstart", onTouch, { passive: true });
     window.addEventListener("keydown", onKey);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
@@ -239,8 +223,7 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
       window.removeEventListener("popstate", onHistory);
       cancelAnimationFrame(frame);
       window.removeEventListener("wheel", onWheel);
-      window.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchstart", onTouch);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);

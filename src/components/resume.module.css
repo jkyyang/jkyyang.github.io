@@ -119,7 +119,8 @@ h1:hover .hello > span {
   display: grid;
   width: 100%;
   max-width: 520px;
-  grid-template-columns: repeat(2, 1fr);
+  /* Google Scholar, the longest name, stands in the second column and always fits. */
+  grid-template-columns: minmax(0, 1fr) minmax(max-content, 1fr);
   gap: 4px;
   margin-top: 40px;
   font-weight: 600;
@@ -142,6 +143,8 @@ h1:hover .hello > span {
 
 /* What Jack is looking for: a station sign over the links, the only blue among them. */
 .links .sign {
+  /* Its long line has no say in how wide the columns are. */
+  contain: inline-size;
   grid-column: 1 / -1;
 }
 
@@ -176,6 +179,7 @@ h1:hover .hello > span {
 }
 
 .links img {
+  flex: none;
   width: 24px;
   height: 24px;
   transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
