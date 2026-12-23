@@ -9,7 +9,8 @@ The one place for this site's rules. Read it before changing how anything looks,
 - Résumé order: who I am, Education with Experience, Projects, Publications, Contact.
 - With a wheel or keys the page moves one screen at a time and holds at each: about, education with experience, projects with papers, contact. A part taller than the window scrolls freely inside. Under a finger the page scrolls freely and no script moves it. Nothing is cut off or scrolls sideways.
 - Education comes before experience, and on a computer both are on one screen.
-- Check at 1215×756, 1440×900, 1920×1000, 2560×1300, 1024×768, 820×1180, 390×844, 390×664 and 320×640.
+- Every screen fits a window of 1280×593, which is Windows at 150%. Below 660px high the air goes first, then the pictures. Text stays at 14px or more.
+- Check at 1215×756, 1440×900, 1280×593, 1920×1000, 2560×1300, 1024×768, 820×1180, 390×844, 390×664 and 320×640.
 
 ## Look
 

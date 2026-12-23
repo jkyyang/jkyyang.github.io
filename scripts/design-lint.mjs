@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const OUT = new URL("../out", import.meta.url).pathname;
-const SIZES = [[1215, 756], [1440, 900], [1288, 700], [1142, 720], [1920, 1000], [2560, 1300], [1024, 768], [820, 1180], [390, 844], [390, 664], [320, 640]];
+const SIZES = [[1215, 756], [1440, 900], [1288, 700], [1142, 720], [1280, 593], [1920, 1000], [2560, 1300], [1024, 768], [820, 1180], [390, 844], [390, 664], [320, 640]];
 const CHROME = [process.env.CHROME, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome"].find((path) => path && existsSync(path));
 const TYPES = { html: "text/html", css: "text/css", js: "text/javascript", svg: "image/svg+xml", json: "application/json", webp: "image/webp", png: "image/png", woff2: "font/woff2" };
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));

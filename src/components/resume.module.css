@@ -221,3 +221,29 @@ h1:hover .hello > span {
     padding-block: 8px;
   }
 }
+
+/* A small laptop, or Windows at 150%. */
+@media (min-width: 1024px) and (max-height: 659.98px) {
+  .facts {
+    gap: 0 12px;
+    margin-top: 12px;
+    font-size: 14px;
+  }
+
+  .games img {
+    height: 28px;
+  }
+
+  .links {
+    margin-top: 12px;
+  }
+
+  .links a,
+  .links button {
+    height: 36px;
+  }
+
+  .links .sign a {
+    padding-block: 4px;
+  }
+}

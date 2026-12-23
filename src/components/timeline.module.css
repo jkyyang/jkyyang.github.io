@@ -709,3 +709,46 @@
     visibility: hidden;
   }
 }
+
+/* A small laptop, or Windows at 150%. */
+@media (min-width: 1100px) and (max-height: 659.98px) {
+  .plan {
+    --gap: 0.2em;
+    padding-block: 0.2em;
+    line-height: 1.2;
+  }
+
+  .above h2 {
+    margin-bottom: -16px;
+    line-height: 1;
+  }
+
+  .about h3 {
+    font-size: 1.2em;
+  }
+
+  .about > p {
+    margin-top: 0;
+  }
+
+  .marks > img {
+    height: 2em;
+  }
+
+  .marks > .mark {
+    height: 1.6em;
+  }
+
+  .keywords {
+    gap: 0;
+    margin-top: 0.2em;
+  }
+
+  .above .entry {
+    padding-bottom: 0.2em;
+  }
+
+  .below .entry {
+    padding-top: 0.2em;
+  }
+}
