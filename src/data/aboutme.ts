@@ -5,26 +5,16 @@ export const aboutMe = {
   name: "Jack Yang",
   fullName: "Jiaqi (Jack) Yang",
   /** Three clauses. A line can break between them. */
-  slogan: [
-    [
-      { text: "From IoT " },
-      { text: "sensor", style: "text-land" },
-      { text: " to " },
-      { text: "cloud", style: "text-sky" },
-      { text: " to full-stack app," },
-    ],
-    [{ text: "from data to fine-tuned model," }],
-    [{ text: "I build the whole line." }],
-  ],
+  slogan: ["From IoT sensor to cloud to full-stack app,", "from data to fine-tuned model,", "I build the whole line."],
   /** The skill set, by the kind of job, strongest first. Only names of skills on the résumé: what was built is on the next screens. */
-  facts: [
+  skills: [
     { label: "Software", text: "TypeScript, Python, Java, C++, Go, React, Next.js, Node.js" },
     { label: "Data", text: "SQL, PostgreSQL, Spark, Databricks, Snowflake, ETL, Data analysis" },
     { label: "AI", text: "PyTorch, CUDA, Pre-training, LoRA fine-tuning, Evaluation, LLM agents" },
-    { label: "Cloud", text: "Azure, AWS, Docker, Kubernetes, Terraform, CI/CD", style: "text-sky" },
-    { label: "IoT", text: "On-device machine learning, ESP32, MQTT, AWS IoT", style: "text-land" },
-    { label: "Based in", text: "Mississauga, Ontario" },
+    { label: "Cloud", text: "Azure, AWS, Docker, Kubernetes, Terraform, CI/CD" },
+    { label: "IoT", text: "On-device machine learning, ESP32, MQTT, AWS IoT" },
   ],
+  place: "Mississauga, Ontario",
   email: "jackyyang320@gmail.com",
   discord: "jkyyang",
   /** Games. The first logo is the name itself. */

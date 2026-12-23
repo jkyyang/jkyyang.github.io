@@ -22,7 +22,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 | White | `#ffffff` | Page, order tags |
 
 - Type is Barlow, kept modest: section headings about 32px at 1440 wide, text about 16px. No giant words. Names on the map are small plain white type.
-- Spacing is in steps of 4px. Controls in a row have equal widths, so a word that changes moves nothing.
+- Spacing is in steps of 4px. Controls in a row have equal widths, so a word that changes moves nothing. The links on About are as wide as their words, with equal gaps, and the one that changes stands last.
 - `npm run qa` checks the whole site against this file, and a push that fails is not published. `npm run lint` reads the code. `npm run lint:design` opens the built site in Chrome at every size above and checks type, colours, contrast, alignment, gaps, overlaps, cut-off text, tap sizes, and that nothing moves when a button's word changes. A new rule there needs a planted fault in its `--self-test`.
 - Emoji appear once: the greeting beside the name in the résumé.
 - Keep it simple. If something can be left out, leave it out.
@@ -48,12 +48,13 @@ The one place for this site's rules. Read it before changing how anything looks,
 - Every job and degree has the same lines in the same order: title, team or lab, company or school, city, dates, advisor or manager with a link, keywords. A line with nothing to say is left out.
 - The timeline's tracks carry years but no names: each one leads to its crest.
 - Trains stand on a track with sleepers, over a thin strip of land, the same on About and Contact. Green is never a large empty block.
-- About is one landscape: pale under the text, in full colour to the right of a line. The line can be pulled and springs back. Pulled to the left the landscape covers the text, "Tada!" lands and the game opens.
+- About is white under the text, with the track and the land going on pale at its foot, and one landscape in full colour to the right of a line. No skyline stands behind the text. The line can be pulled and springs back. Pulled to the left the landscape covers the text, "Tada!" lands and the game opens.
 - The bar's train can be pulled to any station and the page follows. The game has no station.
-- What Jack is seeking stands on About as a blue station sign over the links, as wide as they are, and leads to Contact. Nothing else beside the text is blue.
-- The skills on About are plain text without logos. Off duty shows the two games as their logos, large enough to read. In projects and papers a tool or venue shows its logo before the name, from `src/components/names.tsx`.
+- About is read in three steps. First the name, the slogan at half its size, and what Jack is seeking as a blue station sign that leads to Contact. Then the skills, small and grey with ink labels. Last, at the foot of the screen, two lines that share their columns: the place and the games, then the links. The free height goes above the name and above the foot.
+- The sign is the only solid shape and the only coloured sign beside the landscape. The slogan is all ink, always smaller than the sign.
+- The skills on About are plain text without logos. Off duty shows the two games as their logos, 32px high, or 28px in a short window. In projects and papers a tool or venue shows its logo before the name, from `src/components/names.tsx`.
 - If a script fails to load, the page loads itself again once the files are there.
-- Seeking is the only coloured sign on About. Under it stand the six ways to find Jack (Email, LinkedIn, GitHub, Google Scholar, Steam, Discord), all ink and one size, each with its logo. Contact does not repeat them.
+- The six ways to find Jack (Email, LinkedIn, GitHub, Google Scholar, Steam, Discord) stand at the foot of About as plain ink words of one size, each with its logo and no tile behind it. From 1200px wide they are one line, and the second starts under the skills. Contact does not repeat them.
 - On a wide window every screen fits the window. The lint measures it.
 - About shows a skill set: Software, Data, AI, Cloud, IoT, a line each, only names of skills on the résumé, strongest first. No sentences about what was built, and no office tools such as Power BI.
 - A figure on white is laid on pale sky and shown whole.

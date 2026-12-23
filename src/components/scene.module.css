@@ -22,6 +22,7 @@
   content: "";
 }
 
+/* Under the text only the track and the land go on. The city begins at the line. */
 .pale {
   z-index: -1;
   background: none;

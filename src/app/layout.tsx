@@ -12,7 +12,7 @@ const barlow = Barlow({
 /** For names, money and titles in the game. Its pixels are a tenth of its size, so use 20px and 30px. */
 const pixel = Jersey_10({ variable: "--font-pixel", subsets: ["latin"], weight: "400" });
 
-const description = aboutMe.slogan.map((clause) => clause.map(({ text }) => text).join("")).join(" ");
+const description = aboutMe.slogan.join(" ");
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://jkyyang.github.io"),

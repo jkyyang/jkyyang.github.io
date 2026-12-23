@@ -24,30 +24,41 @@ export function Resume() {
               <span>👋</span>😄✌️
             </span>
           </h1>
-          <p className="mt-6 max-w-[24em] text-balance text-[clamp(min(6.1vw,1.625rem),2.4vw,2.75rem)] font-medium leading-tight">
+          <p className={styles.slogan}>
             {aboutMe.slogan.map((clause, i) => (
               <Fragment key={i}>
                 {i > 0 && " "}
-                <span className="inline-block">
-                  {clause.map(({ text, style }: { text: string; style?: string }) => (
-                    <span key={text} className={style}>
-                      {text}
-                    </span>
-                  ))}
-                </span>
+                <span className="inline-block">{clause}</span>
               </Fragment>
             ))}
           </p>
+          <a href="#contact" className={styles.sign}>
+            <span>
+              <strong>{aboutMe.seeking.what}</strong>
+              <br />
+              {aboutMe.seeking.detail}
+            </span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 12H20M13 5L20 12L13 19" />
+            </svg>
+          </a>
           <dl className={styles.facts}>
-            {aboutMe.facts.map(({ label, text, style }: { label: string; text: string; style?: string }) => (
+            {aboutMe.skills.map(({ label, text }) => (
               <div key={label}>
-                <dt className={style}>{label}</dt>
+                <dt>{label}</dt>
                 <dd>{text}</dd>
               </div>
             ))}
+          </dl>
+          <div className={styles.foot}>
+          <dl className={styles.facts}>
+            <div>
+              <dt>Based in</dt>
+              <dd>{aboutMe.place}</dd>
+            </div>
             <div className={styles.games}>
               <dt>Off duty</dt>
-              {aboutMe.offDuty.map(({ name, logo }: { name: string; logo: string }) => (
+              {aboutMe.offDuty.map(({ name, logo }) => (
                 <dd key={name}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={logo} alt={name} />
@@ -56,18 +67,6 @@ export function Resume() {
             </div>
           </dl>
           <ul className={styles.links}>
-            <li className={styles.sign}>
-              <a href="#contact">
-                <span>
-                  <strong>{aboutMe.seeking.what}</strong>
-                  <br />
-                  {aboutMe.seeking.detail}
-                </span>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M3 12H20M13 5L20 12L13 19" />
-                </svg>
-              </a>
-            </li>
             {aboutMe.links.map((link) => (
               <li key={link.url}>
                 <a href={link.url}>
@@ -81,6 +80,7 @@ export function Resume() {
               <Discord name={aboutMe.discord} />
             </li>
           </ul>
+          </div>
           </div>
           <Scene />
         </section>

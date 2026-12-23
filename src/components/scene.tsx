@@ -33,9 +33,7 @@ export function Scene() {
 
   return (
     <>
-      <div className={`${styles.scene} ${styles.pale}`} aria-hidden="true">
-        <Cities />
-      </div>
+      <div className={`${styles.scene} ${styles.pale}`} aria-hidden="true" />
       <div ref={root} className={styles.scene} aria-hidden="true">
         <Cities />
       {/* eslint-disable-next-line @next/next/no-img-element */}
