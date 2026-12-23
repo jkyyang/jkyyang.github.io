@@ -154,11 +154,11 @@ function inspect() {
   }
   // Projects and papers: no counts, no boxes or colour bands, and a year on each, oldest first.
   for (const el of all.filter((node) => node.matches("section h2") && !node.closest(".panel, dialog"))) if (/\d/.test(el.textContent)) say("count", el, "has a number in it");
-  for (const el of all.filter((node) => node.matches("[data-rail] li, [data-rail] li h3, [data-rail] li dl"))) {
+  for (const el of all.filter((node) => node.matches("[data-work] li, [data-work] li h3, [data-work] li dl"))) {
     const css = getComputedStyle(el);
     if (parseFloat(css.borderTopWidth) > 0 || !/, 0\)$/.test(css.backgroundColor)) say("box", el, "has a border or a colour band");
   }
-  for (const list of document.querySelectorAll("[data-rail] section > ul")) {
+  for (const list of document.querySelectorAll("[data-work] section ul")) {
     let before = 0;
     for (const item of list.children) {
       const year = Number(item.querySelector("p")?.textContent.match(/\d{4}(?!.*\d{4})/)?.[0]);
@@ -337,8 +337,8 @@ const FAULTS = [
   ["spill", `document.querySelectorAll("section li a")[1].style.width="60px"`],
   ["steady", `document.querySelector(".panel-actions").style.display="flex"`],
   ["count", `document.querySelector("#projects h2").textContent="Projects 2"`],
-  ["box", `document.querySelector("[data-rail] li").style.border="1px solid #d5dae3"`],
-  ["time order", `document.querySelector("[data-rail] ul").append(document.querySelector("[data-rail] li"))`],
+  ["box", `document.querySelector("[data-work] li").style.border="1px solid #d5dae3"`],
+  ["time order", `document.querySelector("[data-work] ul").append(document.querySelector("[data-work] li"))`],
   ["fill", `document.head.append(Object.assign(document.createElement("style"),{textContent:"[data-run]{transform:none!important}"}))`],
   ["back", `document.head.append(Object.assign(document.createElement("style"),{textContent:"#experience [data-car]{transform:none!important}"}))`, true],
   ["tap size", `Object.assign(document.querySelector(".panel-actions button").style,{height:"20px"})`, true],

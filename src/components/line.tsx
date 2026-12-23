@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import styles from "./line.module.css";
 
-/** In the order of the page. The game has no station: it is behind the line on the first screen. Projects and Publications share a screen, side by side. A phone has room only for the short names. */
+/** In the order of the page. The game has no station: it is behind the line on the first screen. On a computer Projects and Publications share a screen. A phone has room only for the short names. */
 const stations = [
   { label: "Jack Yang", short: "Jack", id: "about" },
   { label: "Experience", id: "experience" },
@@ -21,23 +21,32 @@ export function Line() {
     const train = bar.querySelector<HTMLElement>("[data-train]")!;
     const links = [...bar.querySelectorAll("a")];
     const parts = stations.map(({ id }) => document.getElementById(id)!);
-    const rail = document.querySelector<HTMLElement>("[data-rail]")!;
+    const work = document.querySelector<HTMLElement>("[data-work]")!;
+    const shared = matchMedia("(min-width: 1024px)");
     let centres: number[] = [];
     let tops: number[] = [];
-    let slide = 1;
+    /** On a shared screen: 0 at Projects, 1 at Publications, and between them while the train runs over. */
+    let side = 0;
+    let ticked = 0;
     let frame = 0;
     /** The train is out of step with the page: held by the visitor, or waiting at a station for the page to come. */
     let pulled: { by: number; from: number; x: number } | null = null;
     let waiting = 0;
 
-    const draw = () => {
+    const draw = (now = performance.now()) => {
       frame = 0;
       const y = window.scrollY;
-      const side = Math.min(1, rail.scrollLeft / slide);
-      // How far along the line, in stations. The rail's own place counts between Projects and Publications.
-      const at = [0, 1, 2 + side, 4];
+      const goal = work.dataset.work === "papers" ? 1 : 0;
+      if (side !== goal) {
+        const by = ticked ? Math.max(0, Math.min(0.1, (now - ticked) / 400)) : 0;
+        ticked = now;
+        side = Math.abs(goal - side) <= by ? goal : side + Math.sign(goal - side) * by;
+        queue();
+      } else ticked = 0;
+      // How far along the line, in stations.
+      const at = shared.matches ? [0, 1, 2 + side, 4] : [0, 1, 2, 3, 4];
       let i = 0;
-      while (i < 2 && y >= tops[i + 1]) i++;
+      while (i < at.length - 2 && y >= tops[i + 1]) i++;
       const part = Math.min(1, Math.max(0, (y - tops[i]) / (tops[i + 1] - tops[i])));
       const place = at[i] + (at[i + 1] - at[i]) * part;
       const from = Math.min(3, Math.floor(place));
@@ -108,8 +117,7 @@ export function Line() {
       });
       const last = document.documentElement.scrollHeight - window.innerHeight;
       const top = (el: HTMLElement) => el.getBoundingClientRect().top + window.scrollY - bar.offsetHeight;
-      tops = [top(parts[0]), top(parts[1]), top(parts[2]), Math.min(last, top(parts[4]))];
-      slide = Math.max(1, Math.min(rail.scrollWidth - rail.clientWidth, parts[3].offsetLeft - parts[2].offsetLeft));
+      tops = [top(parts[0]), top(parts[1]), top(work), ...(shared.matches ? [] : [top(parts[3]) - 24]), Math.min(last, top(parts[4]))];
       draw();
     };
     const queue = () => (frame ||= requestAnimationFrame(draw));
@@ -123,8 +131,8 @@ export function Line() {
     const size = new ResizeObserver(measure);
     size.observe(document.body);
     size.observe(bar);
-    // Scrolling doesn't bubble, so this also hears the rail.
-    document.addEventListener("scroll", queue, { capture: true, passive: true });
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("work", queue);
     return () => {
       cancelAnimationFrame(frame);
       train.removeEventListener("pointerdown", pull);
@@ -132,7 +140,8 @@ export function Line() {
       train.removeEventListener("pointerup", release);
       train.removeEventListener("pointercancel", release);
       size.disconnect();
-      document.removeEventListener("scroll", queue, { capture: true });
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("work", queue);
     };
   }, []);
 

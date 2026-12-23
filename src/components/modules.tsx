@@ -35,6 +35,8 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     let resting: number | null = null;
     let touched = window.matchMedia("(pointer: coarse)").matches;
     let width = window.innerWidth;
+    /** The visitor has moved the page. Until then only the browser has, to restore its place after a refresh. */
+    let used = false;
 
     const jump = (top: number) => window.scrollTo({ top, behavior: "instant" });
 
@@ -111,6 +113,10 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     let sideways = false;
     const zoomed = () => (window.visualViewport?.scale ?? 1) > 1.05;
 
+    const onUse = () => {
+      used = true;
+    };
+
     const onWheel = (event: WheelEvent) => {
       if (playing() || event.ctrlKey || zoomed()) return;
       touched = false;
@@ -164,8 +170,8 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
         const all = stops();
         const i = indexAt(all, y);
         const next = all[i + 1];
-        // After a refresh the browser stops at a heading, a little above its screen.
-        if (!touched && next && y > all[i].end + 1 && y < next.top && y >= next.top - 24) return jump(next.top);
+        // After a refresh the browser stops a little off a screen.
+        if (!used && !touched && next && y > all[i].end + 1 && y < next.top - 1) return jump(next.top - y < y - all[i].end ? next.top : all[i].end);
         if (!touched && next && y > all[i].end + 1 && y < next.top - 1) {
           const down = y > before;
           const edge = down ? all[i].end : next.top;
@@ -191,8 +197,11 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     const onClick = (event: MouseEvent) => {
       const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
       const named = link && document.getElementById(link.hash.slice(1));
-      const target = named && (named.closest<HTMLElement>("[data-screen]") ?? named);
-      if (!target || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      const screen = named?.closest<HTMLElement>("[data-screen]");
+      // A part far down a tall screen, as Publications on a phone, is gone to itself.
+      const deep = named && screen && named.getBoundingClientRect().top - screen.getBoundingClientRect().top > height() * 0.7 && screen.offsetHeight > height() * 1.2;
+      const target = deep ? named : (screen ?? named);
+      if (!link || !target || event.metaKey || event.ctrlKey || event.shiftKey) return;
       event.preventDefault();
       history.pushState(null, "", link.hash);
       play(target === box);
@@ -206,6 +215,8 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
 
     const onHistory = () => play(location.hash === "#game");
 
+    const uses = ["wheel", "keydown", "pointerdown", "click"];
+    for (const use of uses) window.addEventListener(use, onUse, { capture: true, passive: true });
     window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("touchstart", onTouch, { passive: true });
     window.addEventListener("keydown", onKey);
@@ -222,6 +233,7 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
       play(false);
       window.removeEventListener("popstate", onHistory);
       cancelAnimationFrame(frame);
+      for (const use of uses) window.removeEventListener(use, onUse, { capture: true });
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("touchstart", onTouch);
       window.removeEventListener("keydown", onKey);

@@ -9,3 +9,9 @@
   margin-right: 0.3em;
   vertical-align: -0.2em;
 }
+
+.apart {
+  display: inline-block;
+  margin-right: 12px;
+  white-space: nowrap;
+}

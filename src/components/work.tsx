@@ -1,93 +1,87 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Item } from "@/data/item";
 import { projects } from "@/data/portfolio";
 import { publications } from "@/data/publication";
-import { calm, still } from "@/lib/motion";
+import { still } from "@/lib/motion";
 import { Cities } from "./cities";
 import { Names } from "./names";
 import styles from "./work.module.css";
 
+/** Two lines of stations. `first` is the place of a line's first item among all items. */
 const groups = [
-  { id: "projects", title: "Projects", items: projects },
-  { id: "papers", title: "Publications", items: publications },
+  { id: "projects", title: "Projects", items: projects, first: 0 },
+  { id: "papers", title: "Publications", items: publications, first: projects.length },
 ];
+const total = projects.length + publications.length;
+const groupOf = (n: number) => groups.findLast(({ first }) => n >= first)!;
 
-/** Projects and papers on one screen, as cards that slide sideways like the cars of a train. */
+/** From this width all items stand in an index and one is shown large. Narrower, they stand one under the other. */
+const WIDE = "(min-width: 1024px)";
+
+/** Projects and papers on one screen: an index along two lines, and the chosen one large beside it. */
 export function Work() {
-  const rail = useRef<HTMLDivElement>(null);
-  const [ends, setEnds] = useState({ start: true, end: false });
+  const root = useRef<HTMLDivElement>(null);
+  const [chosen, choose] = useState(0);
 
-  const step = (by: number) => {
-    const box = rail.current!;
-    const card = box.querySelector("li")!;
-    box.scrollBy({ left: by * (card.offsetWidth + parseFloat(getComputedStyle(card.parentElement!).columnGap)), behavior: still() ? "instant" : "smooth" });
-  };
+  // The bar's train stands at the chosen item's group.
+  useEffect(() => {
+    window.dispatchEvent(new Event("work"));
+    // The keys move on from the item that was clicked, so the outline goes with them.
+    if (document.activeElement?.matches("[data-work] button[aria-pressed]")) root.current!.querySelector<HTMLElement>("button[aria-pressed=true]")!.focus({ preventScroll: true });
+  }, [chosen]);
 
   useEffect(() => {
-    const box = rail.current!;
-    const show = (hash: string, behavior: ScrollBehavior) => {
-      const group = groups.some(({ id }) => `#${id}` === hash) && document.getElementById(hash.slice(1));
-      if (group) box.scrollTo({ left: group.offsetLeft - parseFloat(getComputedStyle(box).paddingLeft), behavior });
+    const box = root.current!;
+    const wide = matchMedia(WIDE);
+    const step = (by: number) => choose((n) => Math.min(total - 1, Math.max(0, n + by)));
+
+    const show = (hash: string) => {
+      const group = groups.find(({ id }) => `#${id}` === hash);
+      if (group) choose((n) => (groupOf(n) === group ? n : group.first));
     };
-    const onScroll = () => {
-      const start = box.scrollLeft < 2;
-      const end = box.scrollLeft > box.scrollWidth - box.clientWidth - 2;
-      setEnds((was) => (was.start === start && was.end === end ? was : { start, end }));
-    };
+    const onHash = () => show(location.hash);
     const onLink = (event: MouseEvent) => {
       const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
-      if (link) show(link.hash, calm() ? "instant" : "smooth");
+      if (link) show(link.hash);
     };
-    const onHash = () => show(location.hash, "instant");
     const onKey = (event: KeyboardEvent) => {
       const by = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
       const { top, bottom } = box.getBoundingClientRect();
       const middle = window.innerHeight / 2;
-      if (!by || event.altKey || event.ctrlKey || event.metaKey || top > middle || bottom < middle || (event.target as Element).closest("input, textarea, dialog")) return;
+      if (!by || !wide.matches || event.altKey || event.ctrlKey || event.metaKey || top > middle || bottom < middle || (event.target as Element).closest("input, textarea, dialog")) return;
       event.preventDefault();
       step(by);
     };
 
-    // A mouse can pull the cards along. Touch and trackpads scroll by themselves.
-    let from: { x: number; left: number } | null = null;
-    let dragged = false;
-    const onDown = (event: PointerEvent) => {
-      if (event.pointerType === "mouse" && event.button === 0) from = { x: event.clientX, left: box.scrollLeft };
-      dragged = false;
-    };
-    const onMove = (event: PointerEvent) => {
-      if (!from) return;
-      const by = event.clientX - from.x;
-      if (!dragged && Math.abs(by) < 6) return;
-      dragged = true;
-      box.dataset.held = "";
-      box.scrollLeft = from.left - by;
-    };
-    const onUp = () => {
-      from = null;
-      delete box.dataset.held;
-    };
-    const onClick = (event: MouseEvent) => {
-      if (dragged) event.preventDefault();
-      dragged = false;
+    // One push sideways on a trackpad moves one item, however long it coasts.
+    let pushed = 0;
+    let done = false;
+    let last = 0;
+    const onWheel = (event: WheelEvent) => {
+      if (!wide.matches || event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      if (event.timeStamp - last > 110) {
+        pushed = 0;
+        done = false;
+      }
+      last = event.timeStamp;
+      pushed += event.deltaX;
+      if (done || Math.abs(pushed) < 30) return;
+      done = true;
+      step(Math.sign(pushed));
     };
 
-    // The cards roll in the first time the screen comes up.
+    // The first picture and the train come in when the screen first comes up.
     let arrive: IntersectionObserver | undefined;
-    let rolling = 0;
     if (!still() && box.getBoundingClientRect().top > window.innerHeight * 0.6) {
       box.dataset.away = "";
       arrive = new IntersectionObserver(
         ([entry]) => {
           if (!entry.isIntersecting) return;
           arrive!.disconnect();
-          box.dataset.away = "rolling";
-          rolling = window.setTimeout(() => {
-            delete box.dataset.away;
-            show(location.hash, "instant");
-          }, 850);
+          delete box.dataset.away;
         },
         { threshold: 0.3 },
       );
@@ -95,93 +89,90 @@ export function Work() {
     }
 
     onHash();
-    onScroll();
-    box.addEventListener("scroll", onScroll, { passive: true });
-    box.addEventListener("pointerdown", onDown);
-    box.addEventListener("click", onClick, { capture: true });
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onUp);
+    box.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("popstate", onHash);
-    window.addEventListener("resize", onScroll);
     window.addEventListener("keydown", onKey);
     document.addEventListener("click", onLink);
     return () => {
       arrive?.disconnect();
-      clearTimeout(rolling);
-      box.removeEventListener("scroll", onScroll);
-      box.removeEventListener("pointerdown", onDown);
-      box.removeEventListener("click", onClick, { capture: true });
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onUp);
+      box.removeEventListener("wheel", onWheel);
       window.removeEventListener("popstate", onHash);
-      window.removeEventListener("resize", onScroll);
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("click", onLink);
     };
   }, []);
 
   return (
-    <div data-screen className={styles.work}>
+    <div ref={root} data-screen data-work={groupOf(chosen).id} className={styles.work} style={{ "--chosen": chosen, "--total": total } as CSSProperties}>
       <Cities />
-      <p className={styles.arrows}>
-        <button type="button" aria-label="Previous" disabled={ends.start} onClick={() => step(-1)}>
-          <Arrow />
-        </button>
-        <button type="button" aria-label="Next" disabled={ends.end} onClick={() => step(1)}>
-          <Arrow />
-        </button>
-      </p>
-      <div ref={rail} data-rail className={styles.rail}>
-        {groups.map(({ id, title, items }) => (
-          <section key={id} id={id} className={styles.group}>
-            <h2>{title}</h2>
+      {groups.map(({ id, title, items, first }) => (
+        <section key={id} id={id} className={styles.group} style={{ "--first": first, "--count": items.length } as CSSProperties}>
+          <h2>{title}</h2>
+          <div className={styles.line}>
+            <span className={styles.track} aria-hidden="true">
+              <span className={styles.train}>
+                <i />
+                <i />
+                <i />
+              </span>
+            </span>
             <ul>
-              {items.map((item) => (
-                <Card key={item.title} item={item} />
+              {items.map((item, i) => (
+                <Entry key={item.title} item={item} n={first + i} chosen={first + i === chosen} choose={choose} />
               ))}
             </ul>
-          </section>
-        ))}
-      </div>
+          </div>
+        </section>
+      ))}
     </div>
   );
 }
 
-function Card({ item: { when, title, image, facts, links } }: { item: Item }) {
+function Entry({ item: { when, title, short, image, place, facts, links }, n, chosen, choose }: { item: Item; n: number; chosen: boolean; choose: (n: number) => void }) {
   return (
-    <li className={styles.card}>
-      <p className={styles.when}>
-        <span>{when}</span>
-      </p>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={image.src} alt={image.alt} loading="lazy" draggable={false} data-whole={image.whole} />
-      <h3>{title}</h3>
-      <dl>
-        {facts.map(({ label, text, logo }) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {logo ? <img src={`/crests/${logo}`} alt={text} /> : <Names text={text} />}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <p className={styles.links}>
-        {links.map((link) => (
-          <a key={link.url} href={link.url} draggable={false}>
-            {link.label}
-          </a>
-        ))}
-      </p>
+    <li className={styles.entry} data-chosen={chosen || undefined} style={{ "--n": n } as CSSProperties}>
+      <button type="button" className={styles.stop} aria-pressed={chosen} onClick={() => choose(n)}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={image.src} alt="" loading="lazy" draggable={false} style={{ objectPosition: image.keep }} />
+        <span className={styles.name}>
+          <span className={styles.when}>{when}</span>
+          {short}
+        </span>
+      </button>
+      <div className={styles.picture}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={image.src} alt={image.alt} loading="lazy" draggable={false} data-whole={image.whole} data-top={image.top} />
+      </div>
+      <div className={styles.about}>
+        <p className={styles.year}>{when}</p>
+        <h3>{title}</h3>
+        {place && (
+          <p className={styles.place}>
+            {place.label && <span>{place.label} </span>}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {place.logo ? <img src={`/crests/${place.logo}`} alt={place.text} /> : <Names text={place.text} />}
+          </p>
+        )}
+        <dl>
+          {facts.map(({ label, text }) => (
+            <div key={label} data-fact={label}>
+              <dt className="sr-only">{label}</dt>
+              <dd>
+                <Names text={text} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+        {links.length > 0 && (
+          <p className={styles.links}>
+            {links.map((link) => (
+              <a key={link.url} href={link.url}>
+                {link.label}
+              </a>
+            ))}
+          </p>
+        )}
+      </div>
     </li>
   );
 }
-
-const Arrow = () => (
-  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-    <path d="M4 12h15M13 5l7 7-7 7" />
-  </svg>
-);

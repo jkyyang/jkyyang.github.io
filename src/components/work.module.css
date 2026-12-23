@@ -1,46 +1,20 @@
 .work {
   --side: clamp(20px, 4vw, 80px);
-  --card: clamp(280px, 31vw, 640px);
-  --gap: 4px;
-  --city: clamp(96px, 64svh - 336px, 280px);
   --fade: 0.16;
+  --head: clamp(1.625rem, 2.2vw, 2.5rem);
+  --city: 280px;
 
   position: relative;
   isolation: isolate;
-  display: flex;
   min-height: calc(100svh - var(--bar));
-  flex-direction: column;
+  padding: 40px var(--side) var(--city);
   scroll-margin-top: var(--bar);
   outline: none;
 }
 
-.rail {
-  position: relative;
-  display: flex;
-  flex: none;
-  gap: var(--gap);
-  overflow: auto hidden;
-  overscroll-behavior-x: contain;
-  padding: 40px var(--side) 24px;
-  scroll-padding-inline: var(--side);
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-}
-
-.rail[data-held] {
-  cursor: grabbing;
-  scroll-snap-type: none;
-  user-select: none;
-}
-
-/* Each group is a short line through time, with a station for every item. */
 .group {
   --line: #0f5bd0;
-  position: relative;
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  scroll-margin-top: var(--bar);
+  scroll-margin-top: calc(var(--bar) + 24px);
   outline: none;
 }
 
@@ -49,137 +23,88 @@
 }
 
 .group h2 {
-  position: sticky;
-  left: 0;
-  align-self: flex-start;
-  padding-bottom: 20px;
   color: var(--line);
-  font-size: clamp(1.625rem, 2.2vw, 2.5rem);
+  font-size: var(--head);
   font-weight: 600;
   line-height: 1.2;
 }
 
-.group > ul {
+.line {
   position: relative;
-  display: grid;
-  flex: 1;
-  grid-auto-columns: var(--card);
-  grid-template-rows: auto auto auto 1fr auto;
-  column-gap: var(--gap);
 }
 
-/* The items share rows, so pictures, titles, facts and buttons line up across them. */
-.card {
-  position: relative;
-  display: grid;
-  grid-row: 1 / span 5;
-  grid-template-rows: subgrid;
-  font-size: 16px;
-  scroll-snap-align: start;
-  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Cards still on their way don't count as places to stop. */
-.rail[data-away] {
-  overflow: hidden;
-  scroll-snap-type: none;
-}
-
-.rail[data-away=""] .card {
-  transform: translateX(60vw);
-}
-
-/* The year sits on the line, right after its station. */
-.when {
-  position: relative;
-  height: 24px;
-  margin-bottom: 16px;
-  padding-left: 16px;
-  color: var(--line);
-  font-size: 18px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.3334;
-}
-
-.when span {
-  position: relative;
-  padding-inline: 8px 12px;
-  background: #fff;
-}
-
-.when::before {
-  position: absolute;
-  top: 10px;
-  right: calc(-1 * var(--gap));
-  left: 0;
-  height: 4px;
+/* The line itself. A station stands at every item. */
+.line::before {
+  width: 4px;
   background: var(--line);
   content: "";
 }
 
-.card:last-child .when::before {
-  right: 0;
+.when,
+.year {
+  color: var(--line);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-.when::after {
-  position: absolute;
-  top: 4px;
-  left: 0;
-  width: 16px;
-  height: 16px;
-  border: 4px solid var(--line);
-  border-radius: 50%;
-  background: #fff;
-  content: "";
+.picture {
+  overflow: hidden;
 }
 
-.card > img {
+.picture img,
+.stop img {
   width: 100%;
-  height: min(var(--card) * 0.75, max(200px, 100svh - 496px));
+  height: 100%;
   object-fit: cover;
-  object-position: left top;
+  object-position: 0 20%;
 }
 
-.card > img[data-whole] {
+.picture img[data-top] {
+  object-position: 0 0;
+}
+
+.picture img[data-whole] {
   background: #e4eff8;
   object-fit: contain;
   object-position: center;
 }
 
-.card h3 {
-  padding: 16px 24px 0 0;
-  font-size: clamp(1.25rem, 1.5vw, 1.625rem);
+.about h3 {
   font-weight: 600;
   line-height: 1.25;
   text-wrap: balance;
 }
 
-.card dl {
-  display: grid;
-  align-content: start;
-  gap: 4px;
-  padding: 12px 24px 20px 0;
+.about {
+  font-size: 16px;
   line-height: 1.4;
 }
 
-.card dl > div {
-  display: grid;
-  grid-template-columns: 5em 1fr;
-  gap: 12px;
-}
-
-.card dt {
-  color: #4d586b;
-}
-
-.card dd {
+.place {
   font-weight: 500;
 }
 
-.card dd > img {
+.place > img {
+  display: inline-block;
   width: auto;
   height: 28px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.about dl {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.about [data-fact="Keywords"],
+.about [data-fact="Work"] {
+  color: #4d586b;
+}
+
+.about [data-fact="Result"] {
+  font-weight: 600;
 }
 
 .links {
@@ -206,107 +131,346 @@
   background: var(--line);
 }
 
-.links a:focus-visible,
-.arrows button:focus-visible {
+.links a:focus-visible {
   outline-offset: -4px;
 }
 
-.arrows {
-  position: absolute;
-  z-index: 1;
-  top: 36px;
-  right: 0;
-  display: flex;
-  gap: 4px;
-  padding: 0 var(--side) 0 16px;
-  background: #fff;
-}
-
-.arrows button {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  background: #0e1a30;
-  color: #fff;
-}
-
-.arrows button:first-child svg {
-  transform: scaleX(-1);
-}
-
-.arrows button:hover {
-  background: #0f5bd0;
-}
-
-.arrows button:disabled {
-  background: #d5dae3;
-}
-
-/* A low window: less air, so the buttons stay on the screen. */
-@media (min-width: 1024px) and (max-height: 820px) {
-  .rail {
-    padding-top: 16px;
-  }
-
-  .arrows {
-    top: 12px;
-  }
-
-  .group h2 {
-    padding-bottom: 12px;
-  }
-
-  .card {
-    font-size: 14px;
-  }
-}
-
-/* On a phone the skyline has its own air under the cards. */
+/* A phone or tablet: one item under the other, along the line. */
 @media (max-width: 1023.98px) {
-  .work {
-    --city: 280px;
+  .group + .group {
+    margin-top: 56px;
+  }
 
-    padding-bottom: 140px;
+  .stop,
+  .track {
+    display: none;
+  }
+
+  .line::before {
+    position: absolute;
+    inset: 24px auto 0 6px;
+  }
+
+  .line {
+    padding: 16px 0 0 32px;
+  }
+
+  .entry {
+    position: relative;
+    display: grid;
+  }
+
+  .entry + .entry {
+    margin-top: 48px;
+  }
+
+  .entry::before {
+    position: absolute;
+    top: 4px;
+    left: -32px;
+    width: 16px;
+    height: 16px;
+    border: 4px solid var(--line);
+    border-radius: 50%;
+    background: #fff;
+    content: "";
+  }
+
+  /* The year leads, then the picture. */
+  .about {
+    display: contents;
+  }
+
+  .year {
+    grid-row: 1;
+    margin-bottom: 12px;
+    font-size: 18px;
+    line-height: 1.3334;
+  }
+
+  .picture {
+    grid-row: 2;
+    aspect-ratio: 3 / 2;
+  }
+
+  .about h3 {
+    margin-top: 16px;
+    font-size: 20px;
+  }
+
+  .place {
+    margin-top: 8px;
+  }
+
+  .about dl {
+    margin-top: 12px;
+  }
+
+  .links {
+    margin-top: 16px;
   }
 }
 
-@media (max-width: 639.98px) {
-  .work {
-    --card: 80vw;
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .entry {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto auto auto 1fr;
+    column-gap: 24px;
+  }
+
+  .year {
+    grid-column: 1 / -1;
+  }
+
+  .picture {
+    grid-area: 2 / 1 / 6 / 2;
+    align-self: start;
+    aspect-ratio: 4 / 3;
+  }
+
+  .about > :is(h3, .place, dl, .links) {
+    grid-column: 2;
+  }
+
+  .about h3 {
+    margin-top: 0;
   }
 }
 
-/* A small laptop, or Windows at 150%. */
-@media (min-width: 1024px) and (max-height: 659.98px) {
-  .rail {
-    padding-block: 12px;
+/* A computer: the index on the left, the chosen item on the right, both from the same top to the same bottom. */
+@media (min-width: 1024px) {
+  .work {
+    --top: 40px;
+    --city: clamp(64px, 34svh - 180px, 200px);
+    --foot: calc(var(--city) + 24px);
+    --stage: calc(max(100svh, 592px) - var(--bar) - var(--top) - var(--foot));
+    --heading: calc(var(--head) * 1.2 + 12px);
+    --between: 20px;
+    --row: calc((var(--stage) - 2 * var(--heading) - var(--between) - (var(--total) - 2) * 4px) / var(--total));
+    --step: calc(var(--row) + 4px);
+    --thumb: min(var(--row) * 1.3333, 13vw);
+    --index: clamp(320px, 27vw, 560px);
+    --about: 188px;
+    --ease: cubic-bezier(0.3, 0.9, 0.3, 1);
+
+    height: calc(max(100svh, 592px) - var(--bar));
+    min-height: 0;
+    padding: var(--top) var(--side) 0;
   }
 
-  .arrows {
-    top: 8px;
+  .group {
+    width: var(--index);
+    scroll-margin-top: calc(var(--bar) + var(--top));
+  }
+
+  /* A link to the papers leads to the top of the screen. */
+  .group + .group {
+    margin-top: var(--between);
+    scroll-margin-top: calc(var(--bar) + var(--top) + var(--heading) + var(--first) * var(--step) - 4px + var(--between));
   }
 
   .group h2 {
-    padding-bottom: 4px;
-    font-size: clamp(1.625rem, min(2.2vw, 4.05svh), 2.5rem);
+    height: var(--heading);
+  }
+
+  .line {
+    position: static;
+    display: grid;
+  }
+
+  .line::before,
+  .line > * {
+    grid-area: 1 / 1;
+  }
+
+  .line::before {
+    margin-left: calc(var(--thumb) + 20px);
+    translate: -2px 0;
+  }
+
+  /* The train runs in here and is out of sight past either end. */
+  .track {
+    position: relative;
+    z-index: 1;
+    width: 16px;
+    margin-left: calc(var(--thumb) + 12px);
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  .entry + .entry {
+    margin-top: 4px;
+  }
+
+  .stop {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: var(--row);
+    align-items: center;
+    padding-right: 8px;
+    text-align: left;
+  }
+
+  .stop img {
+    flex: none;
+    width: var(--thumb);
+  }
+
+  /* The station, right beside the year. */
+  .stop::after {
+    position: absolute;
+    top: calc(50% - 8px);
+    left: calc(var(--thumb) + 12px);
+    width: 16px;
+    height: 16px;
+    border: 4px solid var(--line);
+    border-radius: 50%;
+    background: #fff;
+    content: "";
+    transition: scale 0.2s;
+  }
+
+  .stop:hover::after {
+    scale: 1.4;
+  }
+
+  .name {
+    padding-left: 44px;
+    font-size: clamp(16px, 1.25vw, 22px);
+    font-weight: 500;
+    line-height: 1.25;
+    text-wrap: balance;
   }
 
   .when {
-    margin-bottom: 8px;
+    display: block;
+    margin-bottom: 4px;
   }
 
-  .card > img {
-    height: max(140px, 100svh - 456px);
+  .stop:hover .name,
+  [data-chosen] .name {
+    color: var(--line);
   }
 
-  .card h3 {
-    padding-top: 12px;
+  /* The train waits at the chosen item. If that is on the other line, it stands past the end of its own. */
+  .train {
+    position: absolute;
+    top: calc(var(--row) / 2 - 30px);
+    left: 1px;
+    transform: translateY(calc(clamp(-1, var(--chosen) - var(--first), var(--count)) * var(--step)));
+    transition: transform 0.6s var(--ease);
   }
 
-  .card dl {
-    gap: 0;
-    padding-block: 8px 12px;
+  .train i {
+    display: block;
+    width: 14px;
+    height: 20px;
+    border: 2px solid #0e1a30;
+    background: #fff;
+  }
+
+  .train i::before {
+    display: block;
+    width: 6px;
+    height: 10px;
+    margin: 0 auto;
+    background: var(--line);
+    content: "";
+    translate: 0 3px;
+  }
+
+  .train i:first-child {
+    border-radius: 7px 7px 0 0;
+  }
+
+  .train i:last-child {
+    border-radius: 0 0 7px 7px;
+  }
+
+  /* All the pictures share one frame and pass through it like the cars of a train, 4px apart. */
+  .picture,
+  .about {
+    position: absolute;
+    right: var(--side);
+    left: calc(var(--side) + var(--index) + 32px);
+  }
+
+  .picture {
+    top: var(--top);
+    height: calc(var(--stage) - var(--about));
+    pointer-events: none;
+  }
+
+  .picture img {
+    transform: translateX(calc((var(--n) - var(--chosen)) * (100% + 4px)));
+    transition: transform 0.6s var(--ease);
+  }
+
+  .work[data-away] {
+    --chosen: -1 !important;
+  }
+
+  .about {
+    top: calc(var(--top) + var(--stage) - var(--about));
+    display: grid;
+    height: var(--about);
+    grid-template-columns: 6fr 5fr;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 32px;
+    padding-top: 20px;
+    visibility: hidden;
+  }
+
+  [data-chosen] .about {
+    animation: appear 0.4s ease-out;
+    visibility: visible;
+  }
+
+  .year {
+    display: none;
+  }
+
+  .about h3 {
+    font-size: clamp(1.25rem, 1.7vw, 2rem);
+  }
+
+  .place {
+    margin-top: 8px;
+  }
+
+  .about dl {
+    grid-area: 1 / 2 / 4 / 3;
+    padding-top: 4px;
+  }
+
+  .links {
+    align-self: end;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+/* A low window has no room for the skyline. */
+@media (min-width: 1024px) and (max-height: 819.98px) {
+  .work {
+    --top: 20px;
+    --heading: calc(var(--head) * 1.2 + 8px);
+    --between: 12px;
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 659.98px) {
+  .work {
+    --top: 12px;
+    --city: 0px;
+    --foot: 16px;
+    --head: clamp(1.625rem, min(2.2vw, 4.05svh), 2.5rem);
   }
 
   .links a {

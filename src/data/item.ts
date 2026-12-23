@@ -1,11 +1,15 @@
-/** A paper or a project. Both have the same card: a picture, a title, rows of facts, buttons. */
+/** A paper or a project. Both are shown the same way: a picture, a title, where it was made or published, keywords, links. */
 export interface Item {
   /** The year or years, shown at its station. Items run from the oldest to the newest. */
   when: string;
   title: string;
-  /** Cut to about 4:3, so that what matters fills the frame. */
-  image: { src: string; alt: string; /** A drawing on pale sky that is never cropped. */ whole?: boolean };
-  /** Keywords, not sentences. A logo is a file in public/crests, shown in place of the text. */
-  facts: { label: string; text: string; logo?: string }[];
+  /** The name in the index, at most two short lines. */
+  short: string;
+  /** Wider than high, with what matters near the middle. */
+  image: { src: string; alt: string; /** A drawing on pale sky that is never cropped. */ whole?: boolean; /** The side that a small, narrower cut keeps. */ keep?: "left" | "right"; /** Cut at the foot only. */ top?: boolean };
+  /** Who made it, who uses it, or where it was published. `label` is read before the name. A logo is a file in public/crests, shown in place of the text. */
+  place?: { label?: string; text: string; logo?: string };
+  /** Keywords, not sentences. The labels are for screen readers only. */
+  facts: { label: string; text: string }[];
   links: { label: string; url: string }[];
 }

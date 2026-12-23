@@ -10,6 +10,8 @@ const logos: Record<string, string> = {
   "AWS": "amazonaws.svg",
   "ESP32-CAM": "espressif.svg",
   "MQTT": "mqtt.svg",
+  "LiveKit": "livekit.svg",
+  "MongoDB": "mongodb.svg",
   "Django": "django.svg",
   "Vercel": "vercel.svg",
   "arXiv": "arxiv.svg",
@@ -17,21 +19,22 @@ const logos: Record<string, string> = {
   "Proceedings of the ACM on Human-Computer Interaction": "acm.svg",
 };
 
-/** A list of names, "Python, SQL", each after its logo if it has one. A name never breaks from its logo. */
+/** A list of names, "Python, SQL", each after its logo if it has one. Names that all have logos stand apart without commas. A name never breaks from its logo. */
 export function Names({ text }: { text: string }) {
   const names = text.split(", ");
+  const apart = names.length > 1 && names.every((name) => logos[name]);
   return names.map((name, i) => (
     <Fragment key={name}>
-      {i > 0 && ", "}
+      {i > 0 && (apart ? " " : ", ")}
       {logos[name] ? (
-        <>
+        <span className={apart ? styles.apart : undefined}>
           <span className={styles.logo}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`/art/logos/${logos[name]}`} alt="" draggable={false} />
             {"\u2060"}
           </span>
           {name}
-        </>
+        </span>
       ) : (
         name
       )}
