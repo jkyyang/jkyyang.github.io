@@ -1,86 +1,67 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { Board, useBoard } from "@/components/board";
+import { Dialog } from "@/components/dialog";
 import { money } from "@/components/panel";
-import { addScore, lastName, topScores, type Row } from "@/lib/scores";
+import { addScore, NAME_LENGTH, type Row } from "@/lib/scores";
 
-/** The end of a game: the result, the leaderboard, and a place on it for those who want one. */
-export function Finish(props: { balance: number; delivered: number; onRestart: () => void; onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  /** Null until it loads. If it never does, the dialog works without it. */
-  const [rows, setRows] = useState<Row[] | null>(null);
-  const [status, setStatus] = useState<"idle" | "sending" | "added">("idle");
+/** The end of a round: the result, the leaderboard, and a place on it for those who want one. */
+export function Finish(props: {
+  balance: number;
+  delivered: number;
+  player: string;
+  /** The visitor's row, once it is added. The game keeps it, as this dialog goes while the résumé is open. */
+  own: Row | null;
+  onAdded: (row: Row) => void;
+  onRestart: () => void;
+}) {
+  const { own } = props;
+  const [rows, load] = useBoard();
+  const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState("");
-
-  useEffect(() => {
-    dialog.current!.showModal();
-    topScores().then(setRows, () => {});
-  }, []);
 
   async function add(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const name = String(new FormData(event.currentTarget).get("player"));
-    setStatus("sending");
+    if (sending) return;
+    const form = event.currentTarget;
+    const name = String(new FormData(form).get("player"));
+    setSending(true);
     setProblem("");
     try {
-      await addScore(name, props.balance);
-      setStatus("added");
-      topScores().then(setRows, () => {});
+      const row = await addScore(name, props.balance);
+      // The form goes, and the focus with it.
+      if (form.contains(document.activeElement)) form.closest("dialog")!.querySelector("h2")!.focus();
+      props.onAdded(row);
+      load();
     } catch (error) {
-      setStatus("idle");
       setProblem(error instanceof Error && error.name === "Error" ? error.message : "That didn't work. Try again.");
     }
+    setSending(false);
   }
 
   return (
-    <dialog ref={dialog} className="finish" aria-labelledby="result" onClose={props.onClose}>
-      <h2 id="result" className="text-2xl font-semibold tabular-nums">
-        {money(props.balance)}, {props.delivered} delivered
-      </h2>
-
-      {rows && status !== "added" && (
+    <Dialog title={`${money(props.balance)}, ${props.delivered} delivered`}>
+      {!own && (
         <form onSubmit={add} className="mt-4">
-          <label htmlFor="player">Name</label>
-          <div className="mt-1 flex gap-1">
-            <input id="player" name="player" required maxLength={20} defaultValue={lastName()} autoComplete="nickname" />
-            <button className="finish-main" disabled={status === "sending"}>
-              Add my score
-            </button>
+          <label htmlFor="player">Nickname</label>
+          <div className="mt-1 flex flex-wrap gap-1">
+            <input id="player" name="player" required maxLength={NAME_LENGTH} defaultValue={props.player} autoComplete="nickname" />
+            <button className="finish-main">Add my score</button>
           </div>
           <p className="mt-2 text-sm text-muted">Your name and city will appear on the leaderboard.</p>
         </form>
       )}
       <p role="status" className="text-sm font-medium">
-        {problem || (status === "added" && "Added.")}
+        {problem || (own && "Added.")}
       </p>
-
-      {rows && rows.length > 0 && (
-        <ol className="finish-rows" aria-label="Leaderboard">
-          {rows.slice(0, 10).map((row, i) => (
-            <li key={i}>
-              <span className="tabular-nums text-muted">{i + 1}</span>
-              <span className="truncate">
-                <bdi>{row.name}</bdi>
-                {(row.city || row.country) && <bdi className="text-muted"> {row.city ?? countryName(row.country!)}</bdi>}
-              </span>
-              <span className="font-semibold tabular-nums">{money(row.score)}</span>
-            </li>
-          ))}
-        </ol>
-      )}
-
-      <div className="mt-6 flex gap-1">
+      <Board rows={rows} best={5} own={own} />
+      <div className="finish-actions">
         <button type="button" className="finish-main" onClick={props.onRestart}>
           New game
         </button>
-        <button type="button" className="finish-other" onClick={() => dialog.current!.close()}>
-          Keep playing
-        </button>
+        <a href="#about">Résumé</a>
       </div>
-    </dialog>
+    </Dialog>
   );
-}
-
-function countryName(code: string) {
-  return new Intl.DisplayNames("en", { type: "region" }).of(code) ?? code;
 }

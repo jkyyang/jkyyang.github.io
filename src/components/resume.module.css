@@ -147,6 +147,17 @@
   transform: translateX(4px);
 }
 
+/* The landscape's strip stands over the name. */
+@media (max-width: 1023.98px) {
+  .about {
+    --strip: 128px;
+  }
+
+  .about > :first-child {
+    padding-top: calc(var(--strip) + 24px);
+  }
+}
+
 @media (min-width: 640px) {
   .links {
     grid-template-columns: repeat(3, 1fr);

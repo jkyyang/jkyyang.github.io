@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { leave } from "@/components/leave";
 import { calm } from "@/lib/motion";
 
 /** Where a screen rests. One taller than the window scrolls freely from `top` to `end`. */
@@ -11,6 +12,7 @@ interface Stop {
 
 /**
  * The résumé, and the game, which lies over it once opened. Only a link to `#game` opens the game, never a scroll.
+ * Escape and Back close it.
  * With a wheel or keys the résumé moves one screen at a time: a scroll that leaves a screen goes the whole way to the next one and holds there.
  * Under a finger it scrolls freely.
  * Screens are marked with `data-screen`.
@@ -57,6 +59,8 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     /** Lays the game over the résumé, or takes it away. */
     const play = (open: boolean) => {
       if (open === playing()) return;
+      // An open dialog would keep the résumé out of reach.
+      if (!open) for (const dialog of box.querySelectorAll("dialog")) dialog.close();
       box.toggleAttribute("data-open", open);
       box.inert = !open;
       resume.current!.inert = open;
@@ -155,7 +159,11 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
 
     const onKey = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
-      if (playing()) return;
+      if (playing()) {
+        // In a name being typed, Escape can also drop a half-written character.
+        if (event.key === "Escape" && !event.isComposing) leave();
+        return;
+      }
       const target = event.target as Element;
       if (target.closest("input, textarea")) return;
       const space = event.key === " " && !target.closest("button, a");
@@ -210,7 +218,8 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
       const target = deep ? named : (screen ?? named);
       if (!link || !target || event.metaKey || event.ctrlKey || event.shiftKey) return;
       event.preventDefault();
-      history.pushState(null, "", link.hash);
+      // Going back to the résumé takes the game's place in the history. Otherwise Back would lead into the game again, and never off the page.
+      history[playing() ? "replaceState" : "pushState"](null, "", link.hash);
       play(target === box);
       if (target === box) return box.focus({ preventScroll: true });
       const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
