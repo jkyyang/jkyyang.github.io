@@ -97,8 +97,8 @@ export function Resume() {
       {/* Sky above, land below. */}
       <footer id="contact" data-screen className={`${styles.section} isolate flex flex-col bg-sky text-white`}>
         <Contact />
-        <p className="page bg-land pb-3 pt-1 text-[15px]">
-          © {new Date().getFullYear()} {aboutMe.fullName}. Map: Natural Earth, US BTS. Visits are recorded: place, browser, languages, time, duration, source, and for 30 days IP address
+        <p className="page bg-land pb-3 pt-1 text-sm">
+          © {new Date().getFullYear()} {aboutMe.fullName}. Map: Natural Earth, US BTS. Visits are recorded: place, browser, languages, time, duration, source, game nickname, and for 30 days IP address
           and fingerprint.
         </p>
       </footer>

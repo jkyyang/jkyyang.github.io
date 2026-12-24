@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { loadMap } from "@/lib/load";
 import { calm } from "@/lib/motion";
 import { tada } from "@/lib/tada";
 import styles from "./scene.module.css";
 
-/** Where the landscape begins, as a part of the section's width. The same number is in scene.module.css. */
-const HOME = 7 / 12;
+/** Where the landscape begins, as a part of the section's width: on a computer, and in the strip on a phone or tablet. The same numbers are in scene.module.css. */
+const HOME = () => (matchMedia("(min-width: 1024px)").matches ? 7 / 12 : 1 / 8);
 /** Let go to the left of this part of the way, it runs on to the game. */
 const FAR = 0.5;
 
-/** The line between the text and the landscape. It can be pulled, and springs back. Pulled all the way to the left, the game opens. */
+/** The line between the text and the landscape. It can be pulled, and springs back. Pulled all the way to the left, or pressed, it opens the game. */
 export function Edge() {
   const button = useRef<HTMLButtonElement>(null);
 
@@ -19,13 +20,14 @@ export function Edge() {
     const section = knob.parentElement!;
     let held: { by: number; from: number; moved: boolean } | null = null;
     let opening = false;
+    let greeted = false;
     let x = 0;
     let speed = 0;
     let last = 0;
     let frame = 0;
     let timer = 0;
 
-    const home = () => section.clientWidth * HOME;
+    const home = () => section.clientWidth * HOME();
     const place = (to: number) => {
       x = to;
       section.style.setProperty("--edge", `${x.toFixed(1)}px`);
@@ -63,6 +65,7 @@ export function Edge() {
     const open = () => {
       if (opening) return;
       opening = true;
+      loadMap();
       held = null;
       delete knob.dataset.held;
       speed = Math.min(speed, 0);
@@ -70,13 +73,15 @@ export function Edge() {
       else run();
     };
     const arrive = () => {
-      tada(document.querySelector("nav a")!);
       // A link, so the page turns as it does for any other.
       const game = document.createElement("a");
       game.href = "#game";
       section.append(game);
       game.click();
       game.remove();
+      // Only the first time, and once the game's first dialog is there, so that it lands on top.
+      if (!greeted) setTimeout(() => tada(document.querySelector("nav a")!), 100);
+      greeted = true;
       // Back in its place once the game covers the screen.
       timer = window.setTimeout(() => {
         opening = false;
@@ -95,8 +100,11 @@ export function Edge() {
     const onMove = (event: PointerEvent) => {
       if (!held) return;
       const by = event.clientX - held.by;
-      if (!held.moved && Math.abs(by) < 4) return;
-      held.moved = true;
+      if (!held.moved) {
+        if (Math.abs(by) < 4) return;
+        held.moved = true;
+        loadMap();
+      }
       knob.dataset.held = "";
       const over = held.from + by - home();
       // To the right it gives a little and then holds.

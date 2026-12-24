@@ -30,6 +30,7 @@ export const FAULTS = [
   ["panel type", `document.querySelector(".panel-name").style.fontSize="19px"`],
   ["spill", `document.querySelectorAll("section li a")[1].style.width="60px"`],
   ["steady", `document.querySelector(".panel-actions").style.display="flex"`],
+  ["clock", `document.querySelector(".panel-top").style.gridTemplateColumns="auto auto auto"`],
   ["count", `document.querySelector("#projects h2").textContent="Projects 2"`],
   ["box", `document.querySelector("[data-work] li").style.border="1px solid #d5dae3"`],
   ["time order", `document.querySelector("[data-work] ul").append(document.querySelector("[data-work] li"))`],

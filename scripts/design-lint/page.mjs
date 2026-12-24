@@ -28,7 +28,7 @@ export function inspect(palette) {
       // The game's boxes are drawn in ::before, over the element's own background.
       const colours = ["::before", null].map((part) => {
         const css = getComputedStyle(at, part);
-        const covers = !part || (css.content !== "none" && css.position === "absolute" && parseFloat(css.width) > at.clientWidth * 0.9 && parseFloat(css.height) > at.clientHeight * 0.8);
+        const covers = !part || (css.content !== "none" && css.position === "absolute" && parseFloat(css.width) > at.clientWidth * 0.8 && parseFloat(css.height) > at.clientHeight * 0.8);
         return covers ? rgba(css.backgroundColor) : [0, 0, 0, 0];
       });
       for (const colour of colours) if ((colour[3] ?? 1) > 0) layers.push(colour);
@@ -189,7 +189,7 @@ export function inspect(palette) {
 
 /** The footer names what is recorded of a visit. `sent` is what src/components/visit.tsx sends, and the service adds the rest from the request. */
 export function notice(sent) {
-  const named = { id: null, source: "source", seconds: "duration" };
+  const named = { id: null, source: "source", seconds: "duration", name: "nickname" };
   const added = ["place", "browser", "time", "IP address", "languages", "fingerprint"];
   const sentence = document.querySelector("footer").textContent.match(/Visits are recorded: ([^.]+)\./)?.[1];
   if (!sentence) return ['notice: the footer does not say "Visits are recorded: ..."'];
@@ -199,6 +199,55 @@ export function notice(sent) {
       .filter((word) => word && !new RegExp(`\\b${word}\\b`).test(sentence))
       .map((word) => `notice: the footer does not name "${word}" among what is recorded`),
   ];
+}
+
+/** Goes past the start dialog and waits for orders. */
+export async function play() {
+  const press = (words) => [...document.querySelectorAll("button")].find((el) => el.textContent.trim() === words)?.click();
+  press("Play without a name");
+  for (let i = 0; i < 100 && !document.querySelector(".order"); i++) await new Promise((done) => setTimeout(done, 100));
+}
+
+/** Runs the round fast, an hour at a time in steps of a twentieth of a second, until so many are left. */
+export async function forward(hours) {
+  const left = () => Number(document.querySelector("[role=timer] b").textContent);
+  const real = window.requestAnimationFrame;
+  let steps = [];
+  let time = 0;
+  window.requestAnimationFrame = (step) => steps.push(step);
+  // A frame already asked for comes first.
+  await new Promise((done) => real(done));
+  for (let hour = 0; hour < 200 && left() > hours; hour++) {
+    for (let i = 0; i < 20; i++) {
+      const now = steps;
+      steps = [];
+      time += 50;
+      for (const step of now) step(time);
+    }
+    await new Promise((done) => setTimeout(done, 5));
+  }
+  window.requestAnimationFrame = real;
+  for (const step of steps) real(step);
+  await new Promise((done) => setTimeout(done, 300));
+}
+
+/** Gives the panel a long name and the most money, and expects the clock to stay where it is and nothing to touch. */
+export async function clock() {
+  const [name, timer, money] = ["name", "clock", "money"].map((part) => document.querySelector(`.panel-${part}`));
+  const words = (el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return range.getBoundingClientRect();
+  };
+  const was = [name.textContent, money.textContent];
+  const before = timer.getBoundingClientRect().left;
+  [name.textContent, money.textContent] = ["W".repeat(20), "$150,000"];
+  const { left, right } = timer.getBoundingClientRect();
+  const found = [];
+  if (left !== before) found.push(`clock: a long name moves it from ${Math.round(before)} to ${Math.round(left)}`);
+  if (name.getBoundingClientRect().right > left || words(money).left < right) found.push("clock: the name or the money touches it");
+  [name.textContent, money.textContent] = was;
+  return found;
 }
 
 /** Presses Pause and expects nothing beside it to move. */

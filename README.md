@@ -2,7 +2,7 @@
 
 # jkyyang.github.io
 
-Jack Yang's homepage has two parts: a résumé, and a small transport game that lies over it once opened. Pull or press the line on the first screen to open the game. In it, cargo, passengers and private-jet customers drop onto cities. Pick one, then send it by train (cheap, slow) or plane (fast, costly) to get it there in time. Trains follow the real Class I rail network. Planes fly the great circle.
+Jack Yang's homepage has two parts: a résumé, and a small transport game that lies over it once the handle on the first screen is pulled or pressed. A round lasts two minutes. Cargo, passengers and private-jet customers drop onto cities. Pick one, then send it by train (cheap, slow) or plane (fast, costly) to get it there in time. Trains follow the real Class I rail network. Planes fly the great circle.
 
 **[Open the site](https://jkyyang.github.io)**
 
@@ -24,12 +24,13 @@ The design rules are in [DESIGN.md](DESIGN.md).
 |---|---|
 | Any text on the page | `src/data/` |
 | Vehicles: speed, cost and map colours | `src/data/vehicles.ts` |
-| Orders, pay, costs and speeds | `src/lib/game.ts` |
+| Orders, pay and the length of a round | `src/lib/game.ts` |
 | The game's screen | `src/components/game.tsx`, with `panel.tsx` and `game-map.tsx` beside it |
-| The switch between game and résumé | `src/components/modules.tsx` |
+| The start and the end of a round | `src/components/start.tsx`, `src/components/finish.tsx` |
+| The switch between game and résumé | `src/components/modules.tsx`, with `edge.tsx` for the way in and `leave.tsx` for the way back |
 | The résumé's layout | `src/components/resume.tsx` |
 | The timeline | `src/components/timeline.tsx`, with its geometry in `timeline-plan.ts` and its movement in `timeline-motion.ts` |
-| How vehicles move | `src/lib/use-game.ts`, `src/lib/track.ts` |
+| The clock, and how vehicles move | `src/lib/use-game.ts`, `src/lib/track.ts` |
 | How routes are found | `src/lib/rail.ts` (trains), `src/lib/flight.ts` (planes) |
 
 ## Generated files

@@ -22,8 +22,8 @@ export interface Service {
   id: number;
   vehicle: string;
   order: Order;
-  /** Hours already travelled, for a vehicle restored from a save. */
-  hours?: number;
+  /** The hour of the round it left in. */
+  began: number;
 }
 
 export interface Trip {
@@ -40,6 +40,12 @@ const PAY: Record<Role, { base: number; perKm: number }> = {
   private: { base: 500, perKm: 0.75 },
 };
 export const HOURS_PER_SECOND = 1;
+/** A round, in hours. The leaderboard's service knows it by this number. */
+export const ROUND = 120;
+/** The clock before the first order: it lands half a second after it appears. */
+export const LANDING = -0.5;
+/** Money at the start. */
+export const BALANCE = 1000;
 export const MAX_RUNNING = 5;
 export const MAX_WAITING = 3;
 

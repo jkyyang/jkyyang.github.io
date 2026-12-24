@@ -13,17 +13,19 @@ interface Offer {
   trip: Trip;
 }
 
-/** Every vehicle's offer for an order, cheapest first, in groups: on time, late, and more than the visitor has. */
-export function compare(network: Network, order: Order, balance: number) {
+/** Every vehicle's offer for an order, cheapest first, in groups: on time, late, more than the visitor has, and too slow for the hours left. */
+export function compare(network: Network, order: Order, balance: number, left: number) {
   const offers = [...fleet.train, ...fleet.plane]
     .map((vehicle) => ({ vehicle, trip: planTrip(network, vehicle, order) }))
     .filter((offer): offer is Offer => offer.trip !== null)
     .sort((a, b) => a.trip.cost - b.trip.cost || a.trip.hours - b.trip.hours);
-  const affordable = offers.filter(({ trip }) => trip.cost <= balance);
+  const possible = offers.filter(({ trip }) => trip.hours <= left);
+  const affordable = possible.filter(({ trip }) => trip.cost <= balance);
   return [
     { title: "On time", offers: affordable.filter(({ trip }) => !isLate(order, trip.hours)) },
     { title: "Late, pays half", offers: affordable.filter(({ trip }) => isLate(order, trip.hours)) },
-    { title: "Too expensive", offers: offers.filter(({ trip }) => trip.cost > balance), closed: true },
+    { title: "Too expensive", offers: possible.filter(({ trip }) => trip.cost > balance), closed: true },
+    { title: "After the end", offers: offers.filter(({ trip }) => trip.hours > left), closed: true },
   ].filter((group) => group.offers.length > 0);
 }
 
@@ -36,6 +38,8 @@ export function Panel(props: {
   shown: Vehicle | null;
   /** All the vehicles that can be out at once are out. */
   full: boolean;
+  /** Hours left. An offer that has become too slow is closed where it stands. */
+  left: number;
   onPress: (event: PointerEvent, vehicle: Vehicle) => void;
   onPick: (vehicle: Vehicle) => void;
   onPoint: (vehicle: Vehicle | null) => void;
@@ -72,7 +76,7 @@ export function Panel(props: {
                     key={vehicle.id}
                     type="button"
                     className="offer"
-                    disabled={group.closed || props.full}
+                    disabled={group.closed || props.full || trip.hours > props.left}
                     onPointerDown={(event) => props.onPress(event, vehicle)}
                     onPointerEnter={(event) => event.pointerType === "mouse" && props.onPoint(vehicle)}
                     onFocus={() => props.onPoint(vehicle)}

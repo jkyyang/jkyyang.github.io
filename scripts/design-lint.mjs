@@ -8,7 +8,7 @@ import http from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FAULTS } from "./design-lint/faults.mjs";
-import { follows, inspect, notice, returns, steady, turns, unseen, whole } from "./design-lint/page.mjs";
+import { clock, follows, forward, inspect, notice, play, returns, steady, turns, unseen, whole } from "./design-lint/page.mjs";
 import { palette } from "./palette.mjs";
 
 const OUT = new URL("../out", import.meta.url).pathname;
@@ -43,6 +43,7 @@ async function speed({ run, send }, ids = ["game", "about", "experience", "proje
   for (const id of ids) {
     // The game has no station on the bar, so this makes its own link.
     await run(`{const link=document.body.appendChild(document.createElement("a"));link.href="#${id}";link.click();link.remove()}`);
+    if (id === "game") await run(`(${play})()`);
     await wait(1500);
     for (const line of await run(`(${unseen})()`)) found.add(line);
     const before = await busyTime();
@@ -111,7 +112,7 @@ async function main() {
         source: `${motion ? "" : STILL}{const real=fetch;window.fetch=(url,...rest)=>String(url).includes("/api/")?Promise.resolve(new Response(String(url).includes("scores")?'[{"name":"Alex","city":"Toronto","country":"CA","score":5200}]':'{"sent":true}')):real(url,...rest)}`,
       });
       await send("Page.navigate", { url: `${site}#game` });
-      for (let i = 0; i < 100 && !(await run('document.readyState==="complete"&&!!document.querySelector(".order")')); i++) await wait(100);
+      for (let i = 0; i < 100 && !(await run('document.readyState==="complete"&&!!document.querySelector("dialog[open] .finish-rows li")')); i++) await wait(100);
       await run('Promise.all([document.fonts.ready,...[...document.images].map((image)=>(image.loading="eager",image.decode().catch(()=>{})))]).then(()=>0)');
       await wait(300);
       const close = async () => {
@@ -123,7 +124,7 @@ async function main() {
     const fields = visitFields();
     const read = (tab) => tab.run(`(${inspect})(${JSON.stringify(COLOURS)})`);
     const recorded = async (tab, sent = fields) => (sent ? tab.run(`(${notice})(${JSON.stringify(sent)})`) : []);
-    const look = async (tab) => [...(await read(tab)), ...(await recorded(tab)), ...(await tab.run(`(${steady})()`)), ...(await tab.run(`(${turns})()`))];
+    const look = async (tab) => [...(await read(tab)), ...(await recorded(tab)), ...(await tab.run(`(${steady})()`)), ...(await tab.run(`(${clock})()`)), ...(await tab.run(`(${turns})()`))];
 
     if (process.argv.includes("--self-test")) {
       let missed = 0;
@@ -152,6 +153,7 @@ async function main() {
       for (const [rule, fault, phone] of FAULTS) {
         const moving = { fill: follows, back: returns }[rule];
         const tab = await open(...(phone ? [390, 844] : [1440, 900]), Boolean(moving));
+        if (!moving) await tab.run(`(${play})()`);
         const before = new Set(moving ? [] : await look(tab));
         await tab.run(`{${fault}}`);
         const caught = (moving ? await tab.run(`(${moving})()`) : await look(tab)).some((line) => line.startsWith(`${rule}:`) && !before.has(line));
@@ -183,10 +185,17 @@ async function main() {
       const where = `${width}x${height}${night ? ", night" : ""}`;
       const tab = await open(width, height, false, night);
       if ((await tab.run('document.documentElement.hasAttribute("data-night")')) !== night) note(["night: the page does not follow the system"], where);
+      // The start, the game with its orders, its last hours, and the result.
+      if (await tab.run('!document.querySelector("dialog[open] #player")')) note(["dialog: the game does not ask for a nickname first"], where);
+      note(await read(tab), where);
+      await tab.run(`(${play})()`);
+      if (await tab.run('!!document.querySelector("dialog")||!document.querySelector(".order")')) note(["dialog: the game does not start"], where);
       note(await look(tab), where);
-      await tab.run('[...document.querySelectorAll("button")].find((el)=>el.textContent.trim()==="New game")?.click()');
-      await wait(300);
-      if (await tab.run('!document.querySelector("dialog[open]")')) note(["dialog: New game does not open the result"], where);
+      await tab.run(`(${forward})(10)`);
+      if (await tab.run('!document.querySelector(".panel-clock[data-last]")')) note(["clock: the last ten hours are not marked"], where);
+      note(await read(tab), where);
+      await tab.run(`(${forward})(0)`);
+      if (await tab.run('!document.querySelector("dialog[open]")')) note(["dialog: the end does not open the result"], where);
       note(await read(tab), where);
       note(tab.errors, where);
       await tab.close();

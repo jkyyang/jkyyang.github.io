@@ -4,7 +4,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 
 ## The page
 
-- Two modules: the **résumé**, and the **game**, which lies over it once opened. Scrolling never opens the game. Only the line on the first screen opens it, pulled or pressed, so a phone has no way in. "Résumé" or Back closes it.
+- Two modules: the **résumé**, and the **game**, which lies over it once opened. Scrolling never opens the game. Only the round handle on the landscape of the first screen opens it, pulled to the left or pressed, on every size. "Résumé", pressed or pulled to the right, Escape and Back close it. The résumé then takes the game's place in the history, so Back never leads into the game again. A round then waits, paused.
 - The page never moves by itself.
 - Résumé order: who I am, Education with Experience, Projects, Publications, Contact.
 - With a wheel or keys the page moves one screen at a time and holds at each: about, education with experience, projects with papers, contact. A part taller than the window scrolls freely inside. Under a finger the page scrolls freely and no script moves it. Nothing is cut off or scrolls sideways.
@@ -23,8 +23,8 @@ The one place for this site's rules. Read it before changing how anything looks,
 | Blue, green | `#0f5bd0`, `#2b7a52` | `#7db0ff`, `#5fc493` | Lines, headings and links |
 
 - Every colour that changes at night is a variable in `src/app/globals.css`, with both values there. Two files repeat what a variable can't reach: `public/art/track-night.svg` holds the night land and track bed, and `src/lib/terrain.ts` darkens the painted map. The day's other values are greys and pale blues of these.
-- Night is the same place after dark: ink and paper change places, the sky goes dark, small square stars come out over the city, and the windows stay lit. Main buttons keep `#0f5bd0` and `#2b7a52` with white words. Trains, planes and photographs keep their real colours, except the navy Gulfstream, which turns lighter so that it shows. The game's map is painted darker.
-- The sun over the landscape turns night on and the moon turns it off. On a phone it stands above the name. It is the only switch. The page follows the system until the visitor presses it, then keeps their choice. The change spreads in a circle from the sun or moon, and is instant when motion is reduced. See `src/lib/night.ts`.
+- Night is the same place after dark: ink and paper change places, the sky goes dark, small square stars come out over the city, and the windows stay lit. Main buttons keep `#0f5bd0` and `#2b7a52` with white words. Trains, planes and photographs keep their real colours, except the navy Gulfstream, which turns lighter so that it shows. In the game's list the other vehicles have a light outline at night. The game's map is painted darker.
+- The sun over the landscape turns night on and the moon turns it off. On a phone or tablet the landscape is a strip over the name, 128px high, with the sun and the handle on it. It is the only switch. The page follows the system until the visitor presses it, then keeps their choice. The change spreads in a circle from the sun or moon, and is instant when motion is reduced. See `src/lib/night.ts`.
 - A mark too dark for the night has `data-dark` and turns white, a deep one has `data-deep` and turns lighter, a sheet of paper has `data-whole` and dims a little, and a round crest that is clear inside has `data-seal` and gets a white ground.
 
 - Type is Barlow, kept modest: section headings about 32px at 1440 wide, text about 16px. The words beside a project or paper grow with the window, from 16px to 22px. No giant words. Names on the map are small plain white type.
@@ -55,12 +55,12 @@ The one place for this site's rules. Read it before changing how anything looks,
 - Every job and degree has the same lines in the same order: title, team or lab, company or school, city, dates, advisor or manager with a link, keywords. A line with nothing to say is left out.
 - The timeline's tracks carry years but no names: each one leads to its crest.
 - Trains stand on a track with sleepers, over a thin strip of land, the same on About and Contact. Green is never a large empty block.
-- About is white under the text, with the track and the land going on pale at its foot, and one landscape in full colour to the right of a line. No skyline stands behind the text. The line can be pulled and springs back. Pulled to the left the landscape covers the text, "Tada!" lands and the game opens.
+- About is white under the text, with the track and the land going on pale at its foot, and one landscape in full colour to the right of a line. No skyline stands behind the text. The line can be pulled and springs back. Pulled to the left the landscape covers the text, the game opens and, the first time, "Tada!" lands on it. On a phone or tablet it keeps clear of the dialog. The way back mirrors this: the game's left edge follows the pull, closes past a third of the width and springs back before that.
 - The bar's train can be pulled to any station and the page follows. The game has no station.
 - About is read in three steps. First the name, the slogan at half its size, and what Jack is seeking as a blue station sign that leads to Contact. Then the skills, small and grey with ink labels. Last, at the foot of the screen, two lines that share their columns: the place and the games, then the links. The free height goes above the name and above the foot.
 - The sign is the only solid shape and the only coloured sign beside the landscape. The slogan is all ink, always smaller than the sign.
 - The skills on About are plain text without logos. Off duty shows the two games as their logos, 32px high, or 28px in a short window. In projects and papers a tool or venue shows its logo before the name, from `src/components/names.tsx`.
-- Every opening of the page is reported to the owner's service, `src/components/visit.tsx`. The footer says what is recorded and for how long. When one changes, change the other, and the `notice` rule with them. A page that Chrome loads ahead is reported once it is shown. There is no dialog.
+- Every opening of the page is reported to the owner's service, `src/components/visit.tsx`, with the nickname once one is given in the game. The footer says what is recorded and for how long, on one line at 1280px. When one changes, change the other, and the `notice` rule with them. A page that Chrome loads ahead is reported once it is shown. There is no dialog for it: the start of the game says beside its button that the nickname is sent.
 - If a script fails to load, the page loads itself again once the files are there.
 - The six ways to find Jack (Email, LinkedIn, GitHub, Google Scholar, Steam, Discord) stand at the foot of About as plain ink words of one size, each with its logo and no tile behind it. From 1200px wide they are one line, and the second starts under the skills. Contact does not repeat them.
 - On a wide window every screen fits the window. The lint measures it.
@@ -80,22 +80,27 @@ The one place for this site's rules. Read it before changing how anything looks,
 
 ## The game
 
-- The purpose is transport: choose an order, compare what each vehicle charges, send one by clicking it or dragging it onto the order.
-- Prices are for comparing: one vehicle a row, prices in one right-aligned column, cheapest first. On time comes before late, and what the visitor can't afford comes last. One order is always chosen, so prices always show.
+- A round is 120 seconds, and one second is one hour. It starts with $1,000 when the first order lands. A vehicle that can't arrive before the end can't be sent, and what arrives in the last moment counts.
+- The start is a dialog over the dimmed map: "2 minutes, $1,000", a nickname with "Start", the best three, "Play without a name" and "Résumé". Start never waits for the network. Without a name nothing is sent, and the panel says "Guest".
+- The clock stands between the name and the money at every size, in a column that never changes its width. In the last ten hours it is solid blue. It doesn't pulse. A screen reader hears 60, 30 and 10 hours left.
+- Pause, a hidden tab and the résumé stop the clock and leave the round paused. Orders and prices are hidden meanwhile, and no new orders come. No countdown.
+- The purpose is transport: choose an order, compare what each vehicle charges, send one by clicking it or dragging it onto the order. A finger drags a vehicle by its picture, in any direction, and scrolls the list anywhere else.
+- Prices are for comparing: one vehicle a row, prices in one right-aligned column, cheapest first. On time comes before late, then what the visitor can't afford, and last what would arrive after the end. Rows are grouped again only for another order or balance. One that becomes too slow in between is closed where it stands, so nothing moves under the pointer. One order is always chosen, so prices always show.
 - Over the panel the wheel only scrolls the list, never the page.
 - The panel stands beside the map and nothing but orders lies on the map. Names, money and titles are Jersey 10 at 30 and 20. The rest is Barlow at 16 and 14.
-- Orders are small white text tags that drop onto cities. No stickers or pictures. Any vehicle can take any order.
+- Orders are small white text tags that drop onto cities. The money earned rises behind them. No stickers or pictures. Any vehicle can take any order.
 - Every vehicle has its own speed and cost. In each group a faster vehicle costs more, and none is both faster and cheaper than another.
 - Speeds follow the real order. Planes are close to real cruise speeds, a few km/h apart where the real ones tie. Trains are scaled up from real averages. Money is made up.
 - Some orders are too urgent for any train. The rest are timed for one train, so slower ones come late. Late orders pay half.
 - Trains follow the real rail network, from city to city. Planes fly the great circle, from airport to airport.
 - Routes are stepped pixels that keep the real bends: sleepers for a railway, a solid white great circle for a flight. The part travelled is bright and the rest faint.
 - The land is painted once per window size, and again when night or day falls, from `public/rail/terrain.webp`.
-- The chosen vehicle is shown large above the list. Trains on the map have a front and two cars, one on a phone.
-- A city is a round dot with its name. An airport is a square with a plane and its IATA code. Airports show only while a flight uses them.
-- New game shows the result, the leaderboard and a place to add a name. A score is sent only when the visitor presses the button, beside the words "Your name and city will appear on the leaderboard". No IP address is stored.
-- Progress is saved in the visitor's browser and read first on loading.
-- It must stay fast: the land and tracks are pictures painted once, and only vehicles, routes and labels are live.
+- The chosen vehicle is shown large above the list, but not in a short window, where the prices need the room. Trains on the map have a front and two cars, one on a phone.
+- A city is a round dot with its name. An airport is a square with a plane and its IATA code. Airports show only while a flight uses them. A vehicle near a side of the map is never cut off.
+- At zero a dialog shows the result, a place to add it, the best five and the visitor's own row at its place. Its heading takes the focus, then and after a score is added, so a late Enter presses nothing. An added score stays there until the next round. "New game" starts at once with the same name, there and in the panel. A score is sent only when the visitor presses the button, beside the words "Your name and city will appear on the leaderboard". No IP address is stored.
+- A round is not saved. The browser keeps only the last nickname and the id of its own score.
+- A dialog exists only while the game is open, and keeps clear of a phone's keyboard.
+- It must stay fast: the land and tracks are pictures painted once, and only vehicles, routes and labels are live. The map's files load when the handle is taken or the game opens, never for the résumé alone. See `src/lib/load.ts`.
 
 ## Drawings
 

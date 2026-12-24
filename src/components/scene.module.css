@@ -120,9 +120,29 @@
   outline-offset: -4px;
 }
 
+/* On a phone or tablet the landscape is a strip over the name, as high as --strip in resume.module.css. */
 @media (max-width: 1023.98px) {
-  .scene,
-  .edge {
+  .scene {
+    --city: 88px;
+
+    bottom: auto;
+    height: var(--strip);
+    border-bottom-width: 12px;
+    clip-path: inset(0 0 0 var(--edge, 12.5%));
+  }
+
+  .plane {
     display: none;
+  }
+
+  .train {
+    height: 40px;
+  }
+
+  .edge {
+    bottom: auto;
+    left: var(--edge, 12.5%);
+    height: var(--strip);
+    touch-action: pan-y;
   }
 }
