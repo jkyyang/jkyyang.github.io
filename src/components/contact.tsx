@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { aboutMe, service } from "@/data/aboutme";
 import { vehicles } from "@/data/vehicles";
 import { still } from "@/lib/motion";
@@ -22,6 +22,9 @@ const placeOf = (id: string) => fleet.find(({ ids }) => ids.includes(id))!.place
 const nameOf = (id: string) => vehicles.find((vehicle) => vehicle.id === id)!.name;
 const flies = (id: string) => vehicles.some((vehicle) => vehicle.id === id && vehicle.kind === "plane");
 const FIRST = "via";
+/** Where the tail starts in a plane's drawing, as a share of its width, so that it can stand right over the name. */
+const tails: Record<string, number> = { aircanada: 0.118, westjet: 0.118, united: 0.118, american: 0.118, alaska: 0.118, southwest: 0.118, porter: 0.089, "jet-white": 0.18, "jet-navy": 0.18 };
+const tailOf = (id: string) => (flies(id) ? (tails[id] ?? 0.034) : 0);
 
 /** A private message, sent off with a train or plane of the visitor's choice. `npm run read` in the homepage-scores project shows it. */
 export function Contact() {
@@ -137,13 +140,13 @@ export function Contact() {
                 ))}
               </div>
               {fleet.map(({ place, ids }) => (
-                <div key={place} role="group" aria-label={place} className={styles.place} data-shown={shown === place || undefined}>
+                <div key={place} role="group" aria-label={place} className={styles.place} data-shown={shown === place || undefined} style={{ "--rows": Math.ceil(ids.length / 4) } as CSSProperties}>
                   {ids.map((id) => (
                     <label key={id} data-kind={flies(id) ? "plane" : "train"}>
                       <input type="radio" name="vehicle" value={id} checked={chosen === id} onChange={() => choose(id)} />
                       <span>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={art(id)} alt="" loading="lazy" draggable={false} />
+                        <img src={art(id)} alt="" loading="lazy" draggable={false} style={{ "--tail": tailOf(id) } as CSSProperties} />
                       </span>
                       {nameOf(id)}
                     </label>

@@ -12,6 +12,7 @@ export const FAULTS = [
   ["font", `${H1}.style.fontFamily="Georgia"`],
   ["contrast", `${H1}.style.color="#c3d6f3"`],
   ["too tall", `document.querySelector("#about dl").style.marginTop="500px"`],
+  ["dead band", `document.querySelector("[data-work]").style.setProperty("--foot","240px")`],
   ["cut off", `Object.assign(${H1}.style,{width:"40px",overflow:"hidden",whiteSpace:"nowrap"})`],
   ["overlap", `${H1}.style.transform="translateY(60px)"`],
   ["sideways", `${H1}.style.width="4000px"`],
@@ -38,5 +39,8 @@ export const FAULTS = [
   ["back", `document.head.append(Object.assign(document.createElement("style"),{textContent:"#experience [data-car]{transform:none!important}"}))`, true],
   ["night", `{const el=document.querySelector('[aria-label="Night mode"]');el.replaceWith(el.cloneNode(true))}`],
   ["skyline", `document.querySelector('[style*="--day"]').style.setProperty("--day","url(/art/skylines/nowhere.svg)")`],
+  ["skyline row", `document.querySelector('[style*="--day"]').parentElement.style.marginLeft="50vw"`],
+  ["skyline row", `document.querySelector('[data-work] [style*="--day"]').parentElement.style.marginLeft="1000vw"`],
+  ["skyline row", `[...document.querySelector('[style*="--day"]').parentElement.children].slice(6).forEach((el)=>el.remove())`], // Full at rest, and too short at the end of its round.
   ["tap size", `Object.assign(document.querySelector(".panel-actions button").style,{height:"20px"})`, true],
 ];

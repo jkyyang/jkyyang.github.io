@@ -1,6 +1,6 @@
 /* Stands on the bottom of its parent, which sets the height with --city. On white, --fade makes it pale. */
 .cities {
-  container-type: inline-size;
+  container-type: size;
   position: absolute;
   z-index: -1;
   inset: auto 0 0;
@@ -17,7 +17,7 @@
   display: flex;
   width: max-content;
   height: 100%;
-  margin-left: min(0px, 86cqw - var(--city) * 2.3725 * 1600 / 480);
+  margin-left: min(0px, 86cqw - 100cqh * 2.3725 * 1600 / 480);
   animation: drift 500s -400s linear infinite paused;
 }
 
