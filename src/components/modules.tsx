@@ -61,8 +61,6 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     /** Lays the game over the résumé, or takes it away. */
     const play = (open: boolean) => {
       if (open === playing()) return;
-      // An open dialog would keep the résumé out of reach.
-      if (!open) for (const dialog of box.querySelectorAll("dialog")) dialog.close();
       box.toggleAttribute("data-open", open);
       box.inert = !open;
       resume.current!.inert = open;
@@ -163,8 +161,8 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
       // Something on the page has used the key already, like the sky's edge.
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
       if (playing()) {
-        // In a name being typed, Escape can also drop a half-written character.
-        if (event.key === "Escape" && !event.isComposing) leave();
+        // In a name being typed, Escape can also drop a half-written character. During a round it pauses first, and held down it does no more.
+        if (event.key === "Escape" && !event.repeat && !event.isComposing) leave();
         return;
       }
       const target = event.target as Element;

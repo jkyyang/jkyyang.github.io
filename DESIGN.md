@@ -4,7 +4,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 
 ## The page
 
-- Two modules: the **résumé**, and the **game**, which lies over it once opened. Scrolling never opens the game. Only the knob on the sky's edge of the first screen opens it, on every size: pulled far towards the words, to the left on a computer and up on a phone or tablet, or sent there by a key. "Résumé", pressed or pulled to the right, Escape and Back close it. The résumé then takes the game's place in the history, so Back never leads into the game again. A round then waits, paused.
+- Two modules: the **résumé**, and the **game**, which lies over it once opened. Scrolling never opens the game. Only the knob on the sky's edge of the first screen opens it, on every size: pulled far towards the words, to the left on a computer and up on a phone or tablet, or sent there by a key. "Résumé", pressed or pulled to the right, Escape and Back close it. In a round Escape pauses first. The résumé then takes the game's place in the history, so Back never leads into the game again. A round then waits, paused.
 - The page never moves by itself.
 - Résumé order: who I am, Education with Experience, Projects, Publications, Contact.
 - With a wheel or keys the page moves one screen at a time and holds at each: about, education with experience, projects with papers, contact. A part taller than the window scrolls freely inside. Under a finger the page scrolls freely and no script moves it. Nothing is cut off or scrolls sideways.
@@ -19,16 +19,16 @@ The one place for this site's rules. Read it before changing how anything looks,
 | Sky | `#0f5bd0` | `#0b1f4b` | The sky of the landscape and Contact |
 | Land | `#2b7a52` | `#1f5f40` | Land |
 | Ink | `#0e1a30` | `#e4eff8` | Text, bars, second actions |
-| Paper | `#ffffff` | `#0e1a30` | Page, order tags |
+| Paper | `#ffffff` | `#0e1a30` | Page |
 | Blue, green | `#0f5bd0`, `#2b7a52` | `#7db0ff`, `#5fc493` | Lines, headings and links |
 
-- Every colour that changes at night is a variable in `src/app/globals.css`, with both values there. Three files repeat what a variable can't reach: `scripts/skylines/common.py` holds the blues of the skylines for day and night, `public/art/track-night.svg` holds the night land and track bed, and `src/lib/terrain.ts` darkens the painted map. The day's other values are greys and pale blues of these.
-- Night is the same place after dark: ink and paper change places, the sky goes dark, small square stars come out over the city, and its windows and lamps light up. Main buttons keep `#0f5bd0` and `#2b7a52` with white words. Trains, planes and photographs keep their real colours, except the navy Gulfstream, which turns lighter so that it shows. In the game's list the other vehicles have a light outline at night. The game's map is painted darker.
+- Every colour that changes at night is a variable in `src/app/globals.css`, with both values there. Four files repeat what a variable can't reach: `scripts/skylines/common.py` holds the blues of the skylines for day and night, `public/art/track-night.svg` holds the night land and track bed, `scripts/draw_game_ui.py` draws the game's boxes and places twice, and `src/lib/terrain.ts` darkens the painted map. The day's other values are greys and pale blues of these, and in the game also wood, brick and the red of a late order.
+- Night is the same place after dark: ink and paper change places, the sky goes dark, small square stars come out over the city, and its windows and lamps light up. Main buttons keep `#0f5bd0` and `#2b7a52` with white words, and in the game a slightly darker green. Trains, planes and photographs keep their real colours, except the navy Gulfstream, which turns lighter so that it shows. The game's map is painted darker, and its scenes have their own pictures for the night.
 - The sun in the sky turns night on and the moon turns it off. On a phone or tablet it stands on the paper, above the name. It is the only switch. The page follows the system until the visitor presses it, then keeps their choice. The change spreads in a circle from the sun or moon, and is instant when motion is reduced. See `src/lib/night.ts`.
 - A mark too dark for the night has `data-dark` and turns white, a deep one has `data-deep` and turns lighter, a sheet of paper has `data-whole` and dims a little, and a round crest that is clear inside has `data-seal` and gets a white ground.
 
-- Type is Barlow, kept modest: section headings about 32px at 1440 wide, text about 16px. The words beside a project or paper grow with the window, from 16px to 22px. No giant words. Names on the map are small plain white type.
-- Spacing is in steps of 4px. Controls in a row have equal widths, so a word that changes moves nothing. The links on About are as wide as their words, with equal gaps.
+- Type is Barlow, kept modest: section headings about 32px at 1440 wide, text about 16px. The words beside a project or paper grow with the window, from 16px to 22px. No giant words. The game has its own type, see [The game](#the-game).
+- Spacing in the résumé is in steps of 4px. Controls in a row have equal widths, so a word that changes moves nothing. The links on About are as wide as their words, with equal gaps.
 - `npm run qa` checks the whole site against this file, and a push that fails is not published: see [Checks](#checks).
 - Emoji appear once: the greeting beside the name in the résumé.
 - Keep it simple. If something can be left out, leave it out.
@@ -38,10 +38,10 @@ The one place for this site's rules. Read it before changing how anything looks,
 - The bar is a railway line with a station for each part, in the order of the page, and a train at the part on show. The profile links stand apart from the timeline.
 - Not used: yellow as an accent, cream or beige, red themes, gradients in the interface, underlined links, pill shapes, generic icons.
 - Real vehicles and landmarks keep their real colours, yellow included.
-- The game is pixel art: 4px map pixels, 2px vehicle pixels, never blurred, and dark outlines on the sprites. No shadows or glows. The résumé stays flat, with plain colours and thin lines.
+- The game is pixel art with dark outlines. The résumé stays flat, with plain colours and thin lines. No shadows or glows in either.
 - Paper pictures are parts of figures from the papers, in `public/images/papers/`. A paper with nothing but tables shows the top of its first page, on pale sky. No film stills or real people from a dataset.
-- Orders bounce when they land. No flat stacked bands.
-- Windows sends `prefers-reduced-motion` for everyone who turned "Animation effects" off. It stops only what moves the whole screen (turning a page, opening the game, "Tada!", the opening of About and the spring of the sky's edge). Trains, planes, skylines, the timeline and cards keep moving. See `src/lib/motion.ts`.
+- No flat stacked bands.
+- Windows sends `prefers-reduced-motion` for everyone who turned "Animation effects" off. It stops only what moves the whole screen (turning a page, opening the game, "Tada!", the opening of About and the spring of the sky's edge) and what decorates the game: there nothing drops, rises, rolls in, takes off or blinks. The résumé's trains, planes, skylines, timeline and cards keep moving, and so do the vehicles on the game's map, as that is the game. See `src/lib/motion.ts`.
 
 ## Words
 
@@ -58,7 +58,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 - The timeline's tracks carry years but no names: each one leads to its crest.
 - Trains stand on a track with sleepers, over a thin strip of land, the same on About and Contact. Green is never a large empty block.
 - About is words on paper, the sky over their right part, and one train along the foot of both, on a track over a strip of land. Nothing cuts the train. No line is drawn where paper and sky meet, only the knob stands there, with an arrow each way. No skyline stands behind the words.
-- The sky's edge sets how much About tells. It has three resting places. **Light**, where it starts, with the sky from half the window: the name, the sign, the slogan, one row with the names of the fields, the links, and the picture. **Full**, with the sky from three quarters: every field open side by side with all its skills, Off duty with the two games, Steam and Discord, and Mississauga at the end of the foot. **Game**, where the sky has covered all the words and the game opens, the first time with "Tada!". On a phone or tablet "Tada!" keeps clear of the dialog. Whichever way the visitor comes back from the game, About is light.
+- The sky's edge sets how much About tells. It has three resting places. **Light**, where it starts, with the sky from half the window: the name, the sign, the slogan, one row with the names of the fields, the links, and the picture. **Full**, with the sky from three quarters: every field open side by side with all its skills, Off duty with the two games, Steam and Discord, and Mississauga at the end of the foot. **Game**, where the sky has covered all the words and the game opens, the first time with "Tada!". On a phone or tablet "Tada!" keeps clear of the board. Whichever way the visitor comes back from the game, About is light.
 - The edge follows the hand. Towards full the fields open one after another, each once the paper has room for it. Towards the game each word stays until the sky comes to it and goes just before, and the plane grows with the sky. Nothing wraps anew, jumps, is cut by the edge or lies on something else at any place between: the words are laid out once, for the widest paper. Let go, it settles with a soft spring at the next place if it was pulled 80px towards it, else where it was, and past half of the way to the game it runs on there. Past full it gives a little and holds.
 - Only the knob takes the mouse, so the sign works to its very end. A press on it changes light to full and back, and never opens the game: that takes a pull far enough for the knob to turn green. It is a slider named "Density" that says "Game", "Light" or "Full": the arrow keys go one place, Home and End to the ends, and Enter and Space do what a press does. Its focus ring is for the keyboard and goes around the knob. With less movement asked for it changes at once. Without scripts there is no knob, the page is as wide as the full one, and every word stands in a plain list.
 - On a phone or tablet the sky lies under the words and its edge lies across, with the knob in the middle and arrows up and down. Pulled down 80px or tapped, the row gives way to a block for each field, one under the other, and the page grows by that much. Pulled up or tapped again, the page closes and goes back to its top. Pulled up from there, the sky rises over the words, and the city and the train stay where they are.
@@ -70,7 +70,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 - About is read in this order: the name, the sign, the slogan, the row of fields, and one line at the foot with Email, LinkedIn, GitHub and Google Scholar. Four sizes of type.
 - The sign is the only solid shape beside the sky. It runs on to it, its arrow stands where they meet, and by day both are one blue. It leads to Contact. The slogan is all ink, always smaller than the sign.
 - The fields on About are Software, Data, AI, Cloud, IoT and, last, Off duty. Their names stand at equal steps in one row. The skills are plain text without logos, a column under the name on a computer, lines under the row on a phone. Every skill is always in the page. In projects and papers a tool or venue shows its logo before the name, from `src/components/names.tsx`.
-- Every opening of the page is reported to the owner's service, `src/components/visit.tsx`, with the nickname once one is given in the game. The footer says what is recorded and for how long, on one line at 1280px. When one changes, change the other, and the `notice` rule with them. A page that Chrome loads ahead is reported once it is shown. There is no dialog for it: the start of the game says beside its button that the nickname is sent.
+- Every opening of the page is reported to the owner's service, `src/components/visit.tsx`, with the nickname once one is given in the game. The footer says what is recorded and for how long, on one line at 1280px. When one changes, change the other, and the `notice` rule with them. A page that Chrome loads ahead is reported once it is shown. There is no dialog for it: the start of the game says under its button that the nickname is sent.
 - If a script fails to load, the page loads itself again once the files are there.
 - The ways to find Jack are plain ink words of one size, each with its logo and no tile behind it. Those for work stand at the foot of About. Those for free time, Steam and Discord, stand in About's last field, Off duty, under the logos of the two Cities: Skylines games, each about two lines high. Contact does not repeat them.
 - On a wide window every screen fits the window. The lint measures it.
@@ -95,27 +95,48 @@ The one place for this site's rules. Read it before changing how anything looks,
 
 ## The game
 
-- A round is 120 seconds, and one second is one hour. It starts with $1,000 when the first order lands. A vehicle that can't arrive before the end can't be sent, and what arrives in the last moment counts.
-- The start is a dialog over the dimmed map: "2 minutes, $1,000", a nickname with "Start", the best three, "Play without a name" and "Résumé". Start never waits for the network. Without a name nothing is sent, and the panel says "Guest".
-- The clock stands between the name and the money at every size, in a column that never changes its width. In the last ten hours it is solid blue. It doesn't pulse. A screen reader hears 60, 30 and 10 hours left.
-- Pause, a hidden tab and the résumé stop the clock and leave the round paused. Orders and prices are hidden meanwhile, and no new orders come. No countdown.
-- The purpose is transport: choose an order, compare what each vehicle charges, send one by clicking it or dragging it onto the order. A finger drags a vehicle by its picture, in any direction, and scrolls the list anywhere else.
-- Prices are for comparing: one vehicle a row, prices in one right-aligned column, cheapest first. On time comes before late, then what the visitor can't afford, and last what would arrive after the end. Rows are grouped again only for another order or balance. One that becomes too slow in between is closed where it stands, so nothing moves under the pointer. One order is always chosen, so prices always show.
-- Over the panel the wheel only scrolls the list, never the page.
-- The panel stands beside the map and nothing but orders lies on the map. Names, money and titles are Jersey 10 at 30 and 20. The rest is Barlow at 16 and 14.
-- Orders are small white text tags that drop onto cities. The money earned rises behind them. No stickers or pictures. Any vehicle can take any order.
-- Every vehicle has its own speed and cost. In each group a faster vehicle costs more, and none is both faster and cheaper than another.
+### Rules
+
+- The purpose is transport: choose an order, compare what three vehicles charge and how long they take, and send one. The title is "Trains & Planes".
+- A round is 120 seconds, and one second is one hour. It starts with $1,000. "3, 2, 1" stands over the map first, and the clock runs from the landing of the first order. A vehicle that can't arrive before the end can't be sent, and what arrives in the last moment counts.
+- Three orders wait at most, and five vehicles are out at most. Each order comes with its own three vehicles: a slow train, a faster and dearer one, and a plane, dearer still, so there are always prices to compare. One is always on time and leaves a profit. When a vehicle leaves with another order, the one that takes its place keeps these rules. Another order, or a vehicle that is still out, never has the same one.
+- Any vehicle can take any order. Every vehicle has its own speed and cost. In each group a faster vehicle costs more, and none is both faster and cheaper than another.
 - Speeds follow the real order. Planes are close to real cruise speeds, a few km/h apart where the real ones tie. Trains are scaled up from real averages. Money is made up.
 - Some orders are too urgent for any train. The rest are timed for one train, so slower ones come late. Late orders pay half.
-- Trains follow the real rail network, from city to city. Planes fly the great circle, from airport to airport.
-- Routes are stepped pixels that keep the real bends: sleepers for a railway, a solid white great circle for a flight. The part travelled is bright and the rest faint.
-- The land is painted once per window size, and again when night or day falls, from `public/rail/terrain.webp`.
-- The chosen vehicle is shown large above the list, but not in a short window, where the prices need the room. Trains on the map have a front and two cars, one on a phone.
-- A city is a round dot with its name. An airport is a square with a plane and its IATA code. Airports show only while a flight uses them. A vehicle near a side of the map is never cut off.
-- At zero a dialog shows the result, a place to add it, the best five and the visitor's own row at its place. Its heading takes the focus, then and after a score is added, so a late Enter presses nothing. An added score stays there until the next round. "New game" starts at once with the same name, there and in the panel. A score is sent only when the visitor presses the button, beside the words "Your name and city will appear on the leaderboard". No IP address is stored.
-- A round is not saved. The browser keeps only the last nickname and the id of its own score.
-- A dialog exists only while the game is open, and keeps clear of a phone's keyboard.
-- It must stay fast: the land and tracks are pictures painted once, and only vehicles, routes and labels are live. The map's files load when the edge is pulled towards the game or the game opens, never for the résumé alone. See `src/lib/load.ts`.
+- Trains follow the real rail network and planes fly the great circle, both from city to city. No vehicle's picture is turned round to lie along its route: it stays level, and is mirrored when it goes west.
+- A round is not saved. The browser keeps only the last nickname and the id of its own score. The service takes no score above $180,000, and neither does the balance. Good rounds end near $26,000, and the best play of a program near $50,000.
+
+### Screens
+
+- The first and the last screen are a wooden board beside the track, with a train and a plane passing. The start has the nickname with "Start", "Play without a name" and the best three. Start never waits for the network. Without a name nothing is sent.
+- A score is sent only when the visitor presses "Add my score" after the round, beside the words "Your name and city will appear on the leaderboard". Starting a round never sends one. No IP address is stored.
+- The end says "Time's up", then the visitor's place once the score is added. It shows the money, what was delivered and the best trip, the best rows and the visitor's own at its place. An added score stays there until the next round. "Play again" starts with the same name.
+- The heading of a board takes the focus, so a late Enter presses nothing. A board keeps to the part of a phone's screen that its keyboard leaves, and scrolls there.
+- In play only signs and what they lead to lie on the map: the money, the clock, pause and the way back in the corners, and the vehicles that are out in five small bays, except on the smallest phones. The station stands below, with the chosen order on its roof.
+- The bays never move and never change their order, so nothing moves under the pointer. What is wrong with a vehicle is written over it: "Late, pays $465", "Too long", "All 5 are out". A price that the money doesn't reach is red, and plain ink on a phone held sideways, where red would be too faint. Nothing is written when all is well.
+- The route on the map is that of the vehicle pointed at, or else of the cheapest that is on time. White corners show which.
+- A press on a bay sends its vehicle with the chosen order. Dragged, by a mouse or a finger, it can go to any order, and every sign then says what it would charge there. What was picked up is what leaves, at the price shown: while it is held, keys change nothing in the bays.
+- Keys: 1, 2 and 3 send, left and right choose the order, P pauses. Escape pauses, and pressed again it leads to the résumé. Held down it only pauses.
+- Pause, a hidden tab and the résumé stop the clock and leave the round paused. Orders and vehicles are put away meanwhile, and no new orders come. Continue gives the focus back to the control that had it. A pause during "3, 2, 1" counts again from 3.
+- The clock is a round face with the hours beside it, in a column that never changes its width. In the last fifteen hours it is red and the hours blink between white and pale red. A screen reader hears 60, 30 and 15 hours left.
+- Bays stand side by side on a wide window and one above another on a tall one, `src/lib/layout.ts`. On a small map the signs say only the money. A narrow phone has a cross for "Résumé".
+
+### Look
+
+- The game is pixel art, in the way of a cosy farm game: wood, paper, brick and stone. Everything is our own drawing. Nothing is copied from another game.
+- One art pixel, `--u`, is a whole number of CSS pixels: the largest that leaves the window 640 by 320 art pixels, and never less than 2. Every length in `src/app/game.css` is a whole number of art pixels, so the steps of 4px don't apply there. Nothing is blurred.
+- All words are Jersey 10 at 1, 2, 3, 4 or 8 times its smallest sharp size, 9⅓ art pixels.
+- Wood is for what can be read or pressed on the map, white paper for what is chosen, green for what sends or starts, grey for what can't be used. The colours are variables, and a frame's plain colour is the middle of its picture.
+- The focus shows as a line inside the box. Outside it a frame or the edge of the window would hide it.
+- At night the windows of the station and the terminal are lit. The vehicles keep their real colours and their dark outline, and only the navy Gulfstream turns lighter, wherever it is shown.
+- Signs drop onto their cities and stand on a post, above the city or under it, where they hide the least. Money that comes in rises from its city.
+- Routes are stepped pixels that keep the real bends: sleepers for a railway, a solid line for a flight. Behind a vehicle that is out its way is a thin line, and ahead of it dots.
+- A city is a white dot. Only the chosen order's two cities have names, and the goal has a flag. A vehicle or a flag near a side of the map is never cut off.
+
+### Speed
+
+- It must stay fast: the land and tracks are painted once for each window size, and again when night or day falls, from `public/rail/terrain.webp`. Only what has moved by a whole pixel is drawn again. 60 frames a second also with a processor four times slower.
+- Nothing of the game is drawn before it is opened. Its code and styles are part of the page. Its pictures and the rail network load when the edge is pulled towards the game or the game opens, never for the résumé alone, and only the pictures of the day or of the night. See `src/lib/load.ts`.
 
 ## Drawings
 
@@ -125,7 +146,8 @@ The one place for this site's rules. Read it before changing how anything looks,
 | Planes | 1100×260 | Side view, nose to the right |
 | Stamps | 100×100 | Simple line drawings in one colour, a few strokes. One beside each job and school, in `public/art/marks/`, named after the crest file. Never in the game |
 
-- The game shows pixel sprites built from these drawings by `scripts/build_pixel_vehicles.mjs`, 2 CSS pixels to one of art.
+- The game shows pixel sprites built from these drawings by `scripts/build_pixel_vehicles.mjs`, one sheet for each size with a vehicle a row, in the order of `src/data/vehicles.ts`. Every train and plane has its real tail.
+- The game's boxes, places, goods and signs are drawn by `scripts/draw_game_ui.py`, once by day and once at night (`-n`), except the goods and small marks, which are the same in both. Frames are saved four times as large, so that a browser cuts them in nine without a seam. A new picture needs its name in `src/lib/load.ts`.
 - A train ends on a whole car, with clear space at both ends of its picture, because all of it can roll by.
 - All drawings come from scripts in `scripts/`. Change the script, not the SVG. Only the track strips and the stars, a few squares each, are written by hand.
 - Railway and airline vehicles carry their real names and emblems. Private jets, orders and stamps carry none. Transparent background, no `<text>`, ids that start with the file name.
@@ -144,6 +166,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 | | | `density`: the first screen's edge goes to full by the keyboard, every word shows there, that page passes the same checks, and it goes back to light |
 | | | `skyline`: every city has its picture, by day and at night. `skyline row`: the cities fill the width all the time |
 | | | `notice`: the footer names everything that is recorded of a visit |
+| | | The game: `game type`, `frame` (a box's plain colour is its picture's), `focus` (a line inside every control), `bays` and `steady` (nothing moves for another order or a pause), `clock` |
 | | | Movement and speed: trains and their track, the night switch, nothing shifts when a button's word changes, frames, sizes |
 
 - `npm run lint` runs the first three. `npm run lint:design` runs the last, after `npm run build`.

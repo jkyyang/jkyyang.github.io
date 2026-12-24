@@ -8,7 +8,7 @@ export function leave() {
   if (playing()) document.querySelector<HTMLAnchorElement>("[data-leave]")!.click();
 }
 
-/** The way back to the résumé. It can be pressed, or pulled to the right: the game's left edge follows, as the landscape's line does on the way in. */
+/** The way back to the résumé. It can be pressed, or pulled to the right: the game's left edge follows, as the sky's edge does on the way in. */
 export function Leave() {
   const link = useRef<HTMLAnchorElement>(null);
 
@@ -70,8 +70,9 @@ export function Leave() {
   }, []);
 
   return (
-    <a ref={link} href="#about" data-leave draggable={false}>
-      Résumé
+    <a ref={link} href="#about" className="leave btn" aria-label="Résumé" data-leave draggable={false}>
+      <span>Résumé</span>
+      <i />
     </a>
   );
 }

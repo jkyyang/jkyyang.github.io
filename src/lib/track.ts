@@ -3,7 +3,6 @@ export interface Track {
   xs: number[];
   ys: number[];
   length: number;
-  d: string;
 }
 
 const STEP = 3;
@@ -26,28 +25,14 @@ function resample(xs: number[], ys: number[]): [number[], number[]] {
   return [outX, outY];
 }
 
-/** Rounds off the survey's small kinks. The reach shrinks near the ends, which keeps both in place. */
-const smooth = (values: number[]) =>
-  values.map((_, i) => {
-    const reach = Math.min(3, i, values.length - 1 - i);
-    let sum = 0;
-    for (let j = i - reach; j <= i + reach; j++) sum += values[j];
-    return sum / (2 * reach + 1);
-  });
-
 /** Reads a path of the form "Mx yLx y…", as findRoute and flight return. */
 export function makeTrack(path: string): Track {
   const numbers = path.slice(1).split(/[L ]/).map(Number);
-  let xs = numbers.filter((_, i) => i % 2 === 0);
-  let ys = numbers.filter((_, i) => i % 2 === 1);
-  [xs, ys] = resample(xs, ys);
-  [xs, ys] = resample(smooth(xs), smooth(ys));
-  return {
-    xs,
-    ys,
-    length: (xs.length - 1) * STEP,
-    d: `M${xs.map((x, i) => `${x.toFixed(1)} ${ys[i].toFixed(1)}`).join("L")}`,
-  };
+  const [xs, ys] = resample(
+    numbers.filter((_, i) => i % 2 === 0),
+    numbers.filter((_, i) => i % 2 === 1),
+  );
+  return { xs, ys, length: (xs.length - 1) * STEP };
 }
 
 export function pointAt({ xs, ys }: Track, distance: number): [number, number] {

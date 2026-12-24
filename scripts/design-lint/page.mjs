@@ -25,7 +25,7 @@ export function inspect(palette) {
   const behind = (el) => {
     const layers = [];
     for (let at = el; at; at = at.parentElement) {
-      // The game's boxes are drawn in ::before, over the element's own background.
+      // The sign on About is drawn in ::before, over the element's own background.
       const colours = ["::before", null].map((part) => {
         const css = getComputedStyle(at, part);
         const covers = !part || (css.content !== "none" && css.position === "absolute" && parseFloat(css.width) > at.clientWidth * 0.8 && parseFloat(css.height) > at.clientHeight * 0.8);
@@ -66,7 +66,7 @@ export function inspect(palette) {
     const size = parseFloat(css.fontSize);
     const colour = rgba(css.color);
     if (size < 14) say("small text", el, `${size}px, at least 14`);
-    if (!(el.closest(".panel, .map, .order, dialog") ? /barlow|jersey/i : /barlow/i).test(css.fontFamily)) say("font", el, css.fontFamily);
+    if (!(el.closest(".game") ? /^\W*(__)?jersey/i : /barlow/i).test(css.fontFamily)) say("font", el, css.fontFamily);
     if (!palette.includes(colour.slice(0, 3).join())) say("palette", el, `text ${css.color}`);
     const under = behind(el);
     const [a, b] = [light(mix(colour, under)), light(under)].sort((x, y) => y - x);
@@ -83,10 +83,12 @@ export function inspect(palette) {
       }
     }
   }
-  // Labels on the map may cross; everything else keeps clear.
-  const fixed = words.filter(({ el }) => !el.closest(".map, .order, header, nav, .panel, dialog"));
+  // Labels on the map may cross; everything else keeps clear of what lies on the same layer: the page, the game or a board over it.
+  const fixed = words.filter(({ el }) => !el.closest(".signs, nav, header:not(.top)"));
+  const layer = (el) => el.closest("dialog, .game");
   fixed.forEach(({ el, rect }, i) => {
     for (const other of fixed.slice(i + 1)) {
+      if (layer(el) !== layer(other.el)) continue;
       if (el === other.el || el.contains(other.el) || other.el.contains(el)) continue;
       const x = Math.min(rect.right, other.rect.right) - Math.max(rect.left, other.rect.left);
       const y = Math.min(rect.bottom, other.rect.bottom) - Math.max(rect.top, other.rect.top);
@@ -120,7 +122,7 @@ export function inspect(palette) {
       if (band > height / 10) found.add(`dead band: ${screen.id || "work"} has ${Math.round(band)}px ${band > under ? "of plain air" : "under its content"}, at most a tenth of ${Math.round(height)}px`);
     }
 
-  const controls = all.filter((el) => el.matches("a[href], button, input, textarea") && !el.closest(".map"));
+  const controls = all.filter((el) => el.matches("a[href], button, input, textarea"));
   for (const el of controls) {
     if (!(el.getAttribute("aria-label") || el.textContent.trim() || el.labels?.length || el.querySelector("img[alt]:not([alt=''])"))) say("name", el, "has no name for a screen reader");
     const inText = el.matches("a") && el.closest("p, dd, li")?.textContent.trim() !== el.textContent.trim();
@@ -146,7 +148,7 @@ export function inspect(palette) {
     if (Math.max(...gaps) - Math.min(...gaps) > 1.5) say("row", parent, `gaps ${gaps.map(Math.round)}`);
   }
   // Section headings share one size, and on a computer one left edge.
-  const headings = all.filter((el) => el.matches("section h2") && !el.closest(".panel, dialog, section + section"));
+  const headings = all.filter((el) => el.matches("section h2") && !el.closest("dialog, section + section"));
   const textLeft = (el) => {
     const range = document.createRange();
     range.selectNodeContents(el);
@@ -157,7 +159,7 @@ export function inspect(palette) {
     if (new Set(values.values()).size > 1) found.add(`headings: ${what} differs, ${[...values].map(([name, v]) => `${name} ${v}`).join(", ")}`);
   }
   // Projects and papers: no counts, no boxes or colour bands, and a year on each, oldest first.
-  for (const el of all.filter((node) => node.matches("section h2") && !node.closest(".panel, dialog"))) if (/\d/.test(el.textContent)) say("count", el, "has a number in it");
+  for (const el of all.filter((node) => node.matches("section h2") && !node.closest("dialog"))) if (/\d/.test(el.textContent)) say("count", el, "has a number in it");
   for (const el of all.filter((node) => node.matches("[data-work] li, [data-work] li h3, [data-work] li dl"))) {
     const css = getComputedStyle(el);
     if (parseFloat(css.borderTopWidth) > 0 || !/, 0\)$/.test(css.backgroundColor)) say("box", el, "has a border or a colour band");
@@ -178,9 +180,12 @@ export function inspect(palette) {
     if (level > last + 1) say("heading order", el, last ? `h${level} after h${last}` : `h${level} comes first`);
     last = level;
   }
-  const panel = new Set(all.filter((el) => el.closest(".panel") && [...el.childNodes].some((node) => node.nodeType === 3 && node.data.trim())).map((el) => getComputedStyle(el).fontSize));
-  const extra = [...panel].filter((size) => !["30px", "20px", "16px", "14px"].includes(size));
-  if (extra.length) found.add(`panel type: ${extra} besides 30, 20, 16 and 14`);
+  // The pixel font has 9⅓ art pixels to the em, so only whole multiples of it are sharp.
+  for (const el of all.filter((node) => node.closest(".game") && [...node.childNodes].some(({ nodeType, data }) => nodeType === 3 && data.trim()))) {
+    const css = getComputedStyle(el);
+    const times = parseFloat(css.fontSize) / parseFloat(css.getPropertyValue("--u")) / (28 / 3);
+    if (Math.abs(times - Math.round(times)) > 0.01 || ![1, 2, 3, 4, 8].includes(Math.round(times))) say("game type", el, `is ${times.toFixed(2)} times the smallest size, not 1, 2, 3, 4 or 8`);
+  }
 
   // Words that read as if a machine had written them. The titles of papers are their authors' own.
   const wording = [
@@ -217,11 +222,11 @@ export function notice(sent) {
   ];
 }
 
-/** Goes past the start dialog and waits for orders. */
+/** Goes past the start and the countdown, and waits for two orders. */
 export async function play() {
   const press = (words) => [...document.querySelectorAll("button")].find((el) => el.textContent.trim() === words)?.click();
   press("Play without a name");
-  for (let i = 0; i < 100 && !document.querySelector(".order"); i++) await new Promise((done) => setTimeout(done, 100));
+  for (let i = 0; i < 100 && document.querySelectorAll(".order").length < 2; i++) await new Promise((done) => setTimeout(done, 100));
 }
 
 /** Runs the round fast, an hour at a time in steps of a twentieth of a second, until so many are left. */
@@ -247,36 +252,112 @@ export async function forward(hours) {
   await new Promise((done) => setTimeout(done, 300));
 }
 
-/** Gives the panel a long name and the most money, and expects the clock to stay where it is and nothing to touch. */
+/** Gives the purse much money and the clock one digit, and expects the clock to stay where it is and nothing to touch. */
 export async function clock() {
-  const [name, timer, money] = ["name", "clock", "money"].map((part) => document.querySelector(`.panel-${part}`));
-  const words = (el) => {
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    return range.getBoundingClientRect();
-  };
-  const was = [name.textContent, money.textContent];
-  const before = timer.getBoundingClientRect().left;
-  [name.textContent, money.textContent] = ["W".repeat(20), "$150,000"];
-  const { left, right } = timer.getBoundingClientRect();
+  const [purse, timer, hours] = [".purse", "[role=timer]", "[role=timer] b"].map((name) => document.querySelector(name));
+  const money = purse.querySelector("b");
+  const was = [money.textContent, hours.textContent];
+  const game = purse.closest(".game");
+  const rich = game.hasAttribute("data-rich");
+  const place = () => ["left", "right"].map((side) => Math.round(timer.getBoundingClientRect()[side])).join(" to ");
+  hours.textContent = "120";
+  const before = place();
+  hours.textContent = "5";
   const found = [];
-  if (left !== before) found.push(`clock: a long name moves it from ${Math.round(before)} to ${Math.round(left)}`);
-  if (name.getBoundingClientRect().right > left || words(money).left < right) found.push("clock: the name or the money touches it");
-  [name.textContent, money.textContent] = was;
+  if (place() !== before) found.push(`clock: one digit moves it from ${before} to ${place()}`);
+  hours.textContent = "120";
+  // The game marks a balance of five digits, as here.
+  for (const sum of ["$8,888", "$48,888"]) {
+    money.textContent = sum;
+    game.toggleAttribute("data-rich", sum.length > 6);
+    if (innerWidth >= 1024 && place() !== before) found.push(`clock: ${sum} moves it from ${before} to ${place()}`);
+    if (purse.getBoundingClientRect().right > timer.getBoundingClientRect().left) found.push(`clock: ${sum} touches it`);
+    if (document.querySelector("[data-leave]").getBoundingClientRect().right > innerWidth) found.push(`clock: ${sum} pushes the way back out of the window`);
+  }
+  [money.textContent, hours.textContent] = was;
+  game.toggleAttribute("data-rich", rich);
   return found;
 }
 
 /** Presses Pause and expects nothing beside it to move. */
 export async function steady() {
-  const button = [...document.querySelectorAll("button")].find((el) => /^(Pause|Play)$/.test(el.textContent.trim()));
+  const button = document.querySelector(".game .pause");
   if (!button) return ["steady: no Pause button found"];
   const places = () => [...button.parentElement.children].map((el) => [el.getBoundingClientRect().left, el.getBoundingClientRect().width].map(Math.round).join("+")).join(" ");
+  const pause = () => new Promise((done) => setTimeout(done, 80));
   const before = places();
   button.click();
-  await new Promise((done) => setTimeout(done, 80));
-  const after = places();
+  await pause();
+  const found = [];
+  if (!document.querySelector("dialog[open]")) found.push("steady: Pause does not open its dialog");
+  if (places() !== before) found.push(`steady: controls move when Pause is pressed, ${before} then ${places()}`);
   button.click();
-  return before === after ? [] : [`steady: controls move when Pause is pressed, ${before} then ${after}`];
+  await pause();
+  if (document.querySelector("dialog")) found.push("steady: a second press does not go on");
+  return found;
+}
+
+/** Chooses the next order and expects other words in the same three bays, at the same places. */
+export async function bays() {
+  const all = [...document.querySelectorAll(".slot")];
+  const places = () => all.map((el) => Object.values(el.getBoundingClientRect().toJSON()).slice(0, 4).map(Math.round).join()).join(" ");
+  const before = places();
+  const other = document.querySelector('.order[aria-pressed="false"]');
+  if (all.length !== 3) return [`bays: ${all.length} of them, not three`];
+  if (!other) return ["bays: no second order to choose"];
+  other.click();
+  await new Promise((done) => setTimeout(done, 450));
+  const found = [];
+  if (other.getAttribute("aria-pressed") !== "true") found.push("bays: a press does not choose an order");
+  if (places() !== before) found.push(`bays: they move with another order, ${before} then ${places()}`);
+  return found;
+}
+
+/** The game's boxes are pictures cut in nine. Each stands on a plain colour, which the contrast is measured against, so that must be the picture's own. */
+export async function frames() {
+  const found = new Set();
+  const middles = new Map();
+  for (const el of document.querySelectorAll(".game *")) {
+    const css = getComputedStyle(el);
+    const src = css.borderImageSource.match(/url\("(.+)"\)/)?.[1];
+    if (!src || !/fill/.test(css.borderImageSlice) || !el.checkVisibility({ visibilityProperty: true })) continue;
+    if (!middles.has(src)) {
+      const image = Object.assign(new Image(), { src });
+      await image.decode();
+      const brush = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height }).getContext("2d");
+      brush.drawImage(image, 0, 0);
+      const cut = parseFloat(css.borderImageSlice);
+      const { data } = brush.getImageData(cut, cut, image.width - 2 * cut, image.height - 2 * cut);
+      const count = new Map();
+      for (let i = 0; i < data.length; i += 4) {
+        if (!data[i + 3]) continue; // Clear: the plain colour itself is seen.
+        const colour = data.slice(i, i + 3).join();
+        count.set(colour, (count.get(colour) || 0) + 1);
+      }
+      middles.set(src, [...count].sort((a, b) => b[1] - a[1])[0]?.[0]);
+    }
+    const under = css.backgroundColor.match(/[\d.]+/g).slice(0, 3).join();
+    if (middles.get(src) && under !== middles.get(src)) found.add(`frame: ${el.className} stands on ${under}, and ${src.split("/").pop()} is ${middles.get(src)}`);
+  }
+  if (!middles.size) found.add("frame: no box has a picture");
+  return [...found];
+}
+
+/** Gives every control of the game the focus, as a key does, and expects a line inside its box. Frames would hide one outside, and the window's edge too. */
+export function focus() {
+  const found = new Set();
+  const before = document.activeElement;
+  for (const el of document.querySelectorAll(".game :is(button, a, input)")) {
+    if (el.closest("[inert]") || !el.checkVisibility({ visibilityProperty: true })) continue;
+    el.focus({ focusVisible: true, preventScroll: true });
+    const css = getComputedStyle(el);
+    const width = parseFloat(css.outlineWidth);
+    const name = el.getAttribute("aria-label") || el.textContent || el.id;
+    if (css.outlineStyle !== "solid" || width < 2 || /, 0\)$/.test(css.outlineColor)) found.add(`focus: "${name}" shows none`);
+    else if (parseFloat(css.outlineOffset) > -width) found.add(`focus: the line of "${name}" is not inside its box`);
+  }
+  before?.focus({ preventScroll: true });
+  return [...found];
 }
 
 /** Sets the first screen's edge to "full" by the keyboard, expects every field to show, checks that page as well with `inspect`, and sets it back. */

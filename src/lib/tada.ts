@@ -3,22 +3,20 @@ import { calm } from "./motion";
 const COLOURS = ["#0f5bd0", "#2b7a52", "#0e1a30", "#c3d6f3", "#c6ddd1", "#ffffff"];
 const SQUARES = 90;
 
-/** Pixels burst out of an element, toward the middle, and rain down. A word lands in the middle of the screen, unless it is empty. On a phone or tablet an open dialog stays clear: the pixels pass behind it and the word lands above it. */
+/** Pixels burst out of an element, toward the middle, and rain down. A word lands in the middle of the screen, unless it is empty. On a phone or tablet the game's board stays clear: the pixels pass behind it and the word lands above it. */
 export function tada(from: Element, text = "Tada!") {
   if (calm()) return;
   const box = from.getBoundingClientRect();
   const side = box.left > innerWidth / 2 ? -1 : 1;
   const layer = document.createElement("div");
   layer.setAttribute("aria-hidden", "true");
-  // A popover lies over an open dialog too.
-  layer.popover = "manual";
-  layer.style.cssText = "position:fixed;inset:0;z-index:50;width:auto;height:auto;margin:0;border:0;padding:0;background:none;overflow:hidden;pointer-events:none";
-  const dialog = innerWidth < 1024 ? document.querySelector("dialog[open]")?.getBoundingClientRect() : undefined;
-  if (dialog) {
-    const { left, top, right, bottom } = dialog;
+  layer.style.cssText = "position:fixed;inset:0;z-index:50;overflow:hidden;pointer-events:none";
+  const board = innerWidth < 1024 ? document.querySelector("dialog[open] [data-clear]")?.getBoundingClientRect() : undefined;
+  if (board) {
+    const { left, top, right, bottom } = board;
     layer.style.clipPath = `path(evenodd, "M0 0H${innerWidth}V${innerHeight}H0ZM${left} ${top}H${right}V${bottom}H${left}Z")`;
   }
-  const room = dialog ? dialog.top : innerHeight;
+  const room = board ? board.top : innerHeight;
 
   for (let i = 0; i < SQUARES; i++) {
     const square = document.createElement("i");
@@ -53,6 +51,5 @@ export function tada(from: Element, text = "Tada!") {
   layer.append(word);
 
   document.body.append(layer);
-  layer.showPopover?.();
   setTimeout(() => layer.remove(), 2200);
 }
