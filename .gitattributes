@@ -1,0 +1,2 @@
+# The drawing scripts are tools. The site itself is TypeScript.
+scripts/**/*.py linguist-detectable=false
