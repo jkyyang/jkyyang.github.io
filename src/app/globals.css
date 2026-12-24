@@ -63,6 +63,12 @@ html {
   filter: brightness(1.6);
 }
 
+/* A round crest that is clear inside gets its white paper back. */
+[data-night] img[data-seal] {
+  border-radius: 50%;
+  background: #fff;
+}
+
 /* The one vehicle as dark as the night sky. */
 [data-night] :is([data-vehicle="jet-navy"], img[src$="/jet-navy.svg"]) {
   filter: brightness(3);

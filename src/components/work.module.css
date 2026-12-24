@@ -89,7 +89,7 @@
 .place > img {
   display: inline-block;
   width: auto;
-  height: 28px;
+  height: 1.75em;
   margin-left: 4px;
   vertical-align: middle;
 }
@@ -116,9 +116,9 @@
 
 .links a {
   display: flex;
-  height: 44px;
+  height: 2.75em;
   align-items: center;
-  padding-inline: 20px;
+  padding-inline: 1.25em;
   background: var(--solid);
   color: #fff;
   font-weight: 600;
@@ -245,8 +245,8 @@
 @media (min-width: 1024px) {
   .work {
     --top: 40px;
-    --city: clamp(64px, 34svh - 180px, 200px);
-    --foot: calc(var(--city) + 24px);
+    --city: clamp(64px, 55svh - 240px, 26svh);
+    --foot: calc(var(--city) + 8px);
     --stage: calc(max(100svh, 592px) - var(--bar) - var(--top) - var(--foot));
     --heading: calc(var(--head) * 1.2 + 12px);
     --between: 20px;
@@ -254,7 +254,8 @@
     --step: calc(var(--row) + 4px);
     --thumb: min(var(--row) * 1.3333, 13vw);
     --index: clamp(320px, 27vw, 560px);
-    --about: 188px;
+    --text: clamp(16px, min(1.45vw, 2.3svh), 22px);
+    --about: calc(var(--text) * 12.5);
     --ease: cubic-bezier(0.3, 0.9, 0.3, 1);
 
     height: calc(max(100svh, 592px) - var(--bar));
@@ -419,6 +420,7 @@
     top: calc(var(--top) + var(--stage) - var(--about));
     display: grid;
     height: var(--about);
+    font-size: var(--text);
     grid-template-columns: 6fr 5fr;
     grid-template-rows: auto auto 1fr;
     column-gap: 32px;
@@ -436,7 +438,7 @@
   }
 
   .about h3 {
-    font-size: clamp(1.25rem, 1.7vw, 2rem);
+    font-size: max(1.4em, clamp(1.25rem, 1.7vw, 2rem));
   }
 
   .place {

@@ -78,6 +78,17 @@ def windows(x, h, cols, rows, dx=9, dy=11, w=4, tall=5):
     return f'<path fill="{LIGHT}" d="{cells}"/>'
 
 
+def lit(floors, gap=10, w=5, tall=5):
+    """Someone is home: about half the windows of a tower. Each floor is (middle, half width, height of its window tops)."""
+    cells = ""
+    for i, (x, half, h) in enumerate(floors):
+        n = max(1, int((half * 2 - 8 + gap - w) // gap))
+        for c in range(n):
+            if (i * 7 + c * 5 + i * c * 3) % 11 < 5:
+                cells += f"M{num(x + (c - (n - 1) / 2) * gap - w / 2)} {num(HEIGHT - h)}h{w}v{tall}h-{w}z"
+    return f'<path fill="{LIGHT}" d="{cells}"/>'
+
+
 def circle(color, x, h, r):
     return f'<circle fill="{color}" cx="{num(x)}" cy="{num(HEIGHT - h)}" r="{num(r)}"/>'
 
@@ -194,6 +205,7 @@ def marina_bay_sands(x):
         a = x + cx
         out += shape(NEAR, f"M{a - 40} 0 C{a - 37} 90 {a - 36} 150 {a - 34} 214 L{a + 32} 214 C{a + 28} 150 {a + 28} 90 {a + 38} 0Z")
         out += stroke(MID, 3, f"M{a + 8} 210 C{a + 3} 140 {a + 2} 90 {a + 6} 30")
+        out += lit([(a - 13, 22, h) for h in range(62, 206, 13)]) + lit([(a + 18, 12, h) for h in range(68, 206, 13)])
     out += shape(NEAR, f"M{x - 26} 239 C{x + 20} 220 {x + 60} 213 {x + 110} 213 L{x + 330} 213 C{x + 362} 214 {x + 374} 224 {x + 378} 240 "
                        f"C{x + 300} 233 {x + 60} 232 {x - 26} 239Z")
     out += boxes(NEAR, (x + 70, 34, 247, 230), (x + 300, 34, 251, 230), (x + 146, 90, 240, 230))
@@ -311,7 +323,7 @@ def vancouver_house(x):
         right = -8 + 62 * (1 - (1 - min(1, i / 27)) ** 1.7)
         steps += [(x + right, h), (x + right, h + 7)]
     pixels = "".join(f"M{x - 32 + ((i * 5) % 4) * 6} {30 + i * 14.5} L{x - 14 + (i * 3 % 5) * 4 + i * 2.6:.1f} {30 + i * 14.5} " for i in range(14))
-    return poly(NEAR, (x - 38, 0), (x - 42, 243), *reversed(steps), (x - 8, 0)) + stroke(FAR, 2, pixels)
+    return poly(NEAR, (x - 38, 0), (x - 42, 243), *reversed(steps), (x - 8, 0)) + stroke(FAR, 2, pixels) + lit([(x - 2 - (230 - h) * .14, 34 - (230 - h) * .13, h) for h in range(67, 232, 14)])
 
 
 def skytrain(x0, x1):
@@ -375,7 +387,7 @@ def landmark_place(x):
     """Landmark Place: 43 storeys, white balconied shaft with a darker crown, chamfered corners and a mast."""
     return (tower(NEAR, x, (35, 0), (35, 268), (30, 276), (20, 278), (20, 288), (8, 290), (8, 295), (1.5, 296), (1.5, 322))
             + stroke(FAR, 2, "".join(f"M{x - 28} {h} L{x - 10} {h} M{x + 10} {h} L{x + 28} {h} " for h in range(58, 232, 14)))
-            + box(FAR, x - 35, 70, 240, 237))
+            + box(FAR, x - 35, 70, 240, 237) + lit([(x, 34, h) for h in range(67, 232, 14)]))
 
 
 def skyway(x0, x1):
@@ -489,7 +501,8 @@ def absolute_tower(x, height, wide, half, slim):
     right = [(width(i / 24), height * i / 24) for i in range(25)]
     dome = [(right[-1][0] * .9, height + 4), (right[-1][0] * .55, height + 8)]
     floors = "".join(f"M{x - width(t) + 5:.1f} {t * height:.1f} Q{x} {t * height - 4:.1f} {x + width(t) - 5:.1f} {t * height:.1f} " for t in (i / 20 for i in range(3, 20)))
-    return tower(NEAR, x, *right, *dome) + stroke(MID, 2.2, floors)
+    homes = lit([(x, width((i + .5) / 20), (i + .5) / 20 * height + 1) for i in range(3, 19)])
+    return tower(NEAR, x, *right, *dome) + stroke(MID, 2.2, floors) + homes
 
 
 def civic_centre(x):
@@ -518,13 +531,14 @@ def m_city_wave(x, height, half, phase):
         s = sway * math.sin(math.pi * i / 6 + phase)
         left.append((x - half + s, height * i / (n * 6)))
         right.append((x + half + s * .9, height * i / (n * 6)))
-    return poly(NEAR, *left, *reversed(right))
+    homes = lit([(x + sway * math.sin(math.pi * h * n / height + phase), half, h) for h in range(60, height - 8, 14)])
+    return poly(NEAR, *left, *reversed(right)) + homes
 
 
 def m_city_three(x):
     """M3, 81 storeys and 260 m: a slab of stacked blocks that steps out to one side at the crown."""
     slab = poly(NEAR, (x - 27, 0), (x - 27, 268), (x - 31, 268), (x - 31, 306), (x - 35, 306), (x - 35, 352), (x + 28, 352), (x + 28, 0))
-    return slab + box(NEAR, x - 22, 44, 358) + stroke(FAR, 2.2, "".join(f"M{x - 20 + (i % 2) * 8} {h} L{x + 16 + (i % 2) * 8} {h} " for i, h in enumerate(range(60, 342, 20))))
+    return slab + box(NEAR, x - 22, 44, 358) + stroke(FAR, 2.2, "".join(f"M{x - 20 + (i % 2) * 8} {h} L{x + 16 + (i % 2) * 8} {h} " for i, h in enumerate(range(60, 342, 20)))) + lit([(x, 24, h) for h in range(72, 340, 20)])
 
 
 def mississauga():

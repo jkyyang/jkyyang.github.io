@@ -335,7 +335,7 @@ function Entries({ entries, runs, next: planned }: { entries: Entry[]; runs: Pla
               {/* The place name is in the text, so the crest and the stamp are decoration. */}
               <div className={styles.marks}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/crests/${entry.crest}`} alt="" className={entry.wideCrest ? styles.wideCrest : ""} data-dark={entry.crest === "procor.svg" || undefined} data-deep={entry.crest === "sichuan.webp" || undefined} />
+                <img src={`/crests/${entry.crest}`} alt="" className={entry.wideCrest ? styles.wideCrest : ""} data-dark={entry.crest === "procor.svg" || undefined} data-seal={entry.crest === "sichuan.webp" || undefined} />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`/art/marks/${entry.crest.split(".")[0]}.svg`} alt="" className={styles.mark} data-deep />
               </div>
