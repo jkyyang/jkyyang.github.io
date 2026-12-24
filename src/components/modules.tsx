@@ -46,9 +46,11 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
       const last = document.documentElement.scrollHeight - window.innerHeight;
       const all: Stop[] = [];
       for (const screen of document.querySelectorAll<HTMLElement>("[data-screen]")) {
-        const margin = parseFloat(getComputedStyle(screen).scrollMarginTop) || 0;
+        const { scrollMarginTop, marginBottom } = getComputedStyle(screen);
+        const margin = parseFloat(scrollMarginTop) || 0;
         const top = Math.round(screen.getBoundingClientRect().top + window.scrollY - margin);
-        const extra = screen.offsetHeight + margin - height();
+        // With all its fields open, About is longer by a margin on phones and tablets.
+        const extra = screen.offsetHeight + parseFloat(marginBottom) + margin - height();
         all.push({ top: Math.min(last, top), end: Math.min(last, extra > 24 ? top + extra : top) });
       }
       return all;
@@ -158,7 +160,8 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     };
 
     const onKey = (event: KeyboardEvent) => {
-      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      // Something on the page has used the key already, like the sky's edge.
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
       if (playing()) {
         // In a name being typed, Escape can also drop a half-written character.
         if (event.key === "Escape" && !event.isComposing) leave();

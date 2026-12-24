@@ -615,8 +615,8 @@ def freight(name, loco, units, order, cars):
 
 SLATE_BLUE, OXIDE, FOREST, STEEL_GREY, TTX = "#2f567f", "#8f3b30", "#2f6b4d", "#a9b1b8", "#dba23a"
 STOCK = {
-    "oil": (366, tank_car(366, "#23262b")),
-    "acid": (300, tank_car(300, "#2b2f35", top=32)),
+    "oil": (366, tank_car(366, "#3a404a", trim="#3f454f", rail="#646c78")),
+    "acid": (300, tank_car(300, "#434a55", trim="#3f454f", rail="#646c78", top=32)),
     "gas": (398, tank_car(398, "#eef1f3", pressure=True, trim="#aab2b9", rail="#6b727a", mark="#d8483f", stencil="#3a3e45", top=24)),
     "resin": (344, hopper_car("#c9ced2")),
     "grain": (344, hopper_car("#9aa3a8")),

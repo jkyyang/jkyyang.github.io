@@ -8,7 +8,7 @@ import http from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FAULTS } from "./design-lint/faults.mjs";
-import { clock, follows, forward, inspect, notice, play, returns, skylines, steady, turns, unseen, whole } from "./design-lint/page.mjs";
+import { clock, dense, follows, forward, inspect, notice, play, returns, skylines, steady, turns, unseen, whole } from "./design-lint/page.mjs";
 import { palette } from "./palette.mjs";
 
 const OUT = new URL("../out", import.meta.url).pathname;
@@ -124,7 +124,7 @@ async function main() {
     const fields = visitFields();
     const read = (tab) => tab.run(`(${inspect})(${JSON.stringify(COLOURS)})`);
     const recorded = async (tab, sent = fields) => (sent ? tab.run(`(${notice})(${JSON.stringify(sent)})`) : []);
-    const look = async (tab) => [...(await read(tab)), ...(await recorded(tab)), ...(await tab.run(`(${skylines})()`)), ...(await tab.run(`(${steady})()`)), ...(await tab.run(`(${clock})()`)), ...(await tab.run(`(${turns})()`))];
+    const look = async (tab) => [...(await read(tab)), ...(await recorded(tab)), ...(await tab.run(`(${skylines})()`)), ...(await tab.run(`(${steady})()`)), ...(await tab.run(`(${clock})()`)), ...(await tab.run(`(${turns})()`)), ...(await tab.run(`(${dense})(${inspect}, ${JSON.stringify(COLOURS)})`))];
 
     if (process.argv.includes("--self-test")) {
       let missed = 0;

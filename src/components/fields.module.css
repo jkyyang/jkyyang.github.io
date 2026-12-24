@@ -1,0 +1,280 @@
+/* Without scripts, and on paper: a plain list, a line for each field with all that is in it. */
+.fields {
+  font-size: var(--small);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.fields > li {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 12px;
+}
+
+.name {
+  font-weight: 600;
+  text-align: left;
+}
+
+.name svg {
+  display: none;
+}
+
+.fields ul {
+  color: var(--muted);
+}
+
+.fields ul li {
+  display: inline;
+}
+
+.fields i {
+  font-style: normal;
+}
+
+/* His free time: the two games, and where to play. */
+.fields img {
+  display: inline-block;
+  width: auto;
+  height: 2.1em;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.fields a,
+.fields ul button {
+  display: inline-flex;
+  height: 32px;
+  align-items: center;
+  gap: 8px;
+  margin-right: 12px;
+  padding-right: 4px;
+  vertical-align: middle;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.fields a img,
+.fields ul button img {
+  width: 1.25em;
+  height: 1.25em;
+  margin: 0;
+}
+
+/*
+ * With scripts, src/lib/night.ts marks the page, and the list becomes one row of names. What is in a field waits under its name, unseen, in a
+ * place that is kept for it. --more is how far the sky's edge is pulled towards "full", from 0 to 1: src/components/edge.tsx. The fields open
+ * one after another along that way, each in its own sixth of it, so that every one has its room before it shows.
+ */
+@media screen {
+  :global([data-script]) .fields {
+    --t: calc((var(--more) - 0.05) / 0.14);
+
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    height: calc(var(--row) + var(--lines) * var(--line));
+    line-height: var(--line);
+  }
+
+  :global([data-script]) .fields > li {
+    --in: calc((var(--t) - var(--column) - 0.5) * 2);
+
+    display: block;
+
+    /* Pulled towards the game, a field goes just before the sky comes to it: src/components/edge.tsx. */
+    opacity: calc((var(--end, 1) - var(--less)) / min(var(--end, 1), 0.08));
+  }
+
+  :global([data-script]) .name {
+    display: flex;
+    height: var(--row);
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  /* It opens. On the full page nothing is left to open. */
+  :global([data-script]) .name svg {
+    display: block;
+    width: 10px;
+    flex: none;
+    opacity: calc(1 - var(--t));
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.6;
+  }
+
+  :global([data-script]) [data-shown] > .name svg {
+    rotate: 180deg;
+  }
+
+  :global([data-script]) .name:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  :global([data-script]) [data-at="full"] .name {
+    cursor: default;
+  }
+
+  :global([data-script]) .fields li > ul {
+    position: absolute;
+    opacity: var(--in);
+    pointer-events: none;
+  }
+
+  :global([data-script]) .fields [data-shown] > ul {
+    opacity: 1;
+  }
+
+  :global([data-script]) .fields [data-shown] > ul,
+  :global([data-script]) [data-all] .fields li > ul {
+    pointer-events: auto;
+  }
+
+  /* No key lands on a link that is not there. */
+  :global([data-script]) .fields a,
+  :global([data-script]) .fields ul button {
+    visibility: hidden;
+  }
+
+  :global([data-script]) .fields [data-shown] > ul :is(a, button),
+  :global([data-script]) [data-all] .fields ul :is(a, button) {
+    visibility: visible;
+  }
+}
+
+/* On a computer the names stand at equal steps, and a field is a column under its name. Pulled, the columns push one another apart. */
+@media screen and (min-width: 1024px) {
+  :global([data-script]) .fields {
+    --row: 2.4em;
+    --lines: 8;
+    --line: 1.45em;
+  }
+
+  :global([data-script]) .fields > li {
+    position: relative;
+    width: var(--step);
+    flex: none;
+    translate: calc((var(--pitch) - var(--step)) * clamp(0, var(--t), var(--column))) 0;
+  }
+
+  :global([data-script]) .fields li > ul {
+    top: 100%;
+    left: 0;
+    width: max-content;
+    max-width: calc(var(--pitch) - 8px);
+  }
+
+  :global([data-script]) .fields ul li {
+    display: block;
+  }
+
+  :global([data-script]) .fields i {
+    display: none;
+  }
+
+  :global([data-script]) .fields a,
+  :global([data-script]) .fields ul button {
+    display: flex;
+    height: var(--line);
+    margin: 0;
+  }
+
+  :global([data-script]) .fields > li > .name {
+    width: calc(var(--step) - 4px);
+  }
+
+  /* The two games stand one under the other, with air around each. */
+  :global([data-script]) .fields li > img {
+    display: block;
+    margin: 0 0 0.5em;
+  }
+}
+
+@media screen and (min-width: 1024px) and (max-width: 1199.98px) {
+  :global([data-script]) .name {
+    gap: 0;
+  }
+
+  :global([data-script]) .name svg {
+    width: 8px;
+  }
+}
+
+/* A low window. */
+@media screen and (min-width: 1024px) and (max-height: 719.98px) {
+  :global([data-script]) .fields {
+    --row: 1.8em;
+    --line: 1.3em;
+  }
+}
+
+/*
+ * On a phone or tablet the names stand in one row, and the open field fills the lines under it. Pulled, the row gives way to a block for each
+ * field, one under the other. The first name never moves. The others leave the row, and come back at their blocks once those have their room.
+ */
+@media screen and (max-width: 359.98px) {
+  :global([data-script]) .name {
+    gap: 0;
+    font-size: 14px;
+  }
+
+  :global([data-script]) .name svg {
+    width: 8px;
+  }
+}
+
+@media screen and (max-width: 1023.98px) {
+  :global([data-script]) .fields {
+    justify-content: space-between;
+  }
+
+  :global([data-script]) .name {
+    padding-right: 4px;
+  }
+
+  :global([data-script]) .fields li > ul {
+    top: var(--row);
+    right: 0;
+    left: 0;
+  }
+
+  :global([data-script]) .fields > li + li .name {
+    opacity: max(calc(1 - var(--t)), var(--in));
+  }
+
+  :global([data-script]) .fields > li + li[data-shown] > ul {
+    opacity: max(calc(1 - var(--t)), var(--in));
+  }
+
+  :global([data-script]) [data-open] .fields {
+    display: block;
+  }
+
+  :global([data-script]) [data-open] .fields > li {
+    position: relative;
+    height: var(--block);
+  }
+}
+
+/* A field that is chosen comes softly. While the edge moves, everything follows it and nothing else. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .name svg {
+    transition: rotate 0.2s;
+  }
+
+  .fields li > ul {
+    transition: opacity 0.15s;
+  }
+
+  /* A mouse on its way across opens nothing. */
+  .fields [data-shown] > ul {
+    transition: opacity 0.25s 0.08s;
+  }
+
+  [data-moving] .fields > li > ul {
+    transition: none;
+  }
+}

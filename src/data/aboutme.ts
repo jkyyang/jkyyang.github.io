@@ -4,7 +4,7 @@ export const service = "https://homepage-scores.vercel.app";
 export const aboutMe = {
   name: "Jack Yang",
   fullName: "Jiaqi (Jack) Yang",
-  /** Three parts of about the same length. A line can break between them. */
+  /** What he builds, in two parts of about the same length, then the models. A line can break between them. */
   slogan: ["I build IoT devices, cloud services,", "data pipelines and full-stack apps.", "I also train and fine-tune AI models."],
   /** The skill set, by the kind of job, strongest first. Only names of skills on the résumé: what was built is on the next screens. */
   skills: [
@@ -17,18 +17,19 @@ export const aboutMe = {
   place: "Mississauga, Ontario",
   email: "jackyyang320@gmail.com",
   discord: "jkyyang",
-  /** Games. The first logo is the name itself. */
+  /** Games, in the last field of the first screen. The first logo is the name itself. */
   offDuty: [
     { name: "Cities: Skylines", logo: "/art/logos/skylines.webp" },
     { name: "Cities: Skylines II", logo: "/art/logos/skylines2.webp" },
   ],
-  /** The sign on the first screen, the loudest thing there after the name. */
+  /** The sign on the first screen, which leads there. */
   seeking: { what: "Seeking new grad roles", detail: "Software, data and AI, from April 2027" },
+  /** For work, at the foot of the first screen. Steam and Discord, for free time, stand under "Off duty" there. */
   links: [
     { label: "Email", icon: "mail", url: "mailto:jackyyang320@gmail.com" },
     { label: "LinkedIn", icon: "linkedin", url: "https://www.linkedin.com/in/jkyyang" },
     { label: "GitHub", icon: "github", url: "https://github.com/jkyyang" },
     { label: "Google Scholar", icon: "scholar", url: "https://scholar.google.ca/citations?user=KqMkTxcAAAAJ" },
-    { label: "Steam", icon: "steam", url: "https://steamcommunity.com/profiles/76561198835196488" },
   ],
+  steam: "https://steamcommunity.com/profiles/76561198835196488",
 };

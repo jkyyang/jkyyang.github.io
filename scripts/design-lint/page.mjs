@@ -106,7 +106,10 @@ export function inspect(palette) {
       const inside = (list) => list.filter(({ el }) => screen.contains(el)).map(({ el, rect }) => rect || el.getBoundingClientRect());
       const content = inside([...words, ...all.filter((el) => el.matches("img, button, input, textarea") && !el.closest("[aria-hidden=true]")).map((el) => ({ el }))]);
       const drawn = inside([...all.filter((el) => !el.childElementCount || (el.matches("[aria-hidden=true]") && el.querySelector("img"))), ...document.querySelectorAll("svg")].map((el) => ({ el })));
-      const under = bottom - Math.max(...content.map((rect) => rect.bottom));
+      // On About the train runs along the foot under the words, so they reach down to it.
+      const rail = screen.querySelector("[data-rail]");
+      const foot = rail ? Math.min(bottom, rail.getBoundingClientRect().top) : bottom;
+      const under = foot - Math.max(...content.map((rect) => rect.bottom));
       let air = 0;
       let at = top;
       for (const rect of [...content, ...drawn].sort((a, b) => a.top - b.top)) {
@@ -130,10 +133,9 @@ export function inspect(palette) {
     const box = el.getBoundingClientRect();
     if (text.right > box.right - 4 || text.left < box.left) say("spill", el, `${Math.round(text.width)}px of content in ${Math.round(box.width)}px`);
   }
-  // Controls side by side: one height, one middle, one gap. The landscape's handle is as high as the screen and stands in no row.
-  const beside = controls.filter((el) => el.getAttribute("aria-label") !== "Open the game");
-  for (const parent of new Set(beside.map((el) => (el.parentElement.matches("li") ? el.parentElement.parentElement : el.parentElement)))) {
-    const boxes = beside.filter((el) => (el.parentElement.matches("li") ? el.parentElement.parentElement : el.parentElement) === parent).map((el) => ({ el, box: el.getBoundingClientRect() }));
+  // Controls side by side: one height, one middle, one gap.
+  for (const parent of new Set(controls.map((el) => (el.parentElement.matches("li") ? el.parentElement.parentElement : el.parentElement)))) {
+    const boxes = controls.filter((el) => (el.parentElement.matches("li") ? el.parentElement.parentElement : el.parentElement) === parent).map((el) => ({ el, box: el.getBoundingClientRect() }));
     const row = boxes.filter(({ box }) => Math.abs(box.top + box.height / 2 - boxes[0].box.top - boxes[0].box.height / 2) < boxes[0].box.height / 2);
     if (row.length < 2) continue;
     row.sort((a, b) => a.box.left - b.box.left);
@@ -275,6 +277,28 @@ export async function steady() {
   const after = places();
   button.click();
   return before === after ? [] : [`steady: controls move when Pause is pressed, ${before} then ${after}`];
+}
+
+/** Sets the first screen's edge to "full" by the keyboard, expects every field to show, checks that page as well with `inspect`, and sets it back. */
+export async function dense(inspect, palette) {
+  const edge = document.querySelector("#about [role=slider]");
+  if (!edge) return ["density: no edge found"];
+  const press = (key) => edge.dispatchEvent(new KeyboardEvent("keydown", { key }));
+  const says = () => `${edge.parentElement.dataset.at}, ${edge.getAttribute("aria-valuetext")}`;
+  const pause = () => new Promise((done) => setTimeout(done, 80));
+  const found = [];
+  press("End");
+  await pause();
+  if (says() !== "full, Full") found.push(`density: End does not open the full page, it is ${says()}`);
+  const hidden = [...document.querySelectorAll("#about fieldset li li, #about fieldset a, #about fieldset button")].filter((el) => !el.checkVisibility({ opacityProperty: true, visibilityProperty: true }));
+  if (hidden.length) found.push(`density: ${hidden.length} words stay hidden on the full page`);
+  const dead = [...document.querySelectorAll("#about fieldset a, #about fieldset button")].filter((el) => getComputedStyle(el).pointerEvents === "none");
+  if (dead.length) found.push(`density: ${dead.length} links on the full page take no press`);
+  found.push(...inspect(palette));
+  press("ArrowLeft");
+  await pause();
+  if (says() !== "light, Light") found.push(`density: the page does not go back to light, it is ${says()}`);
+  return found;
 }
 
 /** Presses the sun or moon and expects the page to change, to remember it, and to change back. */
