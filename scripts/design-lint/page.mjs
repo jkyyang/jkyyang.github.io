@@ -208,17 +208,23 @@ export function inspect(palette) {
   return [...found];
 }
 
-/** The footer names what is recorded of a visit. `sent` is what src/components/visit.tsx sends, and the service adds the rest from the request. */
+/** "Privacy" in the footer opens a sheet that names what is recorded of a visit. `sent` is what src/components/visit.tsx sends, and the service adds the rest from the request. */
 export function notice(sent) {
   const named = { id: null, source: "source", seconds: "duration", name: "nickname" };
   const added = ["place", "browser", "time", "IP address", "languages", "fingerprint"];
-  const sentence = document.querySelector("footer").textContent.match(/Visits are recorded: ([^.]+)\./)?.[1];
-  if (!sentence) return ['notice: the footer does not say "Visits are recorded: ..."'];
+  const button = document.querySelector("footer button[popovertarget]");
+  const sheet = button?.popoverTargetElement;
+  if (button?.textContent.trim() !== "Privacy" || !button.checkVisibility({ visibilityProperty: true }) || !sheet) return ['notice: the footer has no "Privacy" that opens what is recorded'];
+  button.click();
+  const [open, sentence, box] = [sheet.matches(":popover-open"), sheet.innerText, sheet.getBoundingClientRect()];
+  sheet.hidePopover();
+  if (!open) return ['notice: "Privacy" does not open'];
+  if (box.left < 0 || box.top < 0 || box.right > innerWidth || box.bottom > innerHeight) return ["notice: what is recorded does not fit the window"];
   return [
     ...sent.filter((field) => !(field in named)).map((field) => `notice: visits send "${field}", which this check does not know. Name it in the footer, then here`),
     ...[...sent.map((field) => named[field]), ...added]
-      .filter((word) => word && !new RegExp(`\\b${word}\\b`).test(sentence))
-      .map((word) => `notice: the footer does not name "${word}" among what is recorded`),
+      .filter((word) => word && !new RegExp(`\\b${word}\\b`, "i").test(sentence))
+      .map((word) => `notice: the sheet under "Privacy" does not name "${word}" among what is recorded`),
   ];
 }
 

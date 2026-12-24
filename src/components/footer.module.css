@@ -1,0 +1,51 @@
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--land);
+  font-size: 14px;
+}
+
+.foot button {
+  min-height: 44px;
+  margin-right: -12px;
+  padding-inline: 12px;
+  font-weight: 600;
+}
+
+.foot button:hover,
+.foot:has(:popover-open) button {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.foot button:focus-visible {
+  outline-offset: -4px;
+}
+
+/* A sheet over the end of the page, right above its button. */
+.sheet {
+  position: fixed;
+  inset: auto 0 44px auto;
+  width: min(100vw, 420px);
+  padding: 20px 24px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.sheet dl {
+  display: grid;
+  gap: 12px;
+}
+
+.sheet dl > div {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 12px;
+}
+
+.sheet dt {
+  font-weight: 600;
+}

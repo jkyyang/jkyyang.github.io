@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import { Contact } from "@/components/contact";
 import { Fields } from "@/components/fields";
+import { Footer } from "@/components/footer";
 import { Scene } from "@/components/scene";
 import { Line } from "@/components/line";
 import { Night } from "@/components/night";
@@ -75,10 +76,7 @@ export function Resume() {
       {/* Sky above, land below. */}
       <footer id="contact" data-screen className={`${styles.section} isolate flex flex-col bg-sky text-white`}>
         <Contact />
-        <p className="page bg-land pb-3 pt-1 text-sm">
-          © {new Date().getFullYear()} {aboutMe.fullName}. Map: Natural Earth, US BTS. Visits are recorded: place, browser, languages, time, duration, source, game nickname, and for 30 days IP address
-          and fingerprint.
-        </p>
+        <Footer />
       </footer>
     </div>
   );
