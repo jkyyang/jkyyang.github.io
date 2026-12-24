@@ -1,0 +1,325 @@
+// The rules. Each function here is sent to Chrome as text and runs inside the page, so it can use nothing from outside itself.
+// Each returns one line for everything it finds, "rule: what is wrong".
+
+/** Everything that can be read off a page at rest. `palette` holds the colours as "r,g,b". */
+export function inspect(palette) {
+  const found = new Set();
+  const label = (el) => {
+    const text = (el.getAttribute("aria-label") || el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 32);
+    return `<${el.tagName.toLowerCase()}> "${text || el.getAttribute("class") || el.getAttribute("src") || ""}"`;
+  };
+  const say = (rule, el, detail) => found.add(`${rule}: ${label(el)} ${detail}`);
+  const rgba = (colour) => (colour.match(/[\d.]+/g) || []).map(Number);
+  const seen = (el) => {
+    const box = el.getBoundingClientRect();
+    return box.width > 1 && box.height > 1 && el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  };
+  const light = ([r, g, b]) => {
+    const [x, y, z] = [r, g, b].map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * x + 0.7152 * y + 0.0722 * z;
+  };
+  const mix = (top, under) => {
+    const a = top[3] ?? 1;
+    return [0, 1, 2].map((i) => top[i] * a + under[i] * (1 - a));
+  };
+  const behind = (el) => {
+    const layers = [];
+    for (let at = el; at; at = at.parentElement) {
+      // The game's boxes are drawn in ::before, over the element's own background.
+      const colours = ["::before", null].map((part) => {
+        const css = getComputedStyle(at, part);
+        const covers = !part || (css.content !== "none" && css.position === "absolute" && parseFloat(css.width) > at.clientWidth * 0.9 && parseFloat(css.height) > at.clientHeight * 0.8);
+        return covers ? rgba(css.backgroundColor) : [0, 0, 0, 0];
+      });
+      for (const colour of colours) if ((colour[3] ?? 1) > 0) layers.push(colour);
+      if (colours.some((colour) => (colour[3] ?? 1) === 1)) break;
+    }
+    return layers.reverse().reduce((under, top) => mix(top, under), [255, 255, 255]);
+  };
+
+  const all = [...document.body.querySelectorAll("*")].filter((el) => !el.closest("svg, script, style, noscript, next-route-announcer") && seen(el));
+  const words = [];
+  for (const el of all) {
+    const css = getComputedStyle(el);
+    if (css.boxShadow !== "none" || css.textShadow !== "none") say("shadow", el, "has a shadow");
+    if (/gradient/.test(css.backgroundImage)) say("gradient", el, "has a gradient");
+    if (/underline/.test(css.textDecorationLine)) say("underline", el, "is underlined");
+    const box = el.getBoundingClientRect();
+    if (parseFloat(css.borderTopLeftRadius) > 0 && box.width > box.height * 1.3 && css.backgroundColor !== "rgba(0, 0, 0, 0)" && el.textContent.trim()) say("pill", el, "has rounded corners");
+    for (const [name, value, on] of [["background", css.backgroundColor, true], ["border", css.borderTopColor, parseFloat(css.borderTopWidth) > 0]]) {
+      const colour = rgba(value);
+      if (on && (colour[3] ?? 1) > 0 && !palette.includes(colour.slice(0, 3).join())) say("palette", el, `${name} ${value}`);
+    }
+    if (el.tagName === "IMG") {
+      if (el.complete && !el.naturalWidth) say("picture", el, "did not load");
+      if (!el.hasAttribute("alt")) say("picture", el, "has no alt");
+    }
+
+    // A list that scrolls sideways may go on past the window.
+    const slides = (node) => {
+      for (let box = node.parentElement; box && box !== document.body; box = box.parentElement)
+        if (/auto|scroll/.test(getComputedStyle(box).overflowX) && box.scrollWidth > box.clientWidth) return true;
+      return false;
+    };
+    const own = [...el.childNodes].filter((node) => node.nodeType === 3 && node.data.trim());
+    if (!own.length || el.closest("[aria-hidden=true], .sr-only")) continue;
+    const size = parseFloat(css.fontSize);
+    const colour = rgba(css.color);
+    if (size < 14) say("small text", el, `${size}px, at least 14`);
+    if (!(el.closest(".panel, .map, .order, dialog") ? /barlow|jersey/i : /barlow/i).test(css.fontFamily)) say("font", el, css.fontFamily);
+    if (!palette.includes(colour.slice(0, 3).join())) say("palette", el, `text ${css.color}`);
+    const under = behind(el);
+    const [a, b] = [light(mix(colour, under)), light(under)].sort((x, y) => y - x);
+    const contrast = (a + 0.05) / (b + 0.05);
+    const needed = size >= 24 || (size >= 18.66 && css.fontWeight >= 700) ? 3 : 4.5;
+    if (contrast < needed) say("contrast", el, `${contrast.toFixed(2)}, at least ${needed}`);
+    if (/hidden|clip/.test(css.overflowX) && el.scrollWidth > el.clientWidth + 1) say("cut off", el, "does not fit its box");
+    for (const node of own) {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const rect of range.getClientRects()) {
+        if (!el.closest("[data-long]") && !slides(el) && (rect.left < -1 || rect.right > innerWidth + 1)) say("cut off", el, "runs past the side of the window");
+        words.push({ el, rect });
+      }
+    }
+  }
+  // Labels on the map may cross; everything else keeps clear.
+  const fixed = words.filter(({ el }) => !el.closest(".map, .order, header, nav, .panel, dialog"));
+  fixed.forEach(({ el, rect }, i) => {
+    for (const other of fixed.slice(i + 1)) {
+      if (el === other.el || el.contains(other.el) || other.el.contains(el)) continue;
+      const x = Math.min(rect.right, other.rect.right) - Math.max(rect.left, other.rect.left);
+      const y = Math.min(rect.bottom, other.rect.bottom) - Math.max(rect.top, other.rect.top);
+      if (x > 2 && y > Math.min(rect.height, other.rect.height) * 0.35) say("overlap", el, `lies on ${label(other.el)}`);
+    }
+  });
+  if (document.documentElement.scrollWidth > innerWidth) found.add("sideways: the page scrolls sideways");
+  if (innerWidth >= 1024)
+    for (const screen of document.querySelectorAll("[data-screen]")) {
+      const { height } = screen.getBoundingClientRect();
+      const room = innerHeight - parseFloat(getComputedStyle(screen).scrollMarginTop);
+      // The timeline runs down the page until the window is wide enough for it.
+      if (screen.id === "experience" && innerWidth < 1100) continue;
+      if (height > room + 8) found.add(`too tall: ${screen.id || "work"} needs ${Math.round(height)}px and has ${Math.round(room)}px`);
+    }
+
+  const controls = all.filter((el) => el.matches("a[href], button, input, textarea") && !el.closest(".map"));
+  for (const el of controls) {
+    if (!(el.getAttribute("aria-label") || el.textContent.trim() || el.labels?.length || el.querySelector("img[alt]:not([alt=''])"))) say("name", el, "has no name for a screen reader");
+    const inText = el.matches("a") && el.closest("p, dd, li")?.textContent.trim() !== el.textContent.trim();
+    if (innerWidth < 600 && !inText && el.getBoundingClientRect().height < 32) say("tap size", el, `${Math.round(el.getBoundingClientRect().height)}px high, at least 32`);
+  }
+  for (const el of controls.filter((node) => node.matches("a, button") && getComputedStyle(node).display === "flex")) {
+    const inside = document.createRange();
+    inside.selectNodeContents(el);
+    const text = inside.getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    if (text.right > box.right - 4 || text.left < box.left) say("spill", el, `${Math.round(text.width)}px of content in ${Math.round(box.width)}px`);
+  }
+  // Controls side by side: one height, one middle, one gap. The landscape's handle is as high as the screen and stands in no row.
+  const beside = controls.filter((el) => el.getAttribute("aria-label") !== "Open the game");
+  for (const parent of new Set(beside.map((el) => (el.parentElement.matches("li") ? el.parentElement.parentElement : el.parentElement)))) {
+    const boxes = beside.filter((el) => (el.parentElement.matches("li") ? el.parentElement.parentElement : el.parentElement) === parent).map((el) => ({ el, box: el.getBoundingClientRect() }));
+    const row = boxes.filter(({ box }) => Math.abs(box.top + box.height / 2 - boxes[0].box.top - boxes[0].box.height / 2) < boxes[0].box.height / 2);
+    if (row.length < 2) continue;
+    row.sort((a, b) => a.box.left - b.box.left);
+    const heights = row.map(({ box }) => box.height);
+    if (Math.max(...heights) - Math.min(...heights) > 1) say("row", parent, `heights ${heights.map(Math.round)}`);
+    // A wide gap parts two groups, as between the name and the links in the bar.
+    const gaps = row.slice(1).map(({ box }, i) => box.left - row[i].box.right).filter((gap) => gap < 200);
+    if (Math.max(...gaps) - Math.min(...gaps) > 1.5) say("row", parent, `gaps ${gaps.map(Math.round)}`);
+  }
+  // Section headings share one size, and on a computer one left edge.
+  const headings = all.filter((el) => el.matches("section h2") && !el.closest(".panel, dialog, section + section"));
+  const textLeft = (el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return range.getBoundingClientRect().left;
+  };
+  for (const [what, value] of [["size", (el) => getComputedStyle(el).fontSize], ["left edge", (el) => (innerWidth < 1100 ? "" : `${Math.round(textLeft(el))}px`)]]) {
+    const values = new Map(headings.map((el) => [el.textContent.trim(), value(el)]));
+    if (new Set(values.values()).size > 1) found.add(`headings: ${what} differs, ${[...values].map(([name, v]) => `${name} ${v}`).join(", ")}`);
+  }
+  // Projects and papers: no counts, no boxes or colour bands, and a year on each, oldest first.
+  for (const el of all.filter((node) => node.matches("section h2") && !node.closest(".panel, dialog"))) if (/\d/.test(el.textContent)) say("count", el, "has a number in it");
+  for (const el of all.filter((node) => node.matches("[data-work] li, [data-work] li h3, [data-work] li dl"))) {
+    const css = getComputedStyle(el);
+    if (parseFloat(css.borderTopWidth) > 0 || !/, 0\)$/.test(css.backgroundColor)) say("box", el, "has a border or a colour band");
+  }
+  for (const list of document.querySelectorAll("[data-work] section ul")) {
+    let before = 0;
+    for (const item of list.children) {
+      const year = Number(item.querySelector("p")?.textContent.match(/\d{4}(?!.*\d{4})/)?.[0]);
+      if (!year) say("time order", item, "has no year at its station");
+      else if (year < before) say("time order", item, `${year} comes after ${before}`);
+      before = year || before;
+    }
+  }
+  // The first heading is an h1, and no level is skipped on the way down.
+  let last = 0;
+  for (const el of all.filter((node) => node.matches("h1, h2, h3, h4"))) {
+    const level = Number(el.tagName[1]);
+    if (level > last + 1) say("heading order", el, last ? `h${level} after h${last}` : `h${level} comes first`);
+    last = level;
+  }
+  const panel = new Set(all.filter((el) => el.closest(".panel") && [...el.childNodes].some((node) => node.nodeType === 3 && node.data.trim())).map((el) => getComputedStyle(el).fontSize));
+  const extra = [...panel].filter((size) => !["30px", "20px", "16px", "14px"].includes(size));
+  if (extra.length) found.add(`panel type: ${extra} besides 30, 20, 16 and 14`);
+
+  // Words that read as if a machine had written them. The titles of papers are their authors' own.
+  const wording = [
+    [/—/, "an em dash"],
+    [/–(?! ?(\d|now|[A-Z][a-z]{2} \d{4}))/, "an en dash outside a range of dates"],
+    [/\b(additionally|crucial(ly)?|delv(e|es|ing)|enduring|enhanc(e|es|ed|ing)|foster(s|ing)?|garner(s|ed)?|interplay|intricate|pivotal|showcas(e|es|ing)|tapestry|testament|underscor(e|es|ing)|vibrant|(serves|stands) as|boasts|leverag(e|es|ing)|utili[sz](e|es|ing)|seamless(ly)?|robust)\b/i, "a worn-out word"],
+    [/\bnot (just|only|merely)\b.*\bbut\b/i, "not just X but Y"],
+    // A place or a date after "from" starts with a capital or a digit, and is a fact.
+    [/\b[Ff]rom (the )?[a-z][^.,;:]* to\b/, "from X to Y"],
+  ];
+  const titles = new Set([...document.querySelectorAll("#papers h3")].map((el) => el.textContent.trim()));
+  const lines = [
+    ...document.body.innerText.split("\n"),
+    ...all.flatMap((el) => [el.getAttribute("alt"), el.getAttribute("aria-label")]),
+    document.title,
+    document.querySelector("meta[name=description]")?.content,
+  ];
+  for (const line of new Set(lines.map((text) => text?.trim()).filter((text) => text && !titles.has(text))))
+    for (const [pattern, what] of wording) if (pattern.test(line)) found.add(`wording: "${line.slice(0, 60)}" has ${what}, "${line.match(pattern)[0].slice(0, 40)}"`);
+  return [...found];
+}
+
+/** The footer names what is recorded of a visit. `sent` is what src/components/visit.tsx sends, and the service adds the rest from the request. */
+export function notice(sent) {
+  const named = { id: null, source: "source", seconds: "duration" };
+  const added = ["place", "browser", "time", "IP address", "languages", "fingerprint"];
+  const sentence = document.querySelector("footer").textContent.match(/Visits are recorded: ([^.]+)\./)?.[1];
+  if (!sentence) return ['notice: the footer does not say "Visits are recorded: ..."'];
+  return [
+    ...sent.filter((field) => !(field in named)).map((field) => `notice: visits send "${field}", which this check does not know. Name it in the footer, then here`),
+    ...[...sent.map((field) => named[field]), ...added]
+      .filter((word) => word && !new RegExp(`\\b${word}\\b`).test(sentence))
+      .map((word) => `notice: the footer does not name "${word}" among what is recorded`),
+  ];
+}
+
+/** Presses Pause and expects nothing beside it to move. */
+export async function steady() {
+  const button = [...document.querySelectorAll("button")].find((el) => /^(Pause|Play)$/.test(el.textContent.trim()));
+  if (!button) return ["steady: no Pause button found"];
+  const places = () => [...button.parentElement.children].map((el) => [el.getBoundingClientRect().left, el.getBoundingClientRect().width].map(Math.round).join("+")).join(" ");
+  const before = places();
+  button.click();
+  await new Promise((done) => setTimeout(done, 80));
+  const after = places();
+  button.click();
+  return before === after ? [] : [`steady: controls move when Pause is pressed, ${before} then ${after}`];
+}
+
+/** Presses the sun or moon and expects the page to change, to remember it, and to change back. */
+export async function turns() {
+  const button = document.querySelector('[aria-label="Night mode"]');
+  if (!button) return ["night: no switch found"];
+  const now = () => getComputedStyle(document.body).backgroundColor;
+  const pause = () => new Promise((done) => setTimeout(done, 80));
+  const before = now();
+  button.click();
+  await pause();
+  const found = [];
+  if (now() === before) found.push("night: the switch does not change the page");
+  if (localStorage.getItem("night") !== (document.documentElement.hasAttribute("data-night") ? "on" : "off")) found.push("night: the choice is not remembered");
+  button.click();
+  await pause();
+  if (now() !== before) found.push("night: the switch does not change the page back");
+  localStorage.removeItem("night");
+  return found;
+}
+
+/** Sends a train back along the timeline and expects the solid colour to end at its front. Needs motion. */
+export async function follows() {
+  const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+  const zone = document.querySelector("[data-run]").parentElement.parentElement;
+  document.querySelector('nav a[href="#experience"]').click();
+  await pause(6500);
+  const found = [];
+  const check = (when) => {
+    for (const line of ["study", "work"]) {
+      const front = Math.max(...[...zone.querySelectorAll(`[data-car=${line}]`)].map((car) => car.getBoundingClientRect().right));
+      for (const fill of zone.querySelectorAll(`[data-run=${line}]`)) {
+        const solid = fill.getBoundingClientRect();
+        const whole = fill.parentElement.getBoundingClientRect();
+        const wanted = Math.min(Math.max(front, whole.left), whole.right);
+        if (Math.abs(solid.right - wanted) > 12) found.push(`fill: ${line} track ${when} is solid to ${Math.round(solid.right)}, its train is at ${Math.round(wanted)}`);
+      }
+    }
+  };
+  check("at rest");
+  const box = zone.getBoundingClientRect();
+  const at = { clientX: box.left + box.width * 0.36, clientY: box.top + (box.width / 900) * 30, bubbles: true, button: 0, pointerId: 1, pointerType: "mouse" };
+  const trainAt = () => zone.querySelector("[data-car=study]").getBoundingClientRect().left - zone.getBoundingClientRect().left;
+  const before = trainAt();
+  zone.dispatchEvent(new PointerEvent("pointerdown", at));
+  zone.dispatchEvent(new PointerEvent("pointerup", at));
+  await pause(2600);
+  if (trainAt() > before - 50) found.push("fill: a click on the line does not send the train back");
+  check("after going back");
+  return found;
+}
+
+/** Scrolls the tall timeline down and back up, and expects the train, its solid track and the crests to go along both ways. Needs motion and a phone. */
+export async function returns() {
+  const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+  const zone = document.querySelector("#experience");
+  const cars = [...zone.querySelectorAll("[data-car]")].filter((car) => car.checkVisibility());
+  const bars = [...zone.querySelectorAll("[data-bar]")];
+  const state = () => ({
+    train: Math.max(...cars.map((car) => car.getBoundingClientRect().bottom)) - zone.getBoundingClientRect().top,
+    solid: bars.reduce((sum, bar) => sum + bar.getBoundingClientRect().height, 0),
+    closed: zone.querySelectorAll("[data-closed]").length,
+  });
+  const goTo = async (part) => {
+    const { top, height } = zone.getBoundingClientRect();
+    scrollTo({ top: scrollY + top + (height - innerHeight) * part, behavior: "instant" });
+    await pause(2500);
+    return state();
+  };
+  document.documentElement.style.scrollSnapType = "none";
+  const first = await goTo(0.1);
+  const far = await goTo(0.9);
+  const back = await goTo(0.1);
+  const found = [];
+  if (far.train < first.train + 300) found.push("back: the train does not run down with the page");
+  for (const [name, value] of Object.entries(first)) if (Math.abs(back[name] - value) > 12) found.push(`back: after scrolling back, ${name} is ${Math.round(back[name])} and was ${Math.round(value)}`);
+  return found;
+}
+
+/** Expects clear space at both ends of every vehicle, so that none is cut when all of it rolls by. */
+export async function whole(names) {
+  const found = [];
+  await Promise.all(
+    names.map(async (name) => {
+      const image = new Image();
+      image.src = `/art/vehicles/${name}`;
+      await image.decode();
+      const canvas = Object.assign(document.createElement("canvas"), { width: image.naturalWidth, height: image.naturalHeight });
+      const brush = canvas.getContext("2d");
+      brush.drawImage(image, 0, 0);
+      for (const [end, x] of [["left", 0], ["right", canvas.width - 1]]) {
+        const inked = brush.getImageData(x, 0, 1, canvas.height).data.filter((value, i) => i % 4 === 3 && value > 40).length;
+        if (inked > canvas.height * 0.1) found.push(`cut vehicle: ${name} runs into the ${end} edge of its picture`);
+      }
+    }),
+  );
+  return found;
+}
+
+/** Animations that run where nobody sees them. */
+export function unseen() {
+  return document
+    .getAnimations()
+    .filter(({ playState, effect }) => playState === "running" && effect?.target && effect.getTiming().iterations === Infinity)
+    .map(({ effect }) => effect.target)
+    .filter((el) => {
+      const { top, bottom, left, right } = el.getBoundingClientRect();
+      return bottom <= 0 || top >= innerHeight || right <= 0 || left >= innerWidth;
+    })
+    .map((el) => `speed: ${el.tagName.toLowerCase()}.${el.className || el.parentElement.className} keeps moving off the screen`);
+}

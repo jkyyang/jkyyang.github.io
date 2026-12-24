@@ -36,10 +36,10 @@ export function Scene() {
       <div className={`${styles.scene} ${styles.pale}`} aria-hidden="true" />
       <div ref={root} className={styles.scene} aria-hidden="true">
         <Cities />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={art("porter")} alt="" draggable={false} className={styles.plane} />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={art("cpkc")} alt="" draggable={false} className={styles.train} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={art("porter")} alt="" draggable={false} className={styles.plane} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={art("cpkc")} alt="" draggable={false} className={styles.train} />
       </div>
       <Edge />
     </>

@@ -6,7 +6,7 @@ export const projects: Item[] = [
     title: "TurnerBox, a camera box that watches a garden",
     short: "TurnerBox",
     image: { src: "/images/turnerbox.webp", alt: "A bright red TurnerBox sitting on a plant pot among flowers and long grass" },
-    place: { label: "Made at", text: "Everyday Design Studio, Simon Fraser University" },
+    place: { label: "Developed at", text: "Everyday Design Studio, Simon Fraser University" },
     facts: [
       { label: "Work", text: "Camera firmware, Server, Dashboard" },
       { label: "Built with", text: "ESP32-CAM, MQTT, Django, React, AWS" },

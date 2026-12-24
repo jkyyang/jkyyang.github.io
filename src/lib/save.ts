@@ -1,7 +1,7 @@
 import type { Order, Service } from "./game";
 
 /** What a refresh keeps, in this browser only. */
-export interface Save {
+interface Save {
   balance: number;
   delivered: number;
   waiting: Order[];

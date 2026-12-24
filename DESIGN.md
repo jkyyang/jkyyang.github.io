@@ -10,7 +10,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 - With a wheel or keys the page moves one screen at a time and holds at each: about, education with experience, projects with papers, contact. A part taller than the window scrolls freely inside. Under a finger the page scrolls freely and no script moves it. Nothing is cut off or scrolls sideways.
 - Education comes before experience, and on a computer both are on one screen.
 - Every screen fits a window of 1280×593, which is Windows at 150%. Below 660px high the air goes first, then the pictures. Text stays at 14px or more.
-- Check at 1215×756, 1440×900, 1280×593, 1920×1000, 2560×1300, 1024×768, 820×1180, 390×844, 390×664 and 320×640.
+- Check at 1215×756, 1440×900, 1288×700, 1142×720, 1280×593, 1920×1000, 2560×1300, 1024×768, 820×1180, 390×844, 390×664 and 320×640.
 
 ## Look
 
@@ -29,7 +29,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 
 - Type is Barlow, kept modest: section headings about 32px at 1440 wide, text about 16px. The words beside a project or paper grow with the window, from 16px to 22px. No giant words. Names on the map are small plain white type.
 - Spacing is in steps of 4px. Controls in a row have equal widths, so a word that changes moves nothing. The links on About are as wide as their words, with equal gaps, and the one that changes stands last.
-- `npm run qa` checks the whole site against this file, and a push that fails is not published. `npm run lint` reads the code. `npm run lint:design` opens the built site in Chrome at every size above and checks by day and at night: type, colours, contrast, alignment, gaps, overlaps, cut-off text, tap sizes, and that nothing moves when a button's word changes. A new rule there needs a planted fault in its `--self-test`.
+- `npm run qa` checks the whole site against this file, and a push that fails is not published: see [Checks](#checks).
 - Emoji appear once: the greeting beside the name in the résumé.
 - Keep it simple. If something can be left out, leave it out.
 - Projects and Publications share one screen on a computer. On the left stands an index of all items along two vertical lines, blue for projects and green for publications, oldest first, each with a small picture, its year at a station and its title. The chosen one is shown large on the right: picture, title, place, links, keywords. A small train stands at the chosen station. A click, the left and right keys, a push sideways or the bar choose another, and the pictures pass through the frame like the cars of a train, 4px apart. On a phone or tablet the items stand one under the other along the same lines. No boxes, colour bands, counts or grey labels. The skyline stands below everything and touches no text.
@@ -43,6 +43,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 
 ## Words
 
+- No em dashes, worn-out words such as "seamless", or sentences built as "not just X but Y" or "from X to Y".
 - No taglines, no helper sentences, no invented claims. If the design needs a sentence to explain it, change the design.
 - Text is 14px or larger. Text on the site is in English and lives in `src/data/`.
 - Papers have no author lists.
@@ -59,7 +60,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 - About is read in three steps. First the name, the slogan at half its size, and what Jack is seeking as a blue station sign that leads to Contact. Then the skills, small and grey with ink labels. Last, at the foot of the screen, two lines that share their columns: the place and the games, then the links. The free height goes above the name and above the foot.
 - The sign is the only solid shape and the only coloured sign beside the landscape. The slogan is all ink, always smaller than the sign.
 - The skills on About are plain text without logos. Off duty shows the two games as their logos, 32px high, or 28px in a short window. In projects and papers a tool or venue shows its logo before the name, from `src/components/names.tsx`.
-- Every opening of the page is reported to the owner's service, `src/components/visit.tsx`. The footer says what is recorded and for how long. When one changes, change the other. There is no dialog.
+- Every opening of the page is reported to the owner's service, `src/components/visit.tsx`. The footer says what is recorded and for how long. When one changes, change the other, and the `notice` rule with them. A page that Chrome loads ahead is reported once it is shown. There is no dialog.
 - If a script fails to load, the page loads itself again once the files are there.
 - The six ways to find Jack (Email, LinkedIn, GitHub, Google Scholar, Steam, Discord) stand at the foot of About as plain ink words of one size, each with its logo and no tile behind it. From 1200px wide they are one line, and the second starts under the skills. Contact does not repeat them.
 - On a wide window every screen fits the window. The lint measures it.
@@ -109,3 +110,19 @@ The one place for this site's rules. Read it before changing how anything looks,
 - All drawings come from scripts in `scripts/`. Change the script, not the SVG. Only the track strips and the stars, a few squares each, are written by hand.
 - Railway and airline vehicles carry their real names and emblems. Private jets, orders and stamps carry none. Transparent background, no `<text>`, ids that start with the file name.
 - A new vehicle needs a drawing, `speed` and `perKm`.
+
+## Checks
+
+| Tool | Reads | Checks |
+|---|---|---|
+| ESLint, `eslint.config.mjs` | TypeScript | Code mistakes, class names (4px steps, no shadows, gradients, pills or underlines, colours, text size), "City, Province" |
+| Stylelint, `stylelint.config.mjs` | CSS files | Code mistakes, palette, 4px steps, no shadows, gradients or underlines |
+| TypeScript | All code | Types |
+| Design lint, `scripts/design-lint/page.mjs` | The built site in Chrome, at every size above, by day and at night | Look: type, colours, contrast, alignment, gaps, overlaps, cut-off text, tap sizes, order of headings and years |
+| | | `wording`: em dashes, worn-out words, "not just X but Y", "from X to Y". Paper titles are left out |
+| | | `notice`: the footer names everything that is recorded of a visit |
+| | | Movement and speed: trains and their track, the night switch, nothing shifts when a button's word changes, frames, sizes |
+
+- `npm run lint` runs the first three. `npm run lint:design` runs the last, after `npm run build`.
+- Both lints read the palette from `src/app/globals.css`.
+- A new rule in the design lint needs a planted fault in `scripts/design-lint/faults.mjs`. `npm run lint:design -- --self-test` plants them all.

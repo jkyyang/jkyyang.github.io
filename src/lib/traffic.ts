@@ -22,6 +22,8 @@ export function drive(img: HTMLImageElement, { first, next, flies, wait }: Order
   const place = img.parentElement!;
   let id = first;
   let called: string | null | undefined;
+  /** The one called is still to come, and leaves as soon as it is in. */
+  let passing = false;
   let state: "coming" | "waiting" | "leaving" | "away" = "coming";
   let loading = false;
   let hurry = false;
@@ -62,7 +64,8 @@ export function drive(img: HTMLImageElement, { first, next, flies, wait }: Order
     if (loading) return;
     state = "away";
     let coming = called === undefined ? next(id) : called;
-    called = undefined;
+    called = passing ? null : undefined;
+    passing = false;
     loading = true;
     while (coming) {
       const picture = new Image();
@@ -71,7 +74,8 @@ export function drive(img: HTMLImageElement, { first, next, flies, wait }: Order
       if (!called) break;
       // Another one was called while this one loaded.
       coming = called;
-      called = undefined;
+      called = passing ? null : undefined;
+      passing = false;
     }
     loading = false;
     if (!coming) return;
@@ -84,7 +88,7 @@ export function drive(img: HTMLImageElement, { first, next, flies, wait }: Order
     time = speed = 0;
     state = "coming";
     draw();
-    if (called !== undefined) leave(true);
+    if (called !== undefined) leave(called !== null);
   }
 
   function step(seconds: number) {
@@ -155,12 +159,17 @@ export function drive(img: HTMLImageElement, { first, next, flies, wait }: Order
     step,
     /** Clears the place quickly and brings this one in. */
     to(vehicle: string) {
+      passing = false;
       called = vehicle;
       if (state === "away") void change();
       else leave(true);
     },
-    /** Sends the vehicle off and leaves the place empty. */
+    /** Sends the vehicle off and leaves the place empty. One that was called and isn't here yet comes through first. */
     depart() {
+      if (called) {
+        passing = true;
+        return;
+      }
       called = null;
       if (state !== "away") leave();
     },

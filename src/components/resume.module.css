@@ -4,15 +4,11 @@
   line-height: 1.5;
 }
 
-.section,
-.anchor {
-  scroll-margin-top: var(--bar);
-  outline: none;
-}
-
 /* Each part fills the window under the bar. The page stops at each: src/components/modules.tsx. */
 .section {
   min-height: calc(100svh - var(--bar));
+  scroll-margin-top: var(--bar);
+  outline: none;
 }
 
 .about {
@@ -25,7 +21,7 @@
 }
 
 .slogan {
-  /* Lines end where clauses end: three on a phone, two on a computer. */
+  /* Lines end where clauses end: three lines at every size. */
   max-width: 26em;
   margin-top: 20px;
   font-size: clamp(18px, 4.8vw, 22px);

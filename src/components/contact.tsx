@@ -79,7 +79,11 @@ export function Contact() {
   }
 
   useEffect(() => {
-    if (status === "sent") thanks.current?.focus({ preventScroll: true });
+    if (status === "sent") {
+      thanks.current!.focus({ preventScroll: true });
+      // The thanks are shorter than the form, so on a low screen they can end up above it.
+      thanks.current!.scrollIntoView({ block: "nearest" });
+    }
   }, [status]);
 
   function again() {
@@ -110,7 +114,8 @@ export function Contact() {
           <form onSubmit={send} className={styles.form}>
             <label htmlFor="name" className={styles.name}>
               Name
-              <input id="name" name="name" autoComplete="name" required maxLength={100} disabled={status === "sending"} />
+              {/* "Write another" puts the visitor in the new form. */}
+              <input id="name" name="name" autoComplete="name" autoFocus={sender.name !== ""} required maxLength={100} disabled={status === "sending"} />
             </label>
             <label htmlFor="email" className={styles.email}>
               Your email
@@ -147,8 +152,8 @@ export function Contact() {
               ))}
             </fieldset>
             <div className={styles.send}>
-              <button disabled={status === "sending"}>{status === "sending" ? "Sending…" : `Send with ${nameOf(chosen)}`}</button>
-              <p role="status">{status === "failed" && `Your message wasn't sent. Try again, or write to ${aboutMe.email}.`}</p>
+              <button disabled={status === "sending"}>{status === "sending" ? "Sending…" : status === "failed" ? "Try again" : `Send with ${nameOf(chosen)}`}</button>
+              <p role="status">{status === "failed" && `It wasn't sent. You can write to ${aboutMe.email}.`}</p>
             </div>
           </form>
         )}
@@ -156,7 +161,7 @@ export function Contact() {
       <div className={styles.line} aria-hidden="true">
         <Cities />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img ref={vehicle} src={art(FIRST)} data-kind="train" alt="" draggable={false} />
+        <img ref={vehicle} src={art(FIRST)} data-kind="train" alt="" fetchPriority="low" draggable={false} />
       </div>
     </>
   );
