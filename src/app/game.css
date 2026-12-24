@@ -1253,7 +1253,7 @@
 
 .leaders {
   display: flex;
-  min-height: calc(var(--rows) * 23 * var(--u));
+  min-height: calc(var(--rows) * 24 * var(--u));
   flex: 1;
   flex-direction: column;
   justify-content: space-around;
@@ -1261,7 +1261,7 @@
 
 .leaders li {
   display: flex;
-  min-height: calc(23 * var(--u));
+  min-height: calc(24 * var(--u));
   align-items: center;
   gap: calc(4 * var(--u));
   padding: 0 calc(3 * var(--u));
@@ -1292,7 +1292,7 @@
 
 .leaders .short {
   font-size: var(--l);
-  line-height: calc(13 * var(--u));
+  line-height: calc(14 * var(--u));
 }
 
 .leaders .from {
