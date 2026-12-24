@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Barlow, Jersey_10 } from "next/font/google";
 import "./globals.css";
+import "./game.css";
 import { aboutMe } from "@/data/aboutme";
 import { NIGHT } from "@/lib/night";
 
@@ -10,7 +11,7 @@ const barlow = Barlow({
   weight: ["400", "500", "600"],
 });
 
-/** For names, money and titles in the game. Its pixels are a tenth of its size, so use 20px and 30px. */
+/** For all words in the game. src/app/game.css gives it only sizes at which its pixels are whole. */
 const pixel = Jersey_10({ variable: "--font-pixel", subsets: ["latin"], weight: "400" });
 
 const description = aboutMe.slogan.join(" ");

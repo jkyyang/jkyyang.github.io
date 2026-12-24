@@ -8,7 +8,7 @@ import http from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FAULTS } from "./design-lint/faults.mjs";
-import { clock, dense, follows, forward, inspect, notice, play, returns, skylines, steady, turns, unseen, whole } from "./design-lint/page.mjs";
+import { bays, clock, dense, focus, follows, forward, frames, inspect, notice, play, returns, skylines, steady, turns, unseen, whole } from "./design-lint/page.mjs";
 import { palette } from "./palette.mjs";
 
 const OUT = new URL("../out", import.meta.url).pathname;
@@ -105,14 +105,14 @@ async function main() {
         if (answer.exceptionDetails) throw new Error(answer.exceptionDetails.exception?.description);
         return answer.result.value;
       };
-      await Promise.all([send("Runtime.enable"), send("Page.enable")]);
+      await Promise.all([send("Runtime.enable"), send("Page.enable"), send("Emulation.setFocusEmulationEnabled", { enabled: true })]);
       await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
       await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: motion ? "no-preference" : "reduce" }, { name: "prefers-color-scheme", value: night ? "dark" : "light" }] });
       await send("Page.addScriptToEvaluateOnNewDocument", {
         source: `${motion ? "" : STILL}{const real=fetch;window.fetch=(url,...rest)=>String(url).includes("/api/")?Promise.resolve(new Response(String(url).includes("scores")?'[{"name":"Alex","city":"Toronto","country":"CA","score":5200}]':'{"sent":true}')):real(url,...rest)}`,
       });
       await send("Page.navigate", { url: `${site}#game` });
-      for (let i = 0; i < 100 && !(await run('document.readyState==="complete"&&!!document.querySelector("dialog[open] .finish-rows li")')); i++) await wait(100);
+      for (let i = 0; i < 100 && !(await run('document.readyState==="complete"&&!!document.querySelector("dialog[open] .leaders li")')); i++) await wait(100);
       await run('Promise.all([document.fonts.ready,...[...document.images].map((image)=>(image.loading="eager",image.decode().catch(()=>{})))]).then(()=>0)');
       await wait(300);
       const close = async () => {
@@ -124,7 +124,13 @@ async function main() {
     const fields = visitFields();
     const read = (tab) => tab.run(`(${inspect})(${JSON.stringify(COLOURS)})`);
     const recorded = async (tab, sent = fields) => (sent ? tab.run(`(${notice})(${JSON.stringify(sent)})`) : []);
-    const look = async (tab) => [...(await read(tab)), ...(await recorded(tab)), ...(await tab.run(`(${skylines})()`)), ...(await tab.run(`(${steady})()`)), ...(await tab.run(`(${clock})()`)), ...(await tab.run(`(${turns})()`)), ...(await tab.run(`(${dense})(${inspect}, ${JSON.stringify(COLOURS)})`))];
+    /** What is true of every screen, and what only a round in play can show. */
+    const screen = async (tab) => [...(await read(tab)), ...(await tab.run(`(${frames})()`)), ...(await tab.run(`(${focus})()`))];
+    const look = async (tab) => {
+      const found = [...(await screen(tab)), ...(await recorded(tab))];
+      for (const rule of [skylines, steady, clock, bays, turns]) found.push(...(await tab.run(`(${rule})()`)));
+      return [...found, ...(await tab.run(`(${dense})(${inspect}, ${JSON.stringify(COLOURS)})`))];
+    };
 
     if (process.argv.includes("--self-test")) {
       let missed = 0;
@@ -187,16 +193,16 @@ async function main() {
       if ((await tab.run('document.documentElement.hasAttribute("data-night")')) !== night) note(["night: the page does not follow the system"], where);
       // The start, the game with its orders, its last hours, and the result.
       if (await tab.run('!document.querySelector("dialog[open] #player")')) note(["dialog: the game does not ask for a nickname first"], where);
-      note(await read(tab), where);
+      note(await screen(tab), where);
       await tab.run(`(${play})()`);
       if (await tab.run('!!document.querySelector("dialog")||!document.querySelector(".order")')) note(["dialog: the game does not start"], where);
       note(await look(tab), where);
-      await tab.run(`(${forward})(10)`);
-      if (await tab.run('!document.querySelector(".panel-clock[data-last]")')) note(["clock: the last ten hours are not marked"], where);
-      note(await read(tab), where);
+      await tab.run(`(${forward})(15)`);
+      if (await tab.run('!document.querySelector("[role=timer][data-last]")')) note(["clock: the last fifteen hours are not marked"], where);
+      note(await screen(tab), where);
       await tab.run(`(${forward})(0)`);
       if (await tab.run('!document.querySelector("dialog[open]")')) note(["dialog: the end does not open the result"], where);
-      note(await read(tab), where);
+      note(await screen(tab), where);
       note(tab.errors, where);
       await tab.close();
     };

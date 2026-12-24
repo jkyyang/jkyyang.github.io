@@ -1,6 +1,6 @@
-// Turns the vehicle drawings into pixel art, one art pixel to one image pixel. The page shows them at 2 CSS pixels each.
+// Turns the vehicle drawings into pixel art, one art pixel to one image pixel. The game shows them at 2 or more whole CSS pixels each.
 // Run after draw_vehicles.py: node scripts/build_pixel_vehicles.mjs
-// Three sizes: the parts that run on the map, a sheet for the rows of the panel, and a large sheet for the top of the panel.
+// Five sheets, one vehicle a row in the order of src/data/vehicles.ts: whole trains and planes for the bays, smaller planes for narrow bays, and two sizes for the map.
 import { readFile, writeFile } from "node:fs/promises";
 import sharp from "sharp";
 import { vehicles } from "../src/data/vehicles.ts";
@@ -8,7 +8,7 @@ import { vehicles } from "../src/data/vehicles.ts";
 const at = (path) => new URL(`../${path}`, import.meta.url).pathname;
 const INK = [14, 26, 48];
 
-/** Where the front and the cars are in each train's drawing, from left to right in its units, front first. */
+/** Where the front and the first car are in each train's drawing, from left to right in its units. */
 const PASSENGER = [[3765, 4200], [3236, 3760]];
 const PARTS = {
   via: PASSENGER,
@@ -18,11 +18,11 @@ const PARTS = {
   acela: [[3758, 4200], [3374, 3754]],
   go: [[3676, 4200], [3150, 3674]],
   rocky: [[3820, 4200], [3296, 3818]],
-  ttc: [[3930, 4200], [3752, 3930], [3530, 3752]],
-  cn: [[3760, 4200], [2190, 2566], [1846, 2182]],
-  cpkc: [[3760, 4200], [3420, 3752], [2310, 2690]],
-  bnsf: [[3760, 4200], [2972, 3312], [1536, 1912]],
-  up: [[3760, 4200], [2972, 3304], [2606, 2966]],
+  ttc: [[3930, 4200], [3752, 3930]],
+  cn: [[3760, 4200], [2190, 2566]],
+  cpkc: [[3760, 4200], [3420, 3752]],
+  bnsf: [[3760, 4200], [2972, 3312]],
+  up: [[3760, 4200], [2972, 3304]],
 };
 
 /**
@@ -56,7 +56,7 @@ const LETTERS = {
   cpkc: [[3930, 26, 4026, 60, "CPKC", "#ffffff", 3932]],
   northlander: [[3872, 42, 4000, 74]],
   up: [[3866, 34, 3990, 68, "UNION", "#c8202f", 3870], [3422, 34, 3546, 68, "UNION", "#c8202f", 3426]],
-  via: [[3866, 34, 4010, 74, "VIA", "#ffc72c", 3936]],
+  via: [[3866, 34, 4040, 74, "VIA", "#ffc72c", 3936]],
 };
 /** Lettering cleared from the small art alone, because it still reads in the large. */
 const SMALL = { cn: [[3876, 34, 3994, 76]] };
@@ -209,31 +209,70 @@ function join(parts, width, height) {
   return long.map((row) => [...Array(Math.max(0, width - row.length)).fill(null), ...row.slice(-width)]);
 }
 
-const ROW = [48, 16];
 const RAIL = [18, 112];
-const LARGE = [216, 45];
 const PLANE = [40, 4, 1098, 252];
-const sizes = [];
-const rows = [];
-const large = [];
-await Promise.all(
-  vehicles.map(async ({ id, kind }, index) => {
-    const make = async (box, width, height, write, options) => outline(letter(id, await pixels(id, box, width, height, options), box, write));
-    if (kind === "train") {
-      const [top, bottom] = RAIL;
-      large[index] = join([await make([2916, top, 4200, bottom], 214, 18, true)], ...LARGE);
-      const parts = await Promise.all(PARTS[id].map(([from, to], i) => make([from, top, to, bottom], i ? 24 : 26, 12, false, { colours: 9 })));
-      for (const [i, part] of parts.entries()) sizes.push(await save(`${id}-${i}`, part));
-      rows[index] = join([parts[1], parts[0]], ...ROW);
-    } else {
-      const full = [1100, 260];
-      const side = await make(PLANE, 182, 43, true, { full, colours: 14 });
-      large[index] = join([side.map((row) => [...row, ...Array(5).fill(null)])], ...LARGE);
-      sizes.push(await save(`${id}-0`, await make(PLANE, 62, 17, false, { full, colours: 9 })));
-      rows[index] = join([await make(PLANE, ROW[0] - 2, ROW[1] - 2, false, { full, colours: 9 })], ...ROW);
-    }
-  }),
-);
-// One above another, in the order of src/data/vehicles.ts.
-sizes.push(await save("rows", rows.flat(), 256), await save("large", large.flat(), 256));
+const FLAT = [1100, 260];
+const ROW = [48, 16];
+const blank = (w, h) => Array.from({ length: h }, () => Array(w).fill(null));
+/** Lays `art` into an empty box, `x` from its left and `y` from its top. */
+function lay(art, w, h, x = 0, y = 0) {
+  const out = blank(w, h);
+  art.forEach((row, j) => row.forEach((c, i) => c && out[y + j]?.[x + i] === null && (out[y + j][x + i] = c)));
+  return out;
+}
+const GREY = [143, 155, 176];
+/** Wheels, which the drawings leave out: two sets, each `[x, y]` where the leg starts. `foot` is the ground. */
+function wheels(art, spots, foot) {
+  spots.forEach(([x, y], i) => {
+    for (let j = y; j < foot - 2; j++) art[j][x] ??= GREY;
+    for (let k = 0; k < (i ? 1 : 2); k++)
+      for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) art[foot - 4 + b][x - 2 + k * 5 + a] = a > 0 && a < 3 && b > 0 && b < 3 ? GREY : INK;
+  });
+  return art;
+}
+const trains = vehicles.filter((v) => v.kind === "train");
+const planes = vehicles.filter((v) => v.kind === "plane");
+const make = async (id, box, w, h, write, options) => outline(letter(id, await pixels(id, box, w, h, options), box, write));
+const jet = (id) => id.startsWith("jet");
+
+/** Rubs out what stands apart at the left: the sliver of a car the drawing cuts. */
+function tidy(art) {
+  const used = (x) => art.some((row) => row[x]);
+  for (let x = 0; x < 60; x++) {
+    if (!used(x)) continue;
+    let end = x;
+    while (used(end)) end++;
+    if (end - x > 20) break;
+    for (const row of art) row.fill(null, x, end);
+    x = end;
+  }
+  return art;
+}
+// Whole trains, 702 by 20, front at the right.
+const long = await Promise.all(trains.map(async ({ id }) => tidy(lay(await make(id, [0, RAIL[0], 4200, RAIL[1]], 700, 18, true), 702, 20))));
+// Planes on their wheels, 184 by 49, and a smaller size for narrow bays, 148 by 40.
+const stand = await Promise.all(planes.map(async ({ id }) =>
+  wheels(lay(await make(id, PLANE, 182, 43, true, { full: FLAT, colours: 14 }), 184, 49, 0, jet(id) ? 4 : 0), jet(id) ? [[73, 41], [123, 40]] : [[77, 41], [154, 38]], 48)));
+// On the map: a train's front with a part of its first car, or a plane, 48 by 16.
+const rows = await Promise.all(vehicles.map(async ({ id, kind }) => {
+  if (kind === "plane") return join([await make(id, PLANE, ROW[0] - 2, ROW[1] - 2, false, { full: FLAT, colours: 9 })], ...ROW);
+  const [front, car] = await Promise.all(PARTS[id].map(([from, to], i) => make(id, [from, RAIL[0], to, RAIL[1]], i ? 24 : 26, 12, false, { colours: 9 })));
+  return join([car, front], ...ROW);
+}));
+// Letters keep their size, so on the smaller planes the words start further left.
+const k = 146 / (PLANE[2] - PLANE[0]);
+LETTERS.ana = [[560, 146, 1000, 184, "ANA", "#13448f", 820]];
+LETTERS.southwest = [[690, 144, 1000, 218, "SOUTHWEST", "#ffffff", 700]];
+for (const { id } of planes) for (const l of LETTERS[id] ?? []) if (l[4]) {
+  l[6] = Math.min(l[6] ?? l[0], 930 - (l[4].length * 4) / k);
+  if (id !== "ana" && id !== "southwest") l[0] = Math.min(l[0], l[6] - 8);
+}
+const small = await Promise.all(planes.map(async ({ id }) =>
+  wheels(lay(await make(id, PLANE, 146, 35, true, { full: FLAT, colours: 14 }), 148, 40, 0, jet(id) ? 3 : 0), jet(id) ? [[58, 33], [99, 32]] : [[62, 33], [123, 31]], 39)));
+// On a phone's map: a train's front, or a plane, 34 by 14.
+const tiny = await Promise.all(vehicles.map(async ({ id, kind }) =>
+  kind === "train"
+    ? lay(await make(id, [PARTS[id][0][0], RAIL[0], PARTS[id][0][1], RAIL[1]], 26, 12, false, { colours: 9 }), 34, 14, 3)
+    : lay(await make(id, PLANE, 32, 9, false, { full: FLAT, colours: 8 }), 34, 14, 0, 3)));
+const sizes = await Promise.all([save("trains", long.flat(), 256), save("planes", stand.flat(), 256), save("planes-small", small.flat(), 256), save("rows", rows.flat(), 256), save("tiny", tiny.flat(), 128)]);
 console.log(`${sizes.length} files, ${Math.round(sizes.reduce((a, b) => a + b) / 1000)} KB`);

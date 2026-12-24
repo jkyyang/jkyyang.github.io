@@ -1,0 +1,1457 @@
+/* The game. `--u` is one art pixel, a whole number of CSS pixels, at least 2, and every length is a whole number of them: src/lib/layout.ts, which also knows
+   the heights of the station. The pictures are `--f-…`, from src/lib/load.ts. A colour behind a picture shows until it has loaded. */
+.game {
+  --s: calc(9.3334 * var(--u));
+  --l: calc(18.6667 * var(--u));
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-pixel);
+  font-size: var(--s);
+  font-weight: 400;
+  line-height: calc(10 * var(--u));
+  color: var(--ink);
+  background: var(--sea);
+  image-rendering: pixelated;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.game :is(b, h2) {
+  font-weight: 400;
+}
+
+.game i {
+  display: block;
+  flex: none;
+  background: no-repeat 0 0 / 100% 100%;
+}
+
+.game [hidden] {
+  display: none;
+}
+
+.game canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+}
+
+.game .air {
+  z-index: 6;
+  pointer-events: none;
+}
+
+.large {
+  font-size: var(--l);
+  line-height: calc(18 * var(--u));
+}
+
+/* Frames: pictures cut in nine. The focus line runs inside them. */
+.wood {
+  border: calc(4 * var(--u)) solid transparent;
+  border-image: var(--f-sign) 16 fill / calc(4 * var(--u)) repeat;
+  color: #fff;
+  background: var(--timber) padding-box;
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  color: #fff;
+  background: var(--button) padding-box;
+  border: solid transparent;
+  border-width: calc(4 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u));
+  border-image: var(--f-wood) 16 16 20 fill / calc(4 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u)) stretch;
+}
+
+.btn:active {
+  border-image-source: var(--f-wood-in);
+}
+
+.btn.go {
+  background-color: var(--go);
+  border-image-source: var(--f-green);
+}
+
+.btn.go:active {
+  border-image-source: var(--f-green-in);
+}
+
+.game :is(.btn, .order, .slot, .field):focus-visible {
+  outline: calc(1 * var(--u)) solid currentColor;
+  outline-offset: calc(-3 * var(--u));
+}
+
+.cargo {
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+}
+
+.game .cargo {
+  background: var(--f-cargo) calc(var(--row) * -16 * var(--u)) 0 / auto 100%;
+}
+
+.arrow {
+  width: calc(9 * var(--u));
+  height: calc(7 * var(--u));
+}
+
+.game .arrow {
+  background-image: var(--f-arrow);
+}
+
+.game :is(.order[aria-pressed="true"], .note) .arrow {
+  background-image: var(--f-arrow-ink);
+}
+
+.clock {
+  width: calc(11 * var(--u));
+  height: calc(11 * var(--u));
+}
+
+.game .clock {
+  background-image: var(--f-clock);
+}
+
+/* The corners of the map. */
+.top {
+  position: absolute;
+  z-index: 9;
+  inset: calc(5 * var(--u)) calc(5 * var(--u)) auto;
+  display: flex;
+  gap: calc(3 * var(--u));
+  pointer-events: none;
+}
+
+.top > * {
+  display: flex;
+  height: calc(28 * var(--u));
+  align-items: center;
+  font-size: var(--l);
+  line-height: calc(18 * var(--u));
+  pointer-events: auto;
+}
+
+.purse {
+  gap: calc(3 * var(--u));
+  padding: 0 calc(3 * var(--u)) calc(1 * var(--u)) calc(1 * var(--u));
+}
+
+.purse b {
+  min-width: calc(43 * var(--u));
+}
+
+.game .coin {
+  width: calc(13 * var(--u));
+  height: calc(13 * var(--u));
+  background-image: var(--f-coin);
+}
+
+/* Not enough money. */
+.shake {
+  animation: shake 0.3s steps(6);
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(calc(-3 * var(--u)));
+  }
+  40%,
+  80% {
+    transform: translateX(calc(3 * var(--u)));
+  }
+}
+
+/* The hours' column is always as wide, so nothing beside it moves. */
+.time {
+  gap: calc(3 * var(--u));
+  margin-left: auto;
+  padding: 0 calc(3 * var(--u)) calc(1 * var(--u)) 0;
+}
+
+.game .time canvas {
+  position: static;
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
+  margin: calc(-2 * var(--u)) 0 calc(-3 * var(--u)) calc(-1 * var(--u));
+}
+
+.hours-left {
+  min-width: calc(35 * var(--u));
+  text-align: right;
+}
+
+.time[data-last] {
+  animation: hurry 1s steps(2, jump-none) infinite;
+}
+
+@keyframes hurry {
+  to {
+    color: var(--bad);
+  }
+}
+
+.pause {
+  width: calc(28 * var(--u));
+}
+
+.game .pause i {
+  width: calc(9 * var(--u));
+  height: calc(11 * var(--u));
+  background-image: var(--f-pause);
+}
+
+/* The way back can be pulled to the right. */
+.leave {
+  padding: 0 calc(4 * var(--u));
+  font-size: var(--s);
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.time[hidden] ~ .leave {
+  margin-left: auto;
+}
+
+/* Far enough: let go now and the game closes. */
+.leave[data-far] {
+  background-color: var(--go);
+  border-image-source: var(--f-green);
+}
+
+.game .leave i {
+  display: none;
+  width: calc(9 * var(--u));
+  height: calc(9 * var(--u));
+  background-image: var(--f-close);
+}
+
+.stack .top {
+  inset: calc(2 * var(--u)) calc(2 * var(--u)) auto;
+  gap: calc(2 * var(--u));
+}
+
+.stack .top > * {
+  height: calc(22 * var(--u));
+}
+
+.stack .time canvas {
+  width: calc(11 * var(--u));
+  height: calc(11 * var(--u));
+  margin: 0 0 0 calc(1 * var(--u));
+}
+
+.stack :is(.purse, .time) {
+  padding-inline: 0 calc(1 * var(--u));
+}
+
+.stack .leave {
+  padding: 0 calc(2 * var(--u));
+}
+
+.stack .purse b {
+  min-width: 0;
+}
+
+.stack .pause {
+  width: calc(22 * var(--u));
+}
+
+.narrow .top {
+  gap: calc(1 * var(--u));
+}
+
+.narrow :is(.purse, .time) {
+  padding: 0;
+}
+
+.stack[data-rich] .top {
+  gap: calc(1 * var(--u));
+}
+
+.narrow[data-rich] .coin {
+  display: none;
+}
+
+.narrow .purse {
+  gap: calc(1 * var(--u));
+}
+
+.narrow .hours-left {
+  min-width: calc(31 * var(--u));
+  word-spacing: calc(-2 * var(--u));
+}
+
+.narrow .time {
+  gap: calc(1 * var(--u));
+}
+
+.narrow .leave {
+  width: calc(22 * var(--u));
+  padding: 0;
+}
+
+.narrow .leave span {
+  display: none;
+}
+
+.narrow .leave i {
+  display: block;
+}
+
+/* The vehicles that are out, in five small bays. */
+.yard {
+  position: absolute;
+  z-index: 3;
+  left: calc(5 * var(--u));
+  bottom: calc((var(--station) + 5) * var(--u));
+  display: flex;
+  gap: calc(2 * var(--u));
+  pointer-events: none;
+}
+
+.berth {
+  position: relative;
+  width: calc(34 * var(--u));
+  height: calc(20 * var(--u));
+  overflow: hidden;
+  background: var(--f-bay) 0 0 / 100% 100%;
+}
+
+.berth[data-out] {
+  background: var(--scene);
+  border: calc(1 * var(--u)) solid var(--outline);
+}
+
+.game .berth i {
+  position: absolute;
+  right: calc(-1 * var(--u));
+  bottom: calc(4 * var(--u));
+  width: calc(48 * var(--u));
+  height: calc(16 * var(--u));
+  background: url("/art/sprites/rows.png") 0 calc(var(--row) * -16 * var(--u)) / 100% auto;
+}
+
+.game .berth[data-out="train"] i {
+  right: 0;
+  bottom: calc(3 * var(--u));
+}
+
+/* How far each has come. Its width is set for every frame: src/lib/use-loop.ts. */
+.bar {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(4 * var(--u));
+  background: var(--outline);
+}
+
+.berth:not([data-out]) .bar {
+  visibility: hidden;
+}
+
+.bar > span {
+  display: block;
+  width: 0;
+  height: calc(3 * var(--u));
+  margin-top: calc(1 * var(--u));
+  background: #fff;
+}
+
+.stack .yard {
+  left: calc(2 * var(--u));
+  bottom: calc((var(--station) + 2) * var(--u));
+}
+
+.stack .berth {
+  width: calc(24 * var(--u));
+  height: calc(14 * var(--u));
+}
+
+.game.stack .berth i {
+  right: calc(-2 * var(--u));
+  bottom: calc(1 * var(--u));
+  width: calc(34 * var(--u));
+  height: calc(14 * var(--u));
+  background: url("/art/sprites/tiny.png") 0 calc(var(--row) * -14 * var(--u)) / 100% auto;
+}
+
+.game.stack .berth[data-out="train"] i {
+  right: calc(-3 * var(--u));
+}
+
+.stack .bar {
+  height: calc(3 * var(--u));
+}
+
+.stack .bar > span {
+  height: calc(2 * var(--u));
+}
+
+.narrow.low .yard {
+  display: none;
+}
+
+/* Orders are signposts on their cities. The chosen one is white paper. */
+.order {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: calc(4 * var(--u));
+  padding: 0 calc(2 * var(--u)) calc(1 * var(--u)) calc(1 * var(--u));
+  border: calc(4 * var(--u)) solid transparent;
+  border-image: var(--f-sign) 16 fill / calc(4 * var(--u)) repeat;
+  text-align: left;
+  white-space: nowrap;
+  color: #fff;
+  background: var(--timber) padding-box;
+  animation: drop 0.5s steps(10) both;
+}
+
+.order[aria-pressed="true"] {
+  z-index: 3;
+  border-image: var(--f-paper) 16 fill / calc(4 * var(--u)) stretch;
+  color: var(--outline);
+  background-color: var(--sheet);
+}
+
+.pay,
+.order .way {
+  display: block;
+}
+
+.order .pay {
+  font-size: var(--l);
+  line-height: calc(14 * var(--u));
+}
+
+.order .way {
+  display: flex;
+  align-items: center;
+  gap: calc(3 * var(--u));
+}
+
+.order .way > span:last-child:not(:only-child) {
+  margin-left: auto;
+  padding-left: calc(3 * var(--u));
+}
+
+.order .bad {
+  color: var(--bad);
+}
+
+.order[aria-pressed="true"] .bad {
+  color: var(--tag-late);
+}
+
+.brief .order {
+  gap: calc(2 * var(--u));
+  padding: 0 calc(1 * var(--u)) 0 0;
+  border-width: calc(3 * var(--u));
+  border-image-width: calc(4 * var(--u));
+}
+
+.brief .order .pay {
+  font-size: var(--s);
+  line-height: calc(12 * var(--u));
+}
+
+@keyframes drop {
+  0% {
+    transform: translateY(calc(-60 * var(--u)));
+  }
+  60% {
+    transform: none;
+  }
+  78% {
+    transform: translateY(calc(-6 * var(--u)));
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.post {
+  position: absolute;
+  z-index: 1;
+  width: calc(6 * var(--u));
+  background: var(--f-post) 0 100% / calc(6 * var(--u)) calc(10 * var(--u));
+}
+
+.map-name {
+  position: absolute;
+  z-index: 1;
+  white-space: nowrap;
+  color: #fff;
+  -webkit-text-stroke: calc(2 * var(--u)) var(--outline);
+  paint-order: stroke fill;
+}
+
+.flag {
+  position: absolute;
+  z-index: 1;
+  background: var(--f-flag) 0 0 / 100% 100%;
+}
+
+/* Money that has come in rises from its city. */
+.paid {
+  position: absolute;
+  z-index: 4;
+  width: 0;
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
+  pointer-events: none;
+  color: #fff;
+  -webkit-text-stroke: calc(3 * var(--u)) var(--outline);
+  paint-order: stroke fill;
+  animation: rise 1.6s steps(16) both;
+}
+
+@keyframes rise {
+  60% {
+    transform: translateY(calc(-14 * var(--u)));
+    opacity: 1;
+  }
+  99% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(calc(-16 * var(--u)));
+    opacity: 0;
+  }
+}
+
+@keyframes linger {
+  99% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The station: a roof with the chosen order on it, and three bays. */
+.station {
+  position: absolute;
+  z-index: 5;
+  inset: auto 0 0;
+}
+
+.roof {
+  display: flex;
+  height: calc(26 * var(--u));
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--f-roof) 0 0 / calc(48 * var(--u)) calc(26 * var(--u));
+}
+
+.note {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: max(66%, min(100%, 390 * var(--u)));
+  height: calc(25 * var(--u));
+  align-items: center;
+  gap: calc(5 * var(--u));
+  margin-bottom: calc(-1 * var(--u));
+  padding: 0 calc(5 * var(--u)) calc(1 * var(--u));
+  border: calc(4 * var(--u)) solid transparent;
+  border-image: var(--f-paper) 16 fill / calc(4 * var(--u)) stretch;
+  white-space: nowrap;
+  color: var(--outline);
+  background: var(--sheet) padding-box;
+}
+
+.note .what {
+  display: flex;
+  align-items: center;
+  gap: calc(9 * var(--u));
+  margin-right: auto;
+}
+
+.note .way {
+  display: flex;
+  align-items: center;
+  gap: calc(3 * var(--u));
+  color: var(--note);
+}
+
+.note .end,
+.note .due {
+  display: flex;
+  align-items: center;
+}
+
+.note .due {
+  gap: calc(3 * var(--u));
+  margin-left: calc(6 * var(--u));
+}
+
+.note .pay {
+  color: var(--gain);
+}
+
+.stack .note {
+  width: calc(100% - 4 * var(--u));
+  gap: calc(3 * var(--u));
+  padding-left: calc(3 * var(--u));
+}
+
+.stack .note .what,
+.stack .note .end {
+  display: block;
+  line-height: calc(9 * var(--u));
+}
+
+.stack .note .end {
+  text-align: right;
+}
+
+.stack .note .large {
+  font-size: var(--s);
+  line-height: calc(9 * var(--u));
+}
+
+.stack .note .due {
+  justify-content: flex-end;
+  gap: calc(2 * var(--u));
+  margin: 0;
+}
+
+.stack .note .clock {
+  margin: calc(-1 * var(--u)) 0;
+}
+
+.slots {
+  display: flex;
+  background: var(--outline);
+}
+
+.slot {
+  position: relative;
+  display: block;
+  min-width: 0;
+  flex: 1 1 0;
+  text-align: left;
+  touch-action: none;
+}
+
+.slot[aria-disabled="true"] {
+  cursor: default;
+}
+
+.game .slot:focus-visible {
+  z-index: 1;
+  outline: calc(2 * var(--u)) solid var(--blue);
+  outline-offset: calc(-2 * var(--u));
+}
+
+.slot + .slot {
+  padding-left: calc(5 * var(--u));
+}
+
+.slot + .slot::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(5 * var(--u));
+  content: "";
+  background: var(--f-pillar) 0 0 / calc(5 * var(--u)) calc(32 * var(--u));
+}
+
+.scenery {
+  position: relative;
+  display: block;
+  height: calc(50 * var(--u));
+  overflow: hidden;
+  background: var(--scene) var(--place) 50% 100% / calc(420 * var(--u)) calc(50 * var(--u));
+}
+
+.small .scenery {
+  height: calc(41 * var(--u));
+}
+
+.stack.small .train .scenery {
+  height: calc(33 * var(--u));
+}
+
+.vehicle {
+  position: absolute;
+  display: block;
+}
+
+.train .vehicle {
+  right: calc(3 * var(--u));
+  bottom: calc(4 * var(--u));
+  width: calc(702 * var(--u));
+  height: calc(20 * var(--u));
+  background: url("/art/sprites/trains.png") 0 calc(var(--row) * -20 * var(--u)) / 100% auto;
+}
+
+.plane .vehicle {
+  right: calc(5 * var(--u));
+  bottom: calc(1 * var(--u));
+  width: calc(184 * var(--u));
+  height: calc(49 * var(--u));
+  background: url("/art/sprites/planes.png") 0 calc(var(--row) * -49 * var(--u)) / 100% auto;
+}
+
+.small .plane .vehicle,
+.best.plane .vehicle {
+  width: calc(148 * var(--u));
+  height: calc(40 * var(--u));
+  background: url("/art/sprites/planes-small.png") 0 calc(var(--row) * -40 * var(--u)) / 100% auto;
+}
+
+.slot .vehicle {
+  animation: roll-in 0.4s cubic-bezier(0.1, 0.7, 0.3, 1) both;
+}
+
+.slot[data-gone="rolled"] .vehicle {
+  animation: roll-out 0.5s cubic-bezier(0.6, 0, 0.9, 0.5) both;
+}
+
+.slot[data-gone="flown"] .vehicle,
+.slot[data-held] .vehicle {
+  visibility: hidden;
+}
+
+@keyframes roll-in {
+  from {
+    transform: translateX(calc(-230 * var(--u)));
+  }
+}
+
+@keyframes roll-out {
+  to {
+    transform: translateX(calc(230 * var(--u)));
+  }
+}
+
+/* What goes wrong, if anything does. */
+.tag {
+  position: absolute;
+  z-index: 1;
+  right: calc(3 * var(--u));
+  top: calc(3 * var(--u));
+  height: calc(12 * var(--u));
+  padding: 0 calc(3 * var(--u));
+  border: solid var(--outline);
+  border-width: 0 calc(1 * var(--u)) calc(1 * var(--u)) 0;
+  line-height: calc(12 * var(--u));
+  white-space: nowrap;
+  color: #fff;
+  background: var(--tag-late);
+}
+
+.slot[aria-disabled="true"] .tag {
+  background: var(--tag-shut);
+}
+
+.stack.small .train .tag {
+  right: auto;
+  left: calc(3 * var(--u));
+}
+
+/* White corners around the vehicle whose way is on the map. */
+.slot[data-shown] .scenery::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  border: calc(8 * var(--u)) solid transparent;
+  border-image: var(--f-pick) 32 / calc(8 * var(--u)) stretch;
+}
+
+.strip {
+  display: flex;
+  height: calc(22 * var(--u));
+  align-items: center;
+  gap: calc(4 * var(--u));
+  padding: 0 calc(3 * var(--u));
+  border-top: calc(1 * var(--u)) solid var(--outline);
+  background: var(--strip);
+}
+
+.keycap {
+  display: none;
+  width: calc(11 * var(--u));
+  height: calc(12 * var(--u));
+  flex: none;
+  text-align: center;
+  color: var(--cap-ink);
+  background: var(--cap) padding-box;
+  border: calc(3 * var(--u)) solid transparent;
+  border-image: var(--f-cap) 12 fill / calc(3 * var(--u)) stretch;
+}
+
+.keycap b {
+  display: block;
+  margin: calc(-3 * var(--u)) calc(-3 * var(--u)) 0;
+  line-height: calc(11 * var(--u));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .game:not(.stack) .keycap {
+    display: block;
+  }
+}
+
+.who {
+  min-width: 0;
+  flex: 1;
+  line-height: calc(9 * var(--u));
+}
+
+.takes {
+  display: flex;
+  align-items: center;
+  gap: calc(3 * var(--u));
+  white-space: nowrap;
+  font-size: var(--l);
+  line-height: calc(18 * var(--u));
+}
+
+.game .takes .clock {
+  background-image: var(--f-clock-strip);
+}
+
+.slot[data-late] .takes {
+  color: var(--late);
+}
+
+.game .slot[data-late] .takes .clock {
+  background-image: var(--f-clock-late);
+}
+
+.price {
+  display: block;
+  min-width: calc(53 * var(--u));
+  height: calc(19 * var(--u));
+  border: solid transparent;
+  border-width: calc(4 * var(--u)) calc(5 * var(--u)) calc(5 * var(--u));
+  border-image: var(--f-green) 16 16 20 fill / calc(4 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u)) stretch;
+  text-align: right;
+  font-size: var(--l);
+  line-height: calc(10 * var(--u));
+  color: #fff;
+  background: var(--go) padding-box;
+}
+
+.slot:active .price {
+  padding-top: calc(2 * var(--u));
+  border-image-source: var(--f-green-in);
+}
+
+@media (hover: hover) {
+  .slot:hover .price {
+    filter: brightness(1.12);
+  }
+}
+
+.tight .takes .clock {
+  display: none;
+}
+
+.tight .who {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tiny .takes,
+.tiny .price {
+  font-size: var(--s);
+}
+
+/* Small letters in red would be too faint on the grey. */
+.tiny .slot[data-dear] .price {
+  color: var(--ink);
+}
+
+.tiny .price {
+  min-width: calc(34 * var(--u));
+}
+
+.stack .slots,
+.stack .slot {
+  display: block;
+  width: 100%;
+}
+
+.stack .slot + .slot {
+  margin-top: calc(2 * var(--u));
+  padding-left: 0;
+}
+
+.stack .slot + .slot::before {
+  inset: calc(-2 * var(--u)) 0 auto;
+  width: auto;
+  height: calc(2 * var(--u));
+  background: var(--post);
+}
+
+.stack .strip {
+  height: calc(20 * var(--u));
+  padding: 0 calc(2 * var(--u)) 0 calc(4 * var(--u));
+}
+
+.stack.small .strip {
+  height: calc(19 * var(--u));
+}
+
+.stack.small .price {
+  height: calc(17 * var(--u));
+  line-height: calc(8 * var(--u));
+}
+
+/* It can't go. Its price stays, red when the money is short, or ink where it is small. */
+.slot[aria-disabled="true"] .strip {
+  background: var(--strip-shut);
+}
+
+.slot[aria-disabled="true"] :is(.who, .takes) {
+  color: var(--strip-note);
+}
+
+.slot[aria-disabled="true"] .price {
+  padding: 0;
+  border-image-source: var(--f-grey);
+  color: var(--strip-note);
+  background-color: var(--shut);
+  filter: none;
+}
+
+.slot[data-dear] .price {
+  color: var(--late);
+}
+
+.slot[aria-disabled="true"]:not([data-dear]) .vehicle {
+  filter: saturate(0.4) brightness(0.8);
+}
+
+[data-night] .slot[aria-disabled="true"]:not([data-dear]) [data-vehicle="jet-navy"] {
+  filter: saturate(0.4) brightness(2.4);
+}
+
+/* An empty bay. */
+.slot[data-empty] .strip {
+  background: var(--strip);
+}
+
+.slot[data-empty] .strip > *,
+.slot[data-empty] .scenery > * {
+  visibility: hidden;
+}
+
+/* A pause gives no time to plan: orders and vehicles are put away. */
+.game[data-paused] :is(.signs, .note, .vehicle, .tag, .strip > *),
+.game[data-paused] .scenery::after {
+  visibility: hidden;
+}
+
+.ghost {
+  position: absolute;
+  z-index: 9;
+  left: 0;
+  top: 0;
+  width: calc(48 * var(--u));
+  height: calc(16 * var(--u));
+  pointer-events: none;
+  background: url("/art/sprites/rows.png") 0 calc(var(--row) * -16 * var(--u)) / 100% auto;
+}
+
+.countdown {
+  position: absolute;
+  z-index: 7;
+  inset-inline: 0;
+  top: calc((50% - var(--station) * 0.5 * var(--u)) - 30 * var(--u));
+  text-align: center;
+  font-size: calc(74.6667 * var(--u));
+  line-height: calc(60 * var(--u));
+  color: #fff;
+  -webkit-text-stroke: calc(8 * var(--u)) var(--outline);
+  paint-order: stroke fill;
+}
+
+/* The first and the last screen: a board beside the track. */
+.place {
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+  color: inherit;
+  background: var(--scene);
+}
+
+/* A tap meant for the game lands on nothing when the time is up. */
+.leaf.late {
+  animation: late 0.5s;
+}
+
+@keyframes late {
+  from,
+  to {
+    pointer-events: none;
+  }
+}
+
+.place.dim {
+  display: grid;
+  place-items: center;
+  background: rgb(14 26 48 / 0.45);
+}
+
+.hills,
+.ground {
+  position: absolute;
+  inset-inline: 0;
+}
+
+.hills {
+  bottom: calc(40 * var(--u));
+  height: calc(60 * var(--u));
+  background: var(--f-hills) 50% 0 / calc(420 * var(--u)) auto;
+}
+
+.ground {
+  bottom: 0;
+  height: calc(40 * var(--u));
+  background: var(--f-ground) 50% 0 / calc(96 * var(--u)) auto;
+}
+
+.thing {
+  position: absolute;
+  bottom: calc(37 * var(--u));
+  background: 0 0 / 100% 100%;
+}
+
+.cloud,
+.star {
+  position: absolute;
+  width: var(--u);
+  height: var(--u);
+  background: #fff;
+}
+
+.cloud {
+  width: calc(18 * var(--u));
+  height: calc(2 * var(--u));
+  background: var(--cloud);
+}
+
+.cloud::before {
+  position: absolute;
+  left: calc(4 * var(--u));
+  bottom: 100%;
+  width: calc(8 * var(--u));
+  height: calc(2 * var(--u));
+  content: "";
+  background: inherit;
+}
+
+/* A train runs through and a plane crosses, always whole. At rest they stand in view. */
+.passing {
+  position: absolute;
+}
+
+.passing.train {
+  left: calc((var(--wide) * 0.62 - 702) * var(--u));
+  bottom: calc(15 * var(--u));
+  width: calc(702 * var(--u));
+  height: calc(20 * var(--u));
+  background: url("/art/sprites/trains.png") 0 calc(var(--row) * -20 * var(--u)) / 100% auto;
+}
+
+/* In the air it has no wheels. */
+.passing.plane {
+  left: calc(var(--wide) * 0.04 * var(--u));
+  top: calc(14 * var(--u));
+  width: calc(184 * var(--u));
+  height: calc(45 * var(--u));
+  background: url("/art/sprites/planes.png") 0 calc(var(--row) * -49 * var(--u)) / 100% auto;
+}
+
+.stack .passing.plane {
+  top: calc(6 * var(--u));
+}
+
+.place[data-lively] .passing {
+  left: 0;
+  animation: pass calc((var(--wide) + 712) * 9ms) 0.3s linear both;
+}
+
+.place[data-lively] .passing.plane {
+  --long: 190;
+  animation: pass calc((var(--wide) + 200) * 11ms) linear both;
+}
+
+@keyframes pass {
+  from {
+    transform: translateX(calc(var(--long, 702) * -1 * var(--u)));
+  }
+  to {
+    transform: translateX(calc((var(--wide) + 10) * var(--u)));
+  }
+}
+
+/* The board on its legs. A phone's keyboard leaves it less room, and then it scrolls: src/components/place.tsx. */
+.stand {
+  position: absolute;
+  inset: var(--from, 0) 0 max(37 * var(--u), var(--covered, 0px));
+  display: flex;
+  justify-content: center;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.mount {
+  display: flex;
+  min-height: 100%;
+  height: max-content;
+  flex-direction: column;
+}
+
+.mount::before {
+  flex: 58 0 0;
+  content: "";
+}
+
+.legs {
+  display: flex;
+  margin-inline: calc(25 * var(--u));
+  min-height: calc(6 * var(--u));
+  max-height: calc(42 * var(--u));
+  flex: 42 0 0;
+  justify-content: space-between;
+}
+
+.legs > span {
+  width: calc(7 * var(--u));
+  background: var(--post);
+  border: solid var(--outline);
+  border-width: 0 calc(1 * var(--u));
+}
+
+.board {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+}
+
+.title {
+  z-index: 3;
+  margin-bottom: calc(-3 * var(--u));
+  padding: 0 calc(7 * var(--u)) calc(2 * var(--u));
+  white-space: nowrap;
+  font-size: calc(37.3334 * var(--u));
+  line-height: calc(27 * var(--u));
+}
+
+.eaves {
+  position: relative;
+  z-index: 2;
+  width: calc(100% + 16 * var(--u));
+  height: calc(12 * var(--u));
+  margin-bottom: calc(-1 * var(--u));
+  background: var(--f-roof) 0 100% / calc(48 * var(--u)) calc(26 * var(--u));
+}
+
+.sheet {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: calc(4 * var(--u));
+  border: calc(6 * var(--u)) solid transparent;
+  border-image: var(--f-frame) 24 fill / calc(6 * var(--u)) repeat;
+  background: var(--timber) padding-box;
+}
+
+.leaf {
+  display: flex;
+  width: calc(166 * var(--u));
+  flex-direction: column;
+  gap: calc(6 * var(--u));
+  padding: calc(5 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u));
+  border: calc(4 * var(--u)) solid transparent;
+  border-image: var(--f-paper) 16 fill / calc(4 * var(--u)) stretch;
+  color: var(--outline);
+  background: var(--sheet) padding-box;
+}
+
+.leaf form {
+  display: contents;
+}
+
+.leaf label {
+  display: block;
+  margin-bottom: calc(-3 * var(--u));
+}
+
+.field {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: calc(24 * var(--u));
+  padding: 0 calc(3 * var(--u));
+  border: calc(3 * var(--u)) solid transparent;
+  border-image: var(--f-plate) 12 fill / calc(3 * var(--u)) stretch;
+  border-radius: 0;
+  font-size: var(--l);
+  line-height: calc(16 * var(--u));
+  background: var(--sheet) padding-box;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.game .field:focus-visible {
+  outline-color: var(--sky);
+}
+
+.leaf .btn {
+  width: 100%;
+  height: calc(27 * var(--u));
+  flex: none;
+  font-size: var(--l);
+  line-height: calc(16 * var(--u));
+}
+
+.leaf .btn.quiet {
+  height: calc(22 * var(--u));
+  font-size: var(--s);
+}
+
+.add {
+  display: flex;
+  gap: calc(3 * var(--u));
+}
+
+.leaf .add .btn {
+  width: auto;
+  height: calc(24 * var(--u));
+  padding: 0 calc(3 * var(--u));
+  font-size: var(--s);
+}
+
+.fine {
+  color: var(--note);
+}
+
+.leaders {
+  display: flex;
+  min-height: calc(var(--rows) * 23 * var(--u));
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-around;
+}
+
+.leaders li {
+  display: flex;
+  min-height: calc(23 * var(--u));
+  align-items: center;
+  gap: calc(4 * var(--u));
+  padding: 0 calc(3 * var(--u));
+}
+
+.leaders i,
+.leaders em {
+  width: calc(11 * var(--u));
+  height: calc(14 * var(--u));
+  flex: none;
+}
+
+.leaders em {
+  width: auto;
+  min-width: calc(11 * var(--u));
+  height: auto;
+  text-align: center;
+  font-size: var(--l);
+  font-style: normal;
+}
+
+.leaders bdi {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leaders .short {
+  font-size: var(--l);
+  line-height: calc(13 * var(--u));
+}
+
+.leaders .from {
+  color: var(--note);
+}
+
+.leaders li > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.leaders b {
+  font-size: var(--l);
+  line-height: calc(18 * var(--u));
+}
+
+.game:not(.stack) .leaders li {
+  min-height: calc(26 * var(--u));
+}
+
+/* The visitor's own, whole however long it is. */
+.leaders [aria-current] {
+  color: #fff;
+  background: var(--sky);
+}
+
+.leaders [aria-current] bdi {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  color: #fff;
+}
+
+.sheet:has(.sum) > .leaf:first-child {
+  justify-content: space-evenly;
+}
+
+.sum {
+  text-align: center;
+}
+
+.sum strong {
+  display: block;
+  font-size: calc(37.3334 * var(--u));
+  font-weight: 400;
+  line-height: calc(28 * var(--u));
+  color: var(--gain);
+}
+
+.goods {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(2 * var(--u));
+}
+
+.best {
+  position: relative;
+  display: block;
+  height: calc(46 * var(--u));
+  overflow: hidden;
+  background: var(--scene) var(--place) 50% 100% / calc(420 * var(--u)) calc(50 * var(--u));
+  border: calc(1 * var(--u)) solid var(--outline);
+}
+
+.best .vehicle {
+  right: calc(-3 * var(--u));
+}
+
+.best.plane .vehicle {
+  right: calc(-1 * var(--u));
+  bottom: 0;
+}
+
+.best .tag {
+  right: auto;
+  left: calc(2 * var(--u));
+  top: calc(2 * var(--u));
+  background: var(--gain);
+}
+
+.low .title {
+  font-size: var(--l);
+  line-height: calc(16 * var(--u));
+}
+
+.low .eaves,
+.low .passing.plane {
+  display: none;
+}
+
+/* A phone on its side: the board stands in front of the track. */
+.low:not(.stack) .stand {
+  bottom: max(5 * var(--u), var(--covered, 0px));
+}
+
+.low:not(.stack) .leaf {
+  width: calc(156 * var(--u));
+}
+
+.low:not(.stack) .legs {
+  visibility: hidden;
+}
+
+.stack .title {
+  font-size: calc(28 * var(--u));
+  line-height: calc(20 * var(--u));
+}
+
+.stack:is(.narrow, .low) .title {
+  font-size: var(--l);
+  line-height: calc(16 * var(--u));
+}
+
+.stack .sheet {
+  flex-direction: column;
+  gap: calc(2 * var(--u));
+}
+
+.stack .leaf {
+  width: calc(100vw - 20 * var(--u));
+  max-width: calc(190 * var(--u));
+  gap: calc(4 * var(--u));
+  padding: calc(3 * var(--u)) calc(4 * var(--u)) calc(4 * var(--u));
+}
+
+.stack .leaf label {
+  margin-bottom: calc(-2 * var(--u));
+}
+
+/* Nothing appears by moving. A roll-out and a take-off become a change of vehicle. */
+@media (prefers-reduced-motion: reduce) {
+  .order,
+  .slot .vehicle,
+  .slot[data-gone] .vehicle,
+  .time[data-last],
+  .shake {
+    animation: none;
+  }
+
+  .slot[data-gone] .vehicle {
+    visibility: hidden;
+  }
+
+  .paid {
+    animation-name: linger;
+  }
+
+  .time[data-last] {
+    color: var(--bad);
+  }
+}
+
+.failed {
+  position: absolute;
+  z-index: 10;
+  inset: auto 0 0;
+  padding: calc(6 * var(--u));
+  text-align: center;
+  color: #fff;
+  background: var(--outline);
+}

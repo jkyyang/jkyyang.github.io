@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { loadMap } from "@/lib/load";
+import { loadGame } from "@/lib/load";
 import { calm, still } from "@/lib/motion";
+import { isNight } from "@/lib/night";
 import { tada } from "@/lib/tada";
 import { playing } from "@/lib/traffic";
 import styles from "./scene.module.css";
@@ -144,7 +145,7 @@ export function Edge() {
       delete knob.dataset.held;
       if (opening) {
         say();
-        loadMap();
+        loadGame(isNight());
         speed = Math.min(speed, 0);
       }
       // The page closes again from its top.
@@ -193,10 +194,10 @@ export function Edge() {
       const to = held.from + by;
       // Past the full place it gives a little and then holds.
       place(to > spots[1] ? spots[1] + 72 * Math.tanh((to - spots[1]) / 140) : Math.max(spots[0], to));
-      // On the way to the game its map is fetched. A pull towards the full page never asks for it.
+      // On the way to the game its pictures and the rail network are fetched. A pull towards the full page never asks for it.
       if (x < -4 && !held.loads) {
         held.loads = true;
-        loadMap();
+        loadGame(isNight());
       }
       if (x < spots[0] + 8) go(0);
     };
