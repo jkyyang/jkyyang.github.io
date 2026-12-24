@@ -13,7 +13,7 @@ export function Visit() {
     const id = crypto.randomUUID();
     const from = document.referrer ? new URL(document.referrer).hostname : "";
     let seen = 0;
-    let since = document.hidden ? null : performance.now();
+    let since: number | null = null;
     const send = () => {
       // A plain string needs no preflight. A failure is nobody's problem.
       const body = JSON.stringify({ id, source: from === HOME ? "" : from, seconds: Math.round(seen / 1000) });
@@ -29,9 +29,18 @@ export function Visit() {
       since = null;
       send();
     };
-    send();
-    document.addEventListener("visibilitychange", onChange);
-    return () => document.removeEventListener("visibilitychange", onChange);
+    const start = () => {
+      since = document.hidden ? null : performance.now();
+      send();
+      document.addEventListener("visibilitychange", onChange);
+    };
+    // A page that Chrome loads ahead of a click is not a visit until it is shown. TypeScript doesn't know the property yet.
+    if ("prerendering" in document && document.prerendering) document.addEventListener("prerenderingchange", start, { once: true });
+    else start();
+    return () => {
+      document.removeEventListener("prerenderingchange", start);
+      document.removeEventListener("visibilitychange", onChange);
+    };
   }, []);
   return null;
 }

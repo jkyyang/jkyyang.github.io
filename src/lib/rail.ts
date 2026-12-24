@@ -12,7 +12,7 @@ export interface Network {
   edges: [number, number, number, number, number[]][];
 }
 
-export interface Route {
+interface Route {
   km: number;
   carriers: string[];
   path: string;
@@ -25,7 +25,7 @@ const INTERCHANGE_KM = 250;
  * What one stretch of track costs the planner, in km. The cheapest total wins.
  * `interchange` is true when the train is handed to a different railroad to run on this stretch.
  */
-export function stretchCost(km: number, interchange: boolean): number {
+function stretchCost(km: number, interchange: boolean): number {
   return interchange ? km + INTERCHANGE_KM : km;
 }
 

@@ -135,6 +135,13 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
       lastPush = force;
       if (moving || (coasting && !fresh)) return event.preventDefault();
       coasting = false;
+      // Over a message longer than its field the wheel scrolls only the message.
+      const field = (event.target as Element).closest("textarea");
+      if (field && field.scrollHeight > field.clientHeight) {
+        const left = event.deltaY > 0 ? field.scrollHeight - field.clientHeight - field.scrollTop : field.scrollTop;
+        if (left < 1) event.preventDefault();
+        return;
+      }
       if (event.deltaY && push(event.deltaY)) event.preventDefault();
     };
 

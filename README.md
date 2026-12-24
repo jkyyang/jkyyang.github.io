@@ -2,7 +2,7 @@
 
 # jkyyang.github.io
 
-Jack Yang's homepage has two parts: a small transport game that fills the first screen, and a résumé that slides over it. In the game, cargo, passengers and private-jet customers drop onto cities. Pick one, then send it by train (cheap, slow) or plane (fast, costly) to get it there in time. Trains follow the real Class I rail network. Planes fly the great circle.
+Jack Yang's homepage has two parts: a résumé, and a small transport game that lies over it once opened. Pull or press the line on the first screen to open the game. In it, cargo, passengers and private-jet customers drop onto cities. Pick one, then send it by train (cheap, slow) or plane (fast, costly) to get it there in time. Trains follow the real Class I rail network. Planes fly the great circle.
 
 **[Open the site](https://jkyyang.github.io)**
 
@@ -28,6 +28,7 @@ The design rules are in [DESIGN.md](DESIGN.md).
 | The game's screen | `src/components/game.tsx`, with `panel.tsx` and `game-map.tsx` beside it |
 | The switch between game and résumé | `src/components/modules.tsx` |
 | The résumé's layout | `src/components/resume.tsx` |
+| The timeline | `src/components/timeline.tsx`, with its geometry in `timeline-plan.ts` and its movement in `timeline-motion.ts` |
 | How vehicles move | `src/lib/use-game.ts`, `src/lib/track.ts` |
 | How routes are found | `src/lib/rail.ts` (trains), `src/lib/flight.ts` (planes) |
 
@@ -35,7 +36,7 @@ The design rules are in [DESIGN.md](DESIGN.md).
 
 | Files | Made by |
 |---|---|
-| `public/art/` vehicles and scenery | `python3 scripts/draw_vehicles.py` |
+| `public/art/vehicles/` | `python3 scripts/draw_vehicles.py` |
 | `public/rail/` map and network | `python3 scripts/build_rail_network.py <VisNARN>/public/data <Natural Earth folder>` |
 | `public/rail/` map pictures | `node scripts/build_map_pictures.mjs`, after the network script |
 | The [GitHub profile](https://github.com/jkyyang) banner and buttons | `node scripts/build_profile_banner.mts <profile repo>` |

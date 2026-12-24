@@ -1,5 +1,6 @@
-// The parts of DESIGN.md a machine can check.
-const palette = ["fff", "0f5bd0", "2b7a52", "0e1a30", "c3d6f3", "c6ddd1", "4d586b", "5d687b", "d5dae3", "e4eff8", "a9b6cc", "8f9db5", "2a3a57", "1a2a48", "7db0ff", "5fc493", "274778", "245443", "0b1f4b", "1f5f40"];
+// The parts of DESIGN.md that can be read off the CSS files. The colours come from src/app/globals.css.
+import { palette } from "./scripts/palette.mjs";
+
 const offPalette = new RegExp(`#(?!(?:${palette.join("|")})\\b)[0-9a-f]{3,8}\\b`, "i");
 /** Pixels that aren't a multiple of 4. Negative ones are left alone: they centre things on a line. */
 const offGrid = /(?<![\d.-])(?!(?:\d*[02468][048]|\d*[13579][26]|[048])px)\d*\.?\d+px/;

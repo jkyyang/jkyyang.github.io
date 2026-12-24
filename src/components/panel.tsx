@@ -8,7 +8,7 @@ import type { Network } from "@/lib/rail";
 export const money = (amount: number) => `$${amount.toLocaleString("en-CA")}`;
 export const hours = (count: number) => `${Math.round(count)} ${Math.round(count) === 1 ? "hour" : "hours"}`;
 
-export interface Offer {
+interface Offer {
   vehicle: Vehicle;
   trip: Trip;
 }

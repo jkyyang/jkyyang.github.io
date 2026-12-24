@@ -57,7 +57,8 @@ export function Line() {
         waiting = 0;
       }
       put(x);
-      mark(Math.round(place));
+      // The next part is on show once it has come half way up the window.
+      mark(Math.round(y > tops[i + 1] - window.innerHeight / 2 ? at[i + 1] : at[i]));
     };
     const put = (x: number) => (train.style.transform = `translateX(${x.toFixed(1)}px)`);
     const mark = (near: number) =>
@@ -147,8 +148,8 @@ export function Line() {
 
   return (
     <nav ref={nav} className={styles.line} aria-label="Page">
-      {stations.map(({ label, short = label, id }) => (
-        <a key={id} href={`#${id}`}>
+      {stations.map(({ label, short = label, id }, n) => (
+        <a key={id} href={`#${id}`} aria-current={n === 0 || undefined}>
           <span className={styles.long}>{label}</span>
           <span className={styles.short}>{short}</span>
         </a>

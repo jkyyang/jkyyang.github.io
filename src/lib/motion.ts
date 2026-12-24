@@ -4,5 +4,8 @@
  */
 export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** The screen can't show movement at all, like electronic paper. Nothing moves. The design lint uses it to measure a page at rest. */
-export const still = () => !matchMedia("(update: fast)").matches;
+/**
+ * The screen can't show movement at all, like electronic paper. Nothing moves. The design lint uses it to measure a page at rest.
+ * Safari 16 doesn't know this query and answers no to all of it, so it asks for the slow screens, not the fast ones.
+ */
+export const still = () => matchMedia("(update: slow), (update: none)").matches;

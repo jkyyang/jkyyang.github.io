@@ -129,11 +129,12 @@ export function Work() {
 }
 
 function Entry({ item: { when, title, short, image, place, facts, links }, n, chosen, choose }: { item: Item; n: number; chosen: boolean; choose: (n: number) => void }) {
+  // Without decoding="sync" Safari can leave the small picture empty while the large one waits outside the frame.
   return (
     <li className={styles.entry} data-chosen={chosen || undefined} style={{ "--n": n } as CSSProperties}>
       <button type="button" className={styles.stop} aria-pressed={chosen} onClick={() => choose(n)}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={image.src} alt="" loading="lazy" draggable={false} data-whole={image.whole} style={{ objectPosition: image.keep }} />
+        <img src={image.src} alt="" loading="lazy" decoding="sync" draggable={false} data-whole={image.whole} style={{ objectPosition: image.keep }} />
         <span className={styles.name}>
           <span className={styles.when}>{when}</span>
           {short}
@@ -141,7 +142,7 @@ function Entry({ item: { when, title, short, image, place, facts, links }, n, ch
       </button>
       <div className={styles.picture}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={image.src} alt={image.alt} loading="lazy" draggable={false} data-whole={image.whole} data-top={image.top} />
+        <img src={image.src} alt={image.alt} loading="lazy" decoding="sync" draggable={false} data-whole={image.whole} data-top={image.top} />
       </div>
       <div className={styles.about}>
         <p className={styles.year}>{when}</p>

@@ -544,6 +544,7 @@
     margin-top: var(--gap);
     cursor: grab;
     touch-action: pan-y;
+    -webkit-user-select: none;
     user-select: none;
   }
 

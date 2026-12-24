@@ -73,6 +73,8 @@
   gap: 0;
   cursor: grab;
   touch-action: none;
+  /* At the first station, half its name along. The script takes over from here. */
+  transform: translateX(calc(clamp(20px, 4vw, 80px) + 2.2em));
 }
 
 /* Room for a finger around the train. */
@@ -126,7 +128,18 @@
   }
 
   .line a {
+    min-width: 44px;
     padding-inline: clamp(4px, 1.6vw, 12px);
+    text-align: center;
+  }
+
+  .train {
+    transform: translateX(calc(16px + max(22px, clamp(4px, 1.6vw, 12px) + 1.08em)));
+  }
+
+  /* At the last station there is no more room beside it. */
+  .train::before {
+    right: -4px;
   }
 
   .long {
