@@ -1,27 +1,80 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { type CSSProperties, useEffect, useRef } from "react";
+import { isNight, onNight } from "@/lib/night";
 import styles from "./cities.module.css";
 
-/** The places in the résumé, in the order the train passes them. A visit starts at Toronto. */
-const cities = ["toronto", "mississauga", "chengdu", "singapore", "vancouver", "hamilton"];
+/** Cities with a skyline to know them by, in the order the train passes them. A visit starts at Toronto. */
+const cities = ["toronto", "mississauga", "hamilton", "chicago", "vancouver", "hongkong", "shanghai", "chongqing", "chengdu", "lanzhou"];
+/** The first seven stand again at the end, as many as fill a wide and low window, so the row can start over unseen. */
+const row = [...cities, ...cities.slice(0, 7)];
+const picture = (city: string, night: boolean) => `/art/skylines/${city}${night ? "-night" : ""}.svg`;
 
-/** Skylines drifting by behind a train. The row stands twice, so it can start over unseen. It stands still while off the screen. */
+type Pictures = { pictures: HTMLImageElement[]; here: boolean; all: Promise<unknown> };
+
+/** The pictures of each time of day, kept here so that the browser keeps them too, and whether all of them have come. */
+const sets = new Map<boolean, Pictures>();
+
+/** Settles once the picture is ready to be shown. Not every browser can decode an SVG ahead, so that alone is no failure. */
+async function ready(image: HTMLImageElement) {
+  await new Promise((done, fail) => Object.assign(image, { onload: done, onerror: fail }));
+  await image.decode().catch(() => {});
+}
+
+/** Asks for the ten pictures of one time of day, once. If one fails, the next to ask tries again. */
+function load(night: boolean) {
+  const known = sets.get(night);
+  if (known) return known;
+  const pictures = cities.map((city) => Object.assign(new Image(), { src: picture(city, night) }));
+  const set: Pictures = { pictures, here: false, all: Promise.all(pictures.map(ready)) };
+  sets.set(night, set);
+  set.all.then(
+    () => (set.here = true),
+    () => sets.delete(night),
+  );
+  return set;
+}
+
+/** Skylines drifting by behind a train, by day or at night. They stand still while off the screen. */
 export function Cities() {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const seen = new IntersectionObserver(([entry]) => root.current?.toggleAttribute("data-moving", entry.isIntersecting));
-    seen.observe(root.current!);
-    return () => seen.disconnect();
+    const el = root.current!;
+    const seen = new IntersectionObserver(([entry]) => el.toggleAttribute("data-moving", entry.isIntersecting));
+    seen.observe(el);
+    let shown = isNight();
+    load(shown);
+    // The sky changes at once. The cities change when their pictures have come, and the old ones stay until then: the sky is never empty.
+    const follow = () => {
+      const night = isNight();
+      const set = load(night);
+      if (night === shown || set.here) {
+        shown = night;
+        return el.removeAttribute("data-show");
+      }
+      el.setAttribute("data-show", shown ? "night" : "day");
+      set.all.then(follow, () => {}); // Without the new pictures the old ones simply stay.
+    };
+    const heard = onNight(follow);
+    // The other time of day is fetched once the page has settled, so that the sun and moon change the cities at once.
+    let timer = 0;
+    const settle = () => (timer = window.setTimeout(() => load(!isNight()), 1500));
+    if (document.readyState === "complete") settle();
+    else window.addEventListener("load", settle, { once: true });
+    return () => {
+      seen.disconnect();
+      heard();
+      clearTimeout(timer);
+      window.removeEventListener("load", settle);
+    };
   }, []);
 
   return (
     <div ref={root} className={styles.cities} aria-hidden="true">
       <div>
-        {[...cities, ...cities].map((city, i) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={i} src={`/art/skylines/${city}.svg`} alt="" draggable={false} />
+        {row.map((city, i) => (
+          <i key={i} style={{ "--day": `url(${picture(city, false)})`, "--night": `url(${picture(city, true)})` } as CSSProperties} />
         ))}
       </div>
     </div>

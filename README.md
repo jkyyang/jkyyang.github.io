@@ -38,6 +38,7 @@ The design rules are in [DESIGN.md](DESIGN.md).
 | Files | Made by |
 |---|---|
 | `public/art/vehicles/` | `python3 scripts/draw_vehicles.py` |
+| `public/art/skylines/` | `python3 scripts/draw_skylines.py` |
 | `public/rail/` map and network | `python3 scripts/build_rail_network.py <VisNARN>/public/data <Natural Earth folder>` |
 | `public/rail/` map pictures | `node scripts/build_map_pictures.mjs`, after the network script |
 | The [GitHub profile](https://github.com/jkyyang) banner and buttons | `node scripts/build_profile_banner.mts <profile repo>` |

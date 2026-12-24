@@ -282,6 +282,25 @@ export async function turns() {
   return found;
 }
 
+/** Every city in the drifting row has its picture for this time of day. */
+export async function skylines() {
+  const night = document.documentElement.hasAttribute("data-night");
+  const files = new Set([...document.querySelectorAll('[style*="--day"]')].map((el) => getComputedStyle(el).backgroundImage.match(/url\("(.*)"\)/)?.[1]));
+  if (!files.size) return ["skyline: no city found"];
+  const found = await Promise.all(
+    [...files].map(async (file) => {
+      if (!file) return "skyline: a city has no picture";
+      if (file.includes("-night") !== night) return `skyline: ${file.split("/").pop()} shows ${night ? "at night" : "by day"}`;
+      const image = Object.assign(new Image(), { src: file });
+      return image.decode().then(
+        () => null,
+        () => `skyline: ${file.split("/").pop()} did not load`,
+      );
+    }),
+  );
+  return found.filter(Boolean);
+}
+
 /** Sends a train back along the timeline and expects the solid colour to end at its front. Needs motion. */
 export async function follows() {
   const pause = (ms) => new Promise((done) => setTimeout(done, ms));

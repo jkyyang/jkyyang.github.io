@@ -1,5 +1,6 @@
 /* Stands on the bottom of its parent, which sets the height with --city. On white, --fade makes it pale. */
 .cities {
+  container-type: inline-size;
   position: absolute;
   z-index: -1;
   inset: auto 0 0;
@@ -9,28 +10,42 @@
   pointer-events: none;
 }
 
+/* Ten cities pass in 500 seconds. A visit starts with the CN Tower at 86% of the width: the row begins two cities before Toronto, and the
+   margin moves it left by what is left over. Where the window is very wide for the city's height, nothing is left over and the tower starts
+   further left. The tower stands at 0.3725 of its picture. */
 .cities > div {
   display: flex;
   width: max-content;
   height: 100%;
-  animation: drift 300s -283s linear infinite paused;
+  margin-left: min(0px, 86cqw - var(--city) * 2.3725 * 1600 / 480);
+  animation: drift 500s -400s linear infinite paused;
 }
 
 .cities[data-moving] > div {
   animation-play-state: running;
 }
 
-/* A hair of overlap, so no gap shows between two cities. */
-.cities img {
-  width: auto;
-  max-width: none;
+/* A background, so that only the picture in use is loaded, and the right one from the first paint. A hair of overlap, so no gap shows between two cities. */
+.cities i {
   height: 100%;
   margin-right: -1px;
   aspect-ratio: 1600 / 480;
+  background: var(--day) 0 0 / 100% 100% no-repeat;
 }
 
+:global([data-night]) .cities i,
+.cities[data-show="night"] i {
+  background-image: var(--night);
+}
+
+/* While the pictures of the new time of day are on their way, the old ones stay. See cities.tsx. */
+.cities[data-show="day"] i {
+  background-image: var(--day);
+}
+
+/* Ten of the seventeen in the row. */
 @keyframes drift {
   to {
-    transform: translateX(-50%);
+    transform: translateX(calc(-100% * 10 / 17));
   }
 }

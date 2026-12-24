@@ -37,5 +37,6 @@ export const FAULTS = [
   ["fill", `document.head.append(Object.assign(document.createElement("style"),{textContent:"[data-run]{transform:none!important}"}))`],
   ["back", `document.head.append(Object.assign(document.createElement("style"),{textContent:"#experience [data-car]{transform:none!important}"}))`, true],
   ["night", `{const el=document.querySelector('[aria-label="Night mode"]');el.replaceWith(el.cloneNode(true))}`],
+  ["skyline", `document.querySelector('[style*="--day"]').style.setProperty("--day","url(/art/skylines/nowhere.svg)")`],
   ["tap size", `Object.assign(document.querySelector(".panel-actions button").style,{height:"20px"})`, true],
 ];
