@@ -108,7 +108,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 
 ### Screens
 
-- The first and the last screen are a wooden board beside the track, with a train and a plane passing. The start has the nickname with "Start", "Play without a name" and the best three. Start never waits for the network. Without a name nothing is sent.
+- The first and the last screen are a wooden board beside the track, with a train and a plane passing. The start has the nickname with "Start", "Play without a name" and the best three. Places nobody has taken stand at $0, so the board keeps its shape. A page loaded at `#game`, as after a refresh, shows the game from the first paint, without the résumé before it. Start never waits for the network. Without a name nothing is sent.
 - A score is sent only when the visitor presses "Add my score" after the round, beside the words "Your name and city will appear on the leaderboard". Starting a round never sends one. No IP address is stored.
 - The end says "Time's up", then the visitor's place once the score is added. It shows the money, what was delivered and the best trip, the best rows and the visitor's own at its place. An added score stays there until the next round. "Play again" starts with the same name.
 - The heading of a board takes the focus, so a late Enter presses nothing. A board keeps to the part of a phone's screen that its keyboard leaves, and scrolls there.

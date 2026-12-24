@@ -145,7 +145,19 @@ html {
   visibility: visible;
 }
 
-.playing {
+/* The page was loaded at the game: layout.tsx. The game lies there at once, until it takes over by itself. */
+[data-first] .stage {
+  clip-path: inset(0);
+  transition: none;
+  visibility: visible;
+}
+
+[data-first] .game {
+  background: var(--scene);
+}
+
+.playing,
+[data-first] {
   overflow: hidden;
 }
 

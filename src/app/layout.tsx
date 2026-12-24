@@ -40,11 +40,15 @@ const get=async url=>{const answer=await fetch(url,{cache:"reload"});if(!answer.
 const retry=async left=>{try{const page=await get(location.pathname);await Promise.all([...new Set(page.match(/\\/_next\\/static\\/[^"\\\\]+\\.js/g))].map(get));sessionStorage.setItem("again",Date.now());location.reload()}catch{if(left)setTimeout(retry,4000,left-1)}};
 retry(60)},true)}`;
 
+/** A page loaded at the game, as after a refresh, shows it from the first paint, without the résumé's opening before it. */
+const FIRST = `if(location.hash==="#game")document.documentElement.setAttribute("data-first","")`;
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: NIGHT }} />
+        <script dangerouslySetInnerHTML={{ __html: FIRST }} />
         <script dangerouslySetInnerHTML={{ __html: MEND }} />
       </head>
       <body className={`${barlow.variable} ${pixel.variable} bg-paper font-sans text-[17px] leading-relaxed text-ink antialiased`}>

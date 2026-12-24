@@ -28,11 +28,9 @@ export function Start({ layout, night, onStart }: { layout: Layout; night: boole
           Play without a name
         </button>
       </div>
-      {rows?.length !== 0 && (
-        <div className="leaf">
-          <Board rows={rows} best={3} />
-        </div>
-      )}
+      <div className="leaf">
+        <Board rows={rows} best={3} blanks />
+      </div>
     </Place>
   );
 }

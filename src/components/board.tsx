@@ -24,8 +24,8 @@ const MEDALS = ["gold", "silver", "bronze"];
 /** Longer names are written small, and so are those that the pixel font has no letters for: other fonts' are taller. */
 const SHORT = /^[\x20-\x7e]{1,8}$/;
 
-/** The first `best` rows. The visitor's own is always among them, at its place. Their room is kept free until they load. */
-export function Board({ rows, best, own = null }: { rows: Row[] | null; best: number; own?: Row | null }) {
+/** The first `best` rows. The visitor's own is always among them, at its place. Their room is kept free until they load. With `blanks`, places nobody has taken yet stand at $0. */
+export function Board({ rows, best, own = null, blanks = false }: { rows: Row[] | null; best: number; own?: Row | null; blanks?: boolean }) {
   const at = placeIn(rows, own);
   const shown = (rows ?? []).map((row, i) => ({ row, i })).filter(({ i }) => i === at || i < (at >= best ? best - 1 : best));
   return (
@@ -43,6 +43,15 @@ export function Board({ rows, best, own = null }: { rows: Row[] | null; best: nu
           </li>
         );
       })}
+      {blanks &&
+        rows &&
+        MEDALS.slice(rows.length, best).map((medal, i) => (
+          <li key={medal}>
+            <i role="img" aria-label={String(rows.length + i + 1)} style={{ backgroundImage: `var(--f-medal-${medal})` }} />
+            <div />
+            <b>{money(0)}</b>
+          </li>
+        ))}
     </ol>
   );
 }
