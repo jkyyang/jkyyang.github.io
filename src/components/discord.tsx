@@ -15,7 +15,7 @@ export function Discord({ name }: { name: string }) {
   return (
     <button type="button" onClick={copy} aria-label={`Copy my Discord name, ${name}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/art/links/discord.svg" alt="" />
+      <img src="/art/links/discord.svg" alt="" data-dark />
       <span role="status">{copied ? "Copied" : "Discord"}</span>
     </button>
   );

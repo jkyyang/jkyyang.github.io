@@ -91,7 +91,7 @@ export function Contact() {
     <>
       <div className={`page ${styles.top}`}>
         <div className={styles.title}>
-          <h2>Write to me, by train or plane</h2>
+          <h2>Write to me</h2>
           <p>About a job, a project, a paper, trains, or Cities: Skylines.</p>
         </div>
         {status === "sent" ? (

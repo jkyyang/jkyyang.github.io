@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Barlow, Jersey_10 } from "next/font/google";
 import "./globals.css";
 import { aboutMe } from "@/data/aboutme";
+import { NIGHT } from "@/lib/night";
 
 const barlow = Barlow({
   variable: "--font-barlow",
@@ -40,11 +41,12 @@ retry(60)},true)}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: NIGHT }} />
         <script dangerouslySetInnerHTML={{ __html: MEND }} />
       </head>
-      <body className={`${barlow.variable} ${pixel.variable} bg-white font-sans text-[17px] leading-relaxed text-ink antialiased`}>
+      <body className={`${barlow.variable} ${pixel.variable} bg-paper font-sans text-[17px] leading-relaxed text-ink antialiased`}>
         {children}
       </body>
     </html>

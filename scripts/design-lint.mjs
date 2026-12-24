@@ -15,7 +15,8 @@ const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 /** Runs inside the page. Returns one line per broken rule. */
 function inspect() {
-  const PALETTE = ["255,255,255", "15,91,208", "43,122,82", "14,26,48", "195,214,243", "198,221,209", "77,88,107", "93,104,125", "213,218,227", "228,239,248"];
+  const PALETTE = ["255,255,255", "15,91,208", "43,122,82", "14,26,48", "195,214,243", "198,221,209", "77,88,107", "93,104,125", "213,218,227", "228,239,248",
+    "169,182,204", "143,157,181", "42,58,87", "26,42,72", "125,176,255", "95,196,147", "39,71,120", "36,84,67", "11,31,75", "31,95,64"]; // the night, src/app/globals.css
   const found = new Set();
   const label = (el) => {
     const text = (el.getAttribute("aria-label") || el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 32);
@@ -129,9 +130,10 @@ function inspect() {
     const box = el.getBoundingClientRect();
     if (text.right > box.right - 4 || text.left < box.left) say("spill", el, `${Math.round(text.width)}px of content in ${Math.round(box.width)}px`);
   }
-  // Controls side by side: one height, one middle, one gap.
-  for (const parent of new Set(controls.map((el) => (el.parentElement.matches("li") ? el.parentElement.parentElement : el.parentElement)))) {
-    const boxes = controls.filter((el) => (el.parentElement.matches("li") ? el.parentElement.parentElement : el.parentElement) === parent).map((el) => ({ el, box: el.getBoundingClientRect() }));
+  // Controls side by side: one height, one middle, one gap. The landscape's handle is as high as the screen and stands in no row.
+  const beside = controls.filter((el) => el.getAttribute("aria-label") !== "Open the game");
+  for (const parent of new Set(beside.map((el) => (el.parentElement.matches("li") ? el.parentElement.parentElement : el.parentElement)))) {
+    const boxes = beside.filter((el) => (el.parentElement.matches("li") ? el.parentElement.parentElement : el.parentElement) === parent).map((el) => ({ el, box: el.getBoundingClientRect() }));
     const row = boxes.filter(({ box }) => Math.abs(box.top + box.height / 2 - boxes[0].box.top - boxes[0].box.height / 2) < boxes[0].box.height / 2);
     if (row.length < 2) continue;
     row.sort((a, b) => a.box.left - b.box.left);
@@ -190,6 +192,25 @@ async function steady() {
   const after = places();
   button.click();
   return before === after ? [] : [`steady: controls move when Pause is pressed, ${before} then ${after}`];
+}
+
+/** Presses the sun or moon and expects the page to change, to remember it, and to change back. */
+async function turns() {
+  const button = document.querySelector('[aria-label="Night mode"]');
+  if (!button) return ["night: no switch found"];
+  const now = () => getComputedStyle(document.body).backgroundColor;
+  const pause = () => new Promise((done) => setTimeout(done, 80));
+  const before = now();
+  button.click();
+  await pause();
+  const found = [];
+  if (now() === before) found.push("night: the switch does not change the page");
+  if (localStorage.getItem("night") !== (document.documentElement.hasAttribute("data-night") ? "on" : "off")) found.push("night: the choice is not remembered");
+  button.click();
+  await pause();
+  if (now() !== before) found.push("night: the switch does not change the page back");
+  localStorage.removeItem("night");
+  return found;
 }
 
 /** Sends a train back along the timeline and expects the solid colour to end at its front. Needs motion. */
@@ -341,6 +362,7 @@ const FAULTS = [
   ["time order", `document.querySelector("[data-work] ul").append(document.querySelector("[data-work] li"))`],
   ["fill", `document.head.append(Object.assign(document.createElement("style"),{textContent:"[data-run]{transform:none!important}"}))`],
   ["back", `document.head.append(Object.assign(document.createElement("style"),{textContent:"#experience [data-car]{transform:none!important}"}))`, true],
+  ["night", `{const el=document.querySelector('[aria-label="Night mode"]');el.replaceWith(el.cloneNode(true))}`],
   ["tap size", `Object.assign(document.querySelector(".panel-actions button").style,{height:"20px"})`, true],
 ];
 
@@ -372,7 +394,7 @@ async function main() {
     });
 
     /** A fresh tab at one size, with the leaderboard and messages answered locally. */
-    const open = async (width, height, motion = false) => {
+    const open = async (width, height, motion = false, night = false) => {
       const target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })).json();
       const socket = new WebSocket(target.webSocketDebuggerUrl);
       await new Promise((done) => (socket.onopen = done));
@@ -392,7 +414,7 @@ async function main() {
       };
       await Promise.all([send("Runtime.enable"), send("Page.enable")]);
       await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
-      await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: motion ? "no-preference" : "reduce" }] });
+      await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: motion ? "no-preference" : "reduce" }, { name: "prefers-color-scheme", value: night ? "dark" : "light" }] });
       await send("Page.addScriptToEvaluateOnNewDocument", {
         source: `${motion ? "" : STILL}{const real=fetch;window.fetch=(url,...rest)=>String(url).includes("/api/")?Promise.resolve(new Response(String(url).includes("scores")?'[{"name":"Alex","city":"Toronto","country":"CA","score":5200}]':'{"sent":true}')):real(url,...rest)}`,
       });
@@ -406,7 +428,7 @@ async function main() {
       };
       return { run, send, close, errors };
     };
-    const look = async (tab) => [...(await tab.run(`(${inspect})()`)), ...(await tab.run(`(${steady})()`))];
+    const look = async (tab) => [...(await tab.run(`(${inspect})()`)), ...(await tab.run(`(${steady})()`)), ...(await tab.run(`(${turns})()`))];
 
     if (process.argv.includes("--self-test")) {
       let missed = 0;
@@ -456,19 +478,24 @@ async function main() {
       note(tab.errors, `${width}x${height}, moving`);
       await tab.close();
     }
-    for (const [width, height] of SIZES) {
-      const tab = await open(width, height);
-      note(await look(tab), `${width}x${height}`);
+    /** One size, by day or at night. */
+    const check = async (width, height, night) => {
+      const where = `${width}x${height}${night ? ", night" : ""}`;
+      const tab = await open(width, height, false, night);
+      if ((await tab.run('document.documentElement.hasAttribute("data-night")')) !== night) note(["night: the page does not follow the system"], where);
+      note(await look(tab), where);
       await tab.run('[...document.querySelectorAll("button")].find((el)=>el.textContent.trim()==="New game")?.click()');
       await wait(300);
-      if (await tab.run('!document.querySelector("dialog[open]")')) note(["dialog: New game does not open the result"], `${width}x${height}`);
-      note((await tab.run(`(${inspect})()`)), `${width}x${height}`);
-      note(tab.errors, `${width}x${height}`);
+      if (await tab.run('!document.querySelector("dialog[open]")')) note(["dialog: New game does not open the result"], where);
+      note(await tab.run(`(${inspect})()`), where);
+      note(tab.errors, where);
       await tab.close();
-    }
+    };
+    // Tabs of one browser share what the visitor chose, so day and night take turns.
+    for (const [width, height] of SIZES) for (const night of [false, true]) await check(width, height, night);
     for (const [line, where] of problems) console.log(`${line}\n    at ${[...new Set(where)].join(", ")}`);
     console.log(seen.join("\n"));
-    console.log(problems.size ? `\n${problems.size} design problems` : `No design problems at ${SIZES.length} sizes`);
+    console.log(problems.size ? `\n${problems.size} design problems` : `No design problems at ${SIZES.length} sizes, by day and at night`);
     return problems.size;
   } finally {
     const gone = new Promise((done) => chrome.once("exit", done));

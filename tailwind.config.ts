@@ -5,11 +5,13 @@ export default {
   theme: {
     extend: {
       colors: {
-        sky: "#0f5bd0",
-        land: "#2b7a52", // the map's land; white text on it passes 4.5:1
-        ink: "#0e1a30",
-        muted: "#4d586b",
-        rule: "#d5dae3",
+        // Each has a night value: src/app/globals.css.
+        paper: "var(--paper)",
+        sky: "var(--sky)",
+        land: "var(--land)", // white text on it passes 4.5:1
+        ink: "var(--ink)",
+        muted: "var(--muted)",
+        rule: "var(--rule)",
       },
       fontFamily: { sans: ["var(--font-barlow)", "system-ui", "sans-serif"] },
     },

@@ -1,0 +1,37 @@
+"use client";
+
+import { useEffect } from "react";
+import { service } from "@/data/aboutme";
+
+const HOME = "jkyyang.github.io";
+
+/** Tells Jack's own service that the page was opened, and how long it was in view each time it is left. The footer says so. Nothing is kept in the browser. */
+export function Visit() {
+  useEffect(() => {
+    // Not on a test server.
+    if (location.hostname !== HOME) return;
+    const id = crypto.randomUUID();
+    const from = document.referrer ? new URL(document.referrer).hostname : "";
+    let seen = 0;
+    let since = document.hidden ? null : performance.now();
+    const send = () => {
+      // A plain string needs no preflight. A failure is nobody's problem.
+      const body = JSON.stringify({ id, source: from === HOME ? "" : from, seconds: Math.round(seen / 1000) });
+      fetch(`${service}/api/visits`, { method: "POST", body, keepalive: true, credentials: "omit" }).catch(() => {});
+    };
+    const onChange = () => {
+      if (!document.hidden) {
+        since ??= performance.now();
+        return;
+      }
+      if (since === null) return;
+      seen += performance.now() - since;
+      since = null;
+      send();
+    };
+    send();
+    document.addEventListener("visibilitychange", onChange);
+    return () => document.removeEventListener("visibilitychange", onChange);
+  }, []);
+  return null;
+}

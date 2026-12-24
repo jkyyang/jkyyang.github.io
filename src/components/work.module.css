@@ -1,6 +1,6 @@
 .work {
   --side: clamp(20px, 4vw, 80px);
-  --fade: 0.16;
+  --fade: var(--faint);
   --head: clamp(1.625rem, 2.2vw, 2.5rem);
   --city: 280px;
 
@@ -13,13 +13,15 @@
 }
 
 .group {
-  --line: #0f5bd0;
+  --line: var(--blue);
+  --solid: #0f5bd0;
   scroll-margin-top: calc(var(--bar) + 24px);
   outline: none;
 }
 
 .group + .group {
-  --line: #2b7a52;
+  --line: var(--green);
+  --solid: #2b7a52;
 }
 
 .group h2 {
@@ -100,7 +102,7 @@
 
 .about [data-fact="Keywords"],
 .about [data-fact="Work"] {
-  color: #4d586b;
+  color: var(--muted);
 }
 
 .about [data-fact="Result"] {
@@ -117,18 +119,20 @@
   height: 44px;
   align-items: center;
   padding-inline: 20px;
-  background: var(--line);
+  background: var(--solid);
   color: #fff;
   font-weight: 600;
 }
 
 .links a + a,
 .links a:hover {
-  background: #0e1a30;
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .links a + a:hover {
-  background: var(--line);
+  background: var(--solid);
+  color: #fff;
 }
 
 .links a:focus-visible {
@@ -172,7 +176,7 @@
     height: 16px;
     border: 4px solid var(--line);
     border-radius: 50%;
-    background: #fff;
+    background: var(--paper);
     content: "";
   }
 
@@ -326,7 +330,7 @@
     height: 16px;
     border: 4px solid var(--line);
     border-radius: 50%;
-    background: #fff;
+    background: var(--paper);
     content: "";
     transition: scale 0.2s;
   }
@@ -366,8 +370,8 @@
     display: block;
     width: 14px;
     height: 20px;
-    border: 2px solid #0e1a30;
-    background: #fff;
+    border: 2px solid var(--ink);
+    background: var(--paper);
   }
 
   .train i::before {

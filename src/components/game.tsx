@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from "react";
 import { GameMap, VIEW } from "@/components/game-map";
 import { Finish } from "@/components/finish";
 import { compare, hours, money, Panel, Side } from "@/components/panel";
@@ -11,6 +11,7 @@ import {
   type Order, type Service, type Trip,
 } from "@/lib/game";
 import { still } from "@/lib/motion";
+import { isNight, onNight } from "@/lib/night";
 import { CELL, type Frame } from "@/lib/pixels";
 import type { Network } from "@/lib/rail";
 import { loadGame, saveGame } from "@/lib/save";
@@ -347,7 +348,7 @@ export function Game() {
       {finishing && <Finish balance={balance} delivered={delivered} onRestart={restart} onClose={() => setFinishing(false)} />}
 
       {failed && (
-        <p className="absolute left-1/2 top-1/2 z-20 -translate-x-1/2 bg-ink px-4 py-3 font-medium">
+        <p className="absolute left-1/2 top-1/2 z-20 -translate-x-1/2 bg-ink px-4 py-3 font-medium text-paper">
           The map&apos;s routes didn&apos;t load. Refresh to try again.
         </p>
       )}
@@ -358,18 +359,19 @@ export function Game() {
   );
 }
 
-/** Land and tracks. They never change, so they are painted once for each window size, under the live map. */
+/** Land and tracks. They are painted once for each window size, and again when night falls, under the live map. */
 function Ground({ frame, network }: { frame: Frame; network: Network | null }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [picture, setPicture] = useState<HTMLImageElement | null>(null);
+  const night = useSyncExternalStore(onNight, isNight, () => false);
   useEffect(() => {
     const image = new Image();
     image.onload = () => setPicture(image);
     image.src = "/rail/terrain.webp";
   }, []);
   useEffect(() => {
-    if (picture && network && frame.width) paintTerrain(canvas.current!, picture, frame, network);
-  }, [picture, network, frame]);
+    if (picture && network && frame.width) paintTerrain(canvas.current!, picture, frame, network, night);
+  }, [picture, network, frame, night]);
   return (
     <canvas
       ref={canvas}

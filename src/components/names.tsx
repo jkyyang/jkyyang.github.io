@@ -19,6 +19,10 @@ const logos: Record<string, string> = {
   "Proceedings of the ACM on Human-Computer Interaction": "acm.svg",
 };
 
+/** Logos too dark for the night, which turn white, and some that turn a little lighter. */
+const dark = ["amazonaws.svg", "django.svg", "vercel.svg", "livekit.svg", "ieee.svg", "mqtt.svg"];
+const deep = ["arxiv.svg", "postgresql.svg"];
+
 /** A list of names, "Python, SQL", each after its logo if it has one. Names that all have logos stand apart without commas. A name never breaks from its logo. */
 export function Names({ text }: { text: string }) {
   const names = text.split(", ");
@@ -30,7 +34,7 @@ export function Names({ text }: { text: string }) {
         <span className={apart ? styles.apart : undefined}>
           <span className={styles.logo}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/art/logos/${logos[name]}`} alt="" draggable={false} />
+            <img src={`/art/logos/${logos[name]}`} alt="" draggable={false} data-dark={dark.includes(logos[name]) || undefined} data-deep={deep.includes(logos[name]) || undefined} />
             {"\u2060"}
           </span>
           {name}

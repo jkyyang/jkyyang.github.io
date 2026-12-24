@@ -7,8 +7,8 @@
   inset: 0;
   z-index: 1;
   overflow: hidden;
-  border-bottom: 28px solid #2b7a52;
-  background: #0f5bd0;
+  border-bottom: 28px solid var(--land);
+  background: var(--sky);
   clip-path: inset(0 0 0 var(--edge, 58.333%));
 }
 
@@ -18,16 +18,21 @@
   inset: auto 0 0;
   z-index: -1;
   height: 12px;
-  background: url("/art/track.svg");
+  background: var(--track);
   content: "";
 }
 
+/* Stars, only over the city. */
+:global([data-night]) .scene {
+  background: var(--sky) url("/art/stars.svg");
+}
+
 /* Under the text only the track and the land go on. The city begins at the line. */
-.pale {
+.scene.pale {
   z-index: -1;
   background: none;
   clip-path: none;
-  opacity: 0.16;
+  opacity: var(--faint);
 }
 
 .scene > img {
@@ -78,15 +83,15 @@
   bottom: 0;
   left: 22px;
   width: 4px;
-  background: #0e1a30;
+  background: var(--ink);
   content: "";
 }
 
 .edge svg {
   position: relative;
   width: 48px;
-  fill: #fff;
-  stroke: #0e1a30;
+  fill: var(--paper);
+  stroke: var(--ink);
   stroke-width: 4;
   transition: scale 0.25s cubic-bezier(0.3, 1.9, 0.5, 1);
 }

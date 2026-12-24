@@ -335,9 +335,9 @@ function Entries({ entries, runs, next: planned }: { entries: Entry[]; runs: Pla
               {/* The place name is in the text, so the crest and the stamp are decoration. */}
               <div className={styles.marks}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/crests/${entry.crest}`} alt="" className={entry.wideCrest ? styles.wideCrest : ""} />
+                <img src={`/crests/${entry.crest}`} alt="" className={entry.wideCrest ? styles.wideCrest : ""} data-dark={entry.crest === "procor.svg" || undefined} data-deep={entry.crest === "sichuan.webp" || undefined} />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/art/marks/${entry.crest.split(".")[0]}.svg`} alt="" className={styles.mark} />
+                <img src={`/art/marks/${entry.crest.split(".")[0]}.svg`} alt="" className={styles.mark} data-deep />
               </div>
               <h3>{entry.title}</h3>
               {entry.team && (
@@ -389,8 +389,7 @@ function Entries({ entries, runs, next: planned }: { entries: Entry[]; runs: Pla
           </span>
           <div className={styles.about}>
             <h3>Next stop: your team?</h3>
-            <p className={styles.place}>I would love to work with you.</p>
-            <p>Seeking a new grad role, from April 2027</p>
+            <p className={styles.place}>Seeking a new grad role, from April 2027</p>
             <p>
               <a href="#contact">Write to me</a>
             </p>

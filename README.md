@@ -42,7 +42,7 @@ The design rules are in [DESIGN.md](DESIGN.md).
 
 ## Sources
 
-- Rail lines: North American Rail Network, US Bureau of Transportation Statistics, by way of [VisNARN](https://github.com/jkyyang/VisNarn).
+- Rail lines: North American Rail Network, US Bureau of Transportation Statistics, through [VisNARN](https://github.com/jkyyang/VisNarn).
 - Coastline and lakes: Natural Earth.
 - Vehicles are drawn in the colours of the real ones, from memory and photos. Their names and emblems belong to their owners. This site isn't connected with any railway or airline.
 - Started from [research-website-template](https://github.com/tovacinni/research-website-template) (MIT).

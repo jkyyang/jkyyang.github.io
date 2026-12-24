@@ -92,7 +92,7 @@
 .facts dd {
   font-weight: 500;
   text-wrap: pretty;
-  color: #4d586b;
+  color: var(--muted);
 }
 
 /* The small things at the foot of the screen: the place and the games, then the links. */

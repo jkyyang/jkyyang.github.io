@@ -1,11 +1,11 @@
-/** The leaderboard and the contact form. Its code is in the homepage-scores project. */
+/** The leaderboard, the contact form and the record of visits. Its code is in the homepage-scores project. */
 export const service = "https://homepage-scores.vercel.app";
 
 export const aboutMe = {
   name: "Jack Yang",
   fullName: "Jiaqi (Jack) Yang",
-  /** Three clauses. A line can break between them. */
-  slogan: ["From IoT sensor to cloud to full-stack app,", "from data to fine-tuned model,", "I build the whole line."],
+  /** Three parts of about the same length. A line can break between them. */
+  slogan: ["I build IoT devices, cloud services,", "data pipelines and full-stack apps.", "I also train and fine-tune AI models."],
   /** The skill set, by the kind of job, strongest first. Only names of skills on the résumé: what was built is on the next screens. */
   skills: [
     { label: "Software", text: "TypeScript, Python, Java, C++, Go, React, Next.js, Node.js" },

@@ -1,0 +1,52 @@
+/* Hidden by the page's own mark, not by React, so the right one stands there from the first moment. */
+.night {
+  position: absolute;
+  z-index: 3;
+  top: 4px;
+  right: calc(clamp(20px, 4vw, 80px) - 12px);
+  display: grid;
+  width: 48px;
+  height: 44px;
+  place-items: center;
+  color: var(--ink);
+}
+
+.night svg {
+  width: 28px;
+  transition: rotate 0.6s cubic-bezier(0.2, 0.9, 0.3, 1);
+  fill: currentColor;
+}
+
+.night:hover svg {
+  rotate: 30deg;
+}
+
+.sun path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.moon,
+:global([data-night]) .sun {
+  display: none;
+}
+
+:global([data-night]) .moon {
+  display: inline;
+}
+
+/* In the sky. */
+@media (min-width: 1024px) {
+  .night {
+    top: 20px;
+    right: 24px;
+    width: 72px;
+    height: 72px;
+    color: #fff;
+  }
+
+  .night svg {
+    width: 52px;
+  }
+}

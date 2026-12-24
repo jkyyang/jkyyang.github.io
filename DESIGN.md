@@ -14,16 +14,22 @@ The one place for this site's rules. Read it before changing how anything looks,
 
 ## Look
 
-| Colour | Value | For |
-|---|---|---|
-| Sky | `#0f5bd0` | Sea, main actions |
-| Land | `#2b7a52` | Land, the papers section |
-| Ink | `#0e1a30` | Text, bars, second actions |
-| White | `#ffffff` | Page, order tags |
+| Colour | Day | Night | For |
+|---|---|---|---|
+| Sky | `#0f5bd0` | `#0b1f4b` | The sky of the landscape and Contact |
+| Land | `#2b7a52` | `#1f5f40` | Land |
+| Ink | `#0e1a30` | `#e4eff8` | Text, bars, second actions |
+| Paper | `#ffffff` | `#0e1a30` | Page, order tags |
+| Blue, green | `#0f5bd0`, `#2b7a52` | `#7db0ff`, `#5fc493` | Lines, headings and links |
+
+- Every colour that changes at night is a variable in `src/app/globals.css`, with both values there. Two files repeat what a variable can't reach: `public/art/track-night.svg` holds the night land and track bed, and `src/lib/terrain.ts` darkens the painted map. The day's other values are greys and pale blues of these.
+- Night is the same place after dark: ink and paper change places, the sky goes dark, small square stars come out over the city, and the windows stay lit. Main buttons keep `#0f5bd0` and `#2b7a52` with white words. Trains, planes and photographs keep their real colours, except the navy Gulfstream, which turns lighter so that it shows. The game's map is painted darker.
+- The sun over the landscape turns night on and the moon turns it off. On a phone it stands above the name. It is the only switch. The page follows the system until the visitor presses it, then keeps their choice. The change spreads in a circle from the sun or moon, and is instant when motion is reduced. See `src/lib/night.ts`.
+- A mark too dark for the night has `data-dark` and turns white, a deep one has `data-deep` and turns lighter, and a sheet of paper has `data-whole` and dims a little.
 
 - Type is Barlow, kept modest: section headings about 32px at 1440 wide, text about 16px. No giant words. Names on the map are small plain white type.
 - Spacing is in steps of 4px. Controls in a row have equal widths, so a word that changes moves nothing. The links on About are as wide as their words, with equal gaps, and the one that changes stands last.
-- `npm run qa` checks the whole site against this file, and a push that fails is not published. `npm run lint` reads the code. `npm run lint:design` opens the built site in Chrome at every size above and checks type, colours, contrast, alignment, gaps, overlaps, cut-off text, tap sizes, and that nothing moves when a button's word changes. A new rule there needs a planted fault in its `--self-test`.
+- `npm run qa` checks the whole site against this file, and a push that fails is not published. `npm run lint` reads the code. `npm run lint:design` opens the built site in Chrome at every size above and checks by day and at night: type, colours, contrast, alignment, gaps, overlaps, cut-off text, tap sizes, and that nothing moves when a button's word changes. A new rule there needs a planted fault in its `--self-test`.
 - Emoji appear once: the greeting beside the name in the résumé.
 - Keep it simple. If something can be left out, leave it out.
 - Projects and Publications share one screen on a computer. On the left stands an index of all items along two vertical lines, blue for projects and green for publications, oldest first, each with a small picture, its year at a station and its title. The chosen one is shown large on the right: picture, title, place, links, keywords. A small train stands at the chosen station. A click, the left and right keys, a push sideways or the bar choose another, and the pictures pass through the frame like the cars of a train, 4px apart. On a phone or tablet the items stand one under the other along the same lines. No boxes, colour bands, counts or grey labels. The skyline stands below everything and touches no text.
@@ -53,6 +59,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 - About is read in three steps. First the name, the slogan at half its size, and what Jack is seeking as a blue station sign that leads to Contact. Then the skills, small and grey with ink labels. Last, at the foot of the screen, two lines that share their columns: the place and the games, then the links. The free height goes above the name and above the foot.
 - The sign is the only solid shape and the only coloured sign beside the landscape. The slogan is all ink, always smaller than the sign.
 - The skills on About are plain text without logos. Off duty shows the two games as their logos, 32px high, or 28px in a short window. In projects and papers a tool or venue shows its logo before the name, from `src/components/names.tsx`.
+- Every opening of the page is reported to the owner's service, `src/components/visit.tsx`. The footer says what is recorded and for how long. When one changes, change the other. There is no dialog.
 - If a script fails to load, the page loads itself again once the files are there.
 - The six ways to find Jack (Email, LinkedIn, GitHub, Google Scholar, Steam, Discord) stand at the foot of About as plain ink words of one size, each with its logo and no tile behind it. From 1200px wide they are one line, and the second starts under the skills. Contact does not repeat them.
 - On a wide window every screen fits the window. The lint measures it.
@@ -61,7 +68,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 - A paper shows its authors' own keywords, then the method, the result if there is one, and the venue.
 - The ways to reach Jack stand opposite the heading, each the same two lines: where, and the name there. After sending, the thanks stand in the middle of the sky.
 - A plane that leaves runs level, then pulls up, with its nose along the path. On About its nose waits at 0.618 of the sky.
-- Contact opens with a sentence in Jack's own voice and says what to write about.
+- Contact opens with "Write to me" and says what to write about.
 - Behind the trains, skylines of the places in the résumé drift by: Toronto, Mississauga, Chengdu, Singapore, Vancouver, Hamilton. Three flat blues and a few pale details, drawn by `scripts/draw_skylines.py`. The train stays the brightest thing. Under Projects and Publications the same skyline stands faded on white. On a phone or tablet it is 280px high, with clear air over the train and under the cards.
 - The form on Contact is light: clear fields with a white line under each, never white boxes, and it lines up with the fleet: the first field with the four tiles, the button with the last vehicles.
 - Contact has the form on the left and an index of the fleet on the right: four tiles for the places (Canada, US, Asia, Freight), and under them the vehicles of the chosen place only, two columns of large pictures with names. Never the whole fleet at once, and nothing half in view. The visitor picks the one that takes the message. It waits on the line at the bottom and leaves when the message is sent, and a thank-you takes the place of the form. Private jets carry their real model names. The chosen one has a white line around its own shape, never a filled box.
@@ -82,7 +89,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 - Some orders are too urgent for any train. The rest are timed for one train, so slower ones come late. Late orders pay half.
 - Trains follow the real rail network, from city to city. Planes fly the great circle, from airport to airport.
 - Routes are stepped pixels that keep the real bends: sleepers for a railway, a solid white great circle for a flight. The part travelled is bright and the rest faint.
-- The land is painted once per window size from `public/rail/terrain.webp`.
+- The land is painted once per window size, and again when night or day falls, from `public/rail/terrain.webp`.
 - The chosen vehicle is shown large above the list. Trains on the map have a front and two cars, one on a phone.
 - A city is a round dot with its name. An airport is a square with a plane and its IATA code. Airports show only while a flight uses them.
 - New game shows the result, the leaderboard and a place to add a name. A score is sent only when the visitor presses the button, beside the words "Your name and city will appear on the leaderboard". No IP address is stored.
@@ -99,6 +106,6 @@ The one place for this site's rules. Read it before changing how anything looks,
 
 - The game shows pixel sprites built from these drawings by `scripts/build_pixel_vehicles.mjs`, 2 CSS pixels to one of art.
 - A train ends on a whole car, with clear space at both ends of its picture, because all of it can roll by.
-- All drawings come from scripts in `scripts/`. Change the script, not the SVG.
+- All drawings come from scripts in `scripts/`. Change the script, not the SVG. Only the track strips and the stars, a few squares each, are written by hand.
 - Railway and airline vehicles carry their real names and emblems. Private jets, orders and stamps carry none. Transparent background, no `<text>`, ids that start with the file name.
 - A new vehicle needs a drawing, `speed` and `perKm`.

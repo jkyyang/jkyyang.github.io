@@ -98,7 +98,7 @@ function Line({ plane, trip, frame, service }: { plane: boolean; trip: Trip; fra
 /** The vehicle in pixels, drawn facing right. A train's front comes first, then its cars. */
 function Pieces({ vehicle, cars }: { vehicle: Vehicle; cars: number }) {
   const sprite = (part: number) => `/art/sprites/${vehicle.id}-${part}.png`;
-  if (vehicle.kind === "plane") return <image href={sprite(0)} x="-32" y="-10" width="64" height="19" />;
+  if (vehicle.kind === "plane") return <image data-vehicle={vehicle.id} href={sprite(0)} x="-32" y="-10" width="64" height="19" />;
   // Freight cars differ, and a streetcar has two ends. Coaches are all alike.
   const mixed = vehicle.role === "freight" || vehicle.id === "ttc";
   return [0, 1, mixed ? 2 : 1].slice(0, cars).map((part, i) => {

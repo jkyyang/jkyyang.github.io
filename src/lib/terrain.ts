@@ -25,6 +25,9 @@ const COLOURS = {
 } as const;
 type Colour = keyof typeof COLOURS;
 
+/** How much of its red, green and blue a colour keeps at night. */
+const NIGHT = [0.42, 0.52, 0.6];
+
 /** Drawings, one letter a pixel. */
 const LETTERS: Record<string, Colour> = { p: "pine", l: "pineLight", t: "trunk", r: "rock", d: "rockDark", s: "snow" };
 const PINE = [".l.", "llp", "lpp", ".t."];
@@ -61,7 +64,7 @@ function patches(x: number, y: number, size: number, salt: number) {
 }
 
 /** Paints land, water, woods, mountains and railways once, one canvas pixel for each CELL of the screen. */
-export function paintTerrain(canvas: HTMLCanvasElement, picture: HTMLImageElement, frame: Frame, network: Network | null) {
+export function paintTerrain(canvas: HTMLCanvasElement, picture: HTMLImageElement, frame: Frame, network: Network | null, night = false) {
   const cols = Math.ceil(frame.width / CELL);
   const rows = Math.ceil(frame.height / CELL);
   [canvas.width, canvas.height] = [cols, rows];
@@ -75,8 +78,8 @@ export function paintTerrain(canvas: HTMLCanvasElement, picture: HTMLImageElemen
   const out = new Uint32Array(data.data.buffer);
   const ink = Object.fromEntries(
     Object.entries(COLOURS).map(([name, hex]) => {
-      const n = parseInt(hex.slice(1), 16);
-      return [name, (0xff000000 | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0];
+      const [r, g, b] = [1, 3, 5].map((at, i) => Math.round(parseInt(hex.slice(at, at + 2), 16) * (night ? NIGHT[i] : 1)));
+      return [name, (0xff000000 | (b << 16) | (g << 8) | r) >>> 0];
     }),
   ) as Record<Colour, number>;
 

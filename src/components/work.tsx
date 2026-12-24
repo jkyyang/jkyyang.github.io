@@ -133,7 +133,7 @@ function Entry({ item: { when, title, short, image, place, facts, links }, n, ch
     <li className={styles.entry} data-chosen={chosen || undefined} style={{ "--n": n } as CSSProperties}>
       <button type="button" className={styles.stop} aria-pressed={chosen} onClick={() => choose(n)}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={image.src} alt="" loading="lazy" draggable={false} style={{ objectPosition: image.keep }} />
+        <img src={image.src} alt="" loading="lazy" draggable={false} data-whole={image.whole} style={{ objectPosition: image.keep }} />
         <span className={styles.name}>
           <span className={styles.when}>{when}</span>
           {short}
@@ -150,7 +150,7 @@ function Entry({ item: { when, title, short, image, place, facts, links }, n, ch
           <p className={styles.place}>
             {place.label && <span>{place.label} </span>}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {place.logo ? <img src={`/crests/${place.logo}`} alt={place.text} /> : <Names text={place.text} />}
+            {place.logo ? <img src={`/crests/${place.logo}`} alt={place.text} data-dark /> : <Names text={place.text} />}
           </p>
         )}
         <dl>

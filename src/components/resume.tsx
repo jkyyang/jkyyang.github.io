@@ -3,7 +3,9 @@ import { Contact } from "@/components/contact";
 import { Discord } from "@/components/discord";
 import { Scene } from "@/components/scene";
 import { Line } from "@/components/line";
+import { Night } from "@/components/night";
 import { Timeline } from "@/components/timeline";
+import { Visit } from "@/components/visit";
 import { Work } from "@/components/work";
 import { aboutMe } from "@/data/aboutme";
 import { education } from "@/data/education";
@@ -12,7 +14,8 @@ import styles from "./resume.module.css";
 
 export function Resume() {
   return (
-    <div className={`${styles.resume} bg-white`}>
+    <div className={`${styles.resume} bg-paper`}>
+      <Visit />
       <Line />
 
       <main>
@@ -71,7 +74,7 @@ export function Resume() {
               <li key={link.url}>
                 <a href={link.url}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/art/links/${link.icon}.svg`} alt="" />
+                  <img src={`/art/links/${link.icon}.svg`} alt="" data-dark />
                   {link.label}
                 </a>
               </li>
@@ -83,6 +86,7 @@ export function Resume() {
           </div>
           </div>
           <Scene />
+          <Night />
         </section>
 
         <Timeline experience={experience} education={education} today={new Date().toISOString().slice(0, 10)} />
@@ -94,8 +98,8 @@ export function Resume() {
       <footer id="contact" data-screen className={`${styles.section} isolate flex flex-col bg-sky text-white`}>
         <Contact />
         <p className="page bg-land pb-3 pt-1 text-[15px]">
-          © {new Date().getFullYear()} {aboutMe.fullName}. Map drawn from Natural Earth and the North American Rail Network, US Bureau
-          of Transportation Statistics.
+          © {new Date().getFullYear()} {aboutMe.fullName}. Map: Natural Earth, US BTS. Visits are recorded: place, browser, languages, time, duration, source, and for 30 days IP address
+          and fingerprint.
         </p>
       </footer>
     </div>

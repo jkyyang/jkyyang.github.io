@@ -58,6 +58,7 @@ export function Panel(props: {
             {shown && (
               <div
                 className={shown.kind}
+                data-vehicle={shown.id}
                 style={{ "--row": `${-90 * vehicles.indexOf(shown)}px`, "--small": `url(/art/sprites/${shown.id}-0.png)` } as CSSProperties}
               />
             )}
@@ -94,5 +95,5 @@ export function Panel(props: {
 
 /** A vehicle from the side. A train shows its front end. */
 export function Side({ vehicle }: { vehicle: Vehicle }) {
-  return <span className="side" style={{ backgroundPositionY: -32 * vehicles.indexOf(vehicle) }} />;
+  return <span className="side" data-vehicle={vehicle.id} style={{ backgroundPositionY: -32 * vehicles.indexOf(vehicle) }} />;
 }
