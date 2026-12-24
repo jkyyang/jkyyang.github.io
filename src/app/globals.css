@@ -111,7 +111,8 @@ html {
 }
 
 /* The skylines rest under the game. */
-.playing [data-moving] > div {
+.playing [data-moving][data-moving],
+.playing [data-moving][data-moving] > div {
   animation-play-state: paused;
 }
 

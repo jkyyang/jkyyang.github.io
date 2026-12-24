@@ -101,6 +101,20 @@ export function inspect(palette) {
       // The timeline runs down the page until the window is wide enough for it.
       if (screen.id === "experience" && innerWidth < 1100) continue;
       if (height > room + 8) found.add(`too tall: ${screen.id || "work"} needs ${Math.round(height)}px and has ${Math.round(room)}px`);
+      // Words, pictures and controls reach the foot of the screen, and scenery alone fills no band under them. Nor is any band left to plain air.
+      const { top, bottom } = screen.getBoundingClientRect();
+      const inside = (list) => list.filter(({ el }) => screen.contains(el)).map(({ el, rect }) => rect || el.getBoundingClientRect());
+      const content = inside([...words, ...all.filter((el) => el.matches("img, button, input, textarea") && !el.closest("[aria-hidden=true]")).map((el) => ({ el }))]);
+      const drawn = inside([...all.filter((el) => !el.childElementCount || (el.matches("[aria-hidden=true]") && el.querySelector("img"))), ...document.querySelectorAll("svg")].map((el) => ({ el })));
+      const under = bottom - Math.max(...content.map((rect) => rect.bottom));
+      let air = 0;
+      let at = top;
+      for (const rect of [...content, ...drawn].sort((a, b) => a.top - b.top)) {
+        air = Math.max(air, Math.min(rect.top, bottom) - at);
+        at = Math.max(at, rect.bottom);
+      }
+      const band = Math.max(under, air, bottom - at);
+      if (band > height / 10) found.add(`dead band: ${screen.id || "work"} has ${Math.round(band)}px ${band > under ? "of plain air" : "under its content"}, at most a tenth of ${Math.round(height)}px`);
     }
 
   const controls = all.filter((el) => el.matches("a[href], button, input, textarea") && !el.closest(".map"));
@@ -282,7 +296,7 @@ export async function turns() {
   return found;
 }
 
-/** Every city in the drifting row has its picture for this time of day. */
+/** Every city in the drifting row has its picture for this time of day, and the row fills its box from the first moment of its round to the last. */
 export async function skylines() {
   const night = document.documentElement.hasAttribute("data-night");
   const files = new Set([...document.querySelectorAll('[style*="--day"]')].map((el) => getComputedStyle(el).backgroundImage.match(/url\("(.*)"\)/)?.[1]));
@@ -298,6 +312,33 @@ export async function skylines() {
       );
     }),
   );
+  // The check holds the page at rest. For this the cities have to drift.
+  const rest = [...document.styleSheets].find((sheet) => sheet.ownerNode.textContent.startsWith("*{animation:none"));
+  if (rest) rest.disabled = true;
+  let drifting = 0;
+  for (const row of new Set([...document.querySelectorAll('[style*="--day"]')].map((el) => el.parentElement))) {
+    // What cuts the row off is not always its parent: that one may sway with it.
+    let frame = row.parentElement;
+    while (getComputedStyle(frame).overflowX === "visible") frame = frame.parentElement;
+    const box = frame.getBoundingClientRect();
+    if (!box.width) continue;
+    const covers = () => row.firstElementChild.getBoundingClientRect().left <= box.left + 1 && row.lastElementChild.getBoundingClientRect().right >= box.right - 1;
+    const moves = [row, row.parentElement].flatMap((el) => el.getAnimations());
+    if (moves.length) drifting++;
+    const before = moves.map((move) => move.currentTime);
+    if (!covers()) found.push("skyline row: the cities leave a part of their box empty");
+    // The first moment of a round, and its last. For a way back and forth these are its two ends.
+    for (const rounds of [1, 2]) {
+      for (const move of moves) {
+        const { delay, duration } = move.effect.getTiming();
+        move.currentTime = delay + duration * rounds - (rounds - 1) * 50;
+      }
+      if (moves.length && !covers()) found.push(`skyline row: the cities leave a part of their box empty at the ${rounds === 1 ? "start" : "end"} of their round`);
+    }
+    moves.forEach((move, i) => (move.currentTime = before[i]));
+  }
+  if (rest) rest.disabled = false;
+  if (!drifting) found.push("skyline row: no row of cities moves");
   return found.filter(Boolean);
 }
 

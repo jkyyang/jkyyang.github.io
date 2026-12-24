@@ -5,7 +5,7 @@ import type { Item } from "@/data/item";
 import { projects } from "@/data/portfolio";
 import { publications } from "@/data/publication";
 import { still } from "@/lib/motion";
-import { Cities } from "./cities";
+import { Cities, placeOf } from "./cities";
 import { Names } from "./names";
 import styles from "./work.module.css";
 
@@ -103,8 +103,10 @@ export function Work() {
   }, []);
 
   return (
-    <div ref={root} data-screen data-work={groupOf(chosen).id} className={styles.work} style={{ "--chosen": chosen, "--total": total } as CSSProperties}>
-      <Cities />
+    <div ref={root} data-screen data-work={groupOf(chosen).id} className={styles.work} style={{ "--chosen": chosen, "--total": total, "--city-at": placeOf(chosen) } as CSSProperties}>
+      <div className={styles.city}>
+        <Cities />
+      </div>
       {groups.map(({ id, title, items, first }) => (
         <section key={id} id={id} className={styles.group} style={{ "--first": first, "--count": items.length } as CSSProperties}>
           <h2>{title}</h2>

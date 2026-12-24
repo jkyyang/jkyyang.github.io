@@ -8,6 +8,11 @@ import styles from "./cities.module.css";
 const cities = ["toronto", "mississauga", "hamilton", "chicago", "vancouver", "hongkong", "shanghai", "chongqing", "chengdu", "lanzhou"];
 /** The first seven stand again at the end, as many as fill a wide and low window, so the row can start over unseen. */
 const row = [...cities, ...cities.slice(0, 7)];
+/** Where the n-th city stands in the row with a neighbour at both sides. The first ones follow each other, so that going on by one city is a short way. */
+export const placeOf = (n: number) => {
+  const city = n % cities.length;
+  return city + cities.length + 1 < row.length ? city + cities.length : city;
+};
 const picture = (city: string, night: boolean) => `/art/skylines/${city}${night ? "-night" : ""}.svg`;
 
 type Pictures = { pictures: HTMLImageElement[]; here: boolean; all: Promise<unknown> };
