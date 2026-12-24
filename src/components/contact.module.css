@@ -301,10 +301,10 @@
   width: min(80%, 400px);
 }
 
-/* On a phone the skyline rises well over the train. */
+/* On a phone the skyline rises well over the train, and its tallest tower stays clear of the button above. */
 @media (max-width: 1023.98px) {
   .line {
-    --city: 280px;
+    --city: 248px;
 
     height: 232px;
   }

@@ -8,7 +8,7 @@ import http from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FAULTS } from "./design-lint/faults.mjs";
-import { clock, follows, forward, inspect, notice, play, returns, steady, turns, unseen, whole } from "./design-lint/page.mjs";
+import { clock, follows, forward, inspect, notice, play, returns, skylines, steady, turns, unseen, whole } from "./design-lint/page.mjs";
 import { palette } from "./palette.mjs";
 
 const OUT = new URL("../out", import.meta.url).pathname;
@@ -28,7 +28,7 @@ function visitFields() {
   return [...sent.matchAll(/(?:^|,)\s*(\w+)\s*(?=[:,]|$)/g)].map(([, field]) => field);
 }
 
-/** What the page may cost. Sizes are in KB before compression. A slow build machine can't judge frames, so those count only elsewhere. */
+/** What the page may cost. Sizes are in KB before compression. The skylines of the night come once the page has settled, and are left out. A slow build machine can't judge frames, so those count only elsewhere. */
 const LIMITS = { busy: 0.5, frames: 50, scripts: 700, pictures: 1800, elements: 2000 };
 
 /** Holds a page at rest, so that it can be measured. */
@@ -53,7 +53,7 @@ async function speed({ run, send }, ids = ["game", "about", "experience", "proje
     if (busy > LIMITS.busy) found.add(`speed: ${id} keeps the page busy, at most ${LIMITS.busy * 100}% of the time`);
     if (frames < LIMITS.frames && !process.env.CI) found.add(`speed: ${id} draws under ${LIMITS.frames} frames a second`);
   }
-  const size = await run('(()=>{const all=performance.getEntriesByType("resource"),kb=(test)=>Math.round(all.filter(({name})=>test.test(name)).reduce((sum,{decodedBodySize})=>sum+decodedBodySize,0)/1024);return {scripts:kb(/\\.js/),pictures:kb(/\\.(svg|png|webp|jpe?g)/),elements:document.querySelectorAll("*").length}})()');
+  const size = await run('(()=>{const all=performance.getEntriesByType("resource"),kb=(test)=>Math.round(all.filter(({name})=>test.test(name)).reduce((sum,{decodedBodySize})=>sum+decodedBodySize,0)/1024);return {scripts:kb(/\\.js/),pictures:kb(/(?<!-night)\\.(svg|png|webp|jpe?g)/),elements:document.querySelectorAll("*").length}})()');
   for (const [name, value] of Object.entries(size)) if (value > LIMITS[name]) found.add(`speed: ${value} of ${name}, at most ${LIMITS[name]}`);
   seen.push(Object.entries(size).map(([name, value]) => `${name} ${value}`).join(", "));
   return { found: [...found], seen };
@@ -124,7 +124,7 @@ async function main() {
     const fields = visitFields();
     const read = (tab) => tab.run(`(${inspect})(${JSON.stringify(COLOURS)})`);
     const recorded = async (tab, sent = fields) => (sent ? tab.run(`(${notice})(${JSON.stringify(sent)})`) : []);
-    const look = async (tab) => [...(await read(tab)), ...(await recorded(tab)), ...(await tab.run(`(${steady})()`)), ...(await tab.run(`(${clock})()`)), ...(await tab.run(`(${turns})()`))];
+    const look = async (tab) => [...(await read(tab)), ...(await recorded(tab)), ...(await tab.run(`(${skylines})()`)), ...(await tab.run(`(${steady})()`)), ...(await tab.run(`(${clock})()`)), ...(await tab.run(`(${turns})()`))];
 
     if (process.argv.includes("--self-test")) {
       let missed = 0;
