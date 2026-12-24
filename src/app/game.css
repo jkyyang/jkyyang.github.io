@@ -444,11 +444,22 @@
   padding-left: calc(3 * var(--u));
 }
 
+/* As wide as any two figures, so that nothing moves while they fall. */
+.hours {
+  min-width: calc(17 * var(--u));
+  text-align: right;
+}
+
+.large .hours {
+  min-width: calc(31 * var(--u));
+}
+
 .order .bad {
   color: var(--bad);
 }
 
-.order[aria-pressed="true"] .bad {
+.order[aria-pressed="true"] .bad,
+.note .bad {
   color: var(--tag-late);
 }
 

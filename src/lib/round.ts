@@ -1,6 +1,6 @@
 import type { Vehicle } from "../data/vehicles.ts";
 import {
-  BALANCE, earned, isLate, MAX_RUNNING, MAX_WAITING, nextOrder, planTrip, replace, ROUND, TOP_SCORE,
+  BALANCE, hoursLeft, isLate, MAX_RUNNING, MAX_WAITING, nextOrder, planTrip, replace, ROUND, TOP_SCORE,
   type Cargo, type Offer, type Order, type Service,
 } from "./game.ts";
 import type { Network } from "./rail.ts";
@@ -144,7 +144,11 @@ export class Round {
     const offer = this.pointed.length ? this.bays[this.pointed.at(-1)!.bay].offer : null;
     if (offer && this.chosen?.offers.includes(offer)) return offer;
     const open = this.chosen?.offers.filter((offer) => !this.obstacle(offer)) ?? [];
-    return open.find((offer) => !isLate(this.chosen!, offer)) ?? open[0] ?? null; // From cheap to dear: `offersFor`.
+    return open.find((offer) => !isLate(this.chosen!, offer, this.clock)) ?? open[0] ?? null; // From cheap to dear: `offersFor`.
+  }
+  /** The hours an order still has, and whether none of its vehicles can make them any more. */
+  timeOf(order: Order) {
+    return { hours: hoursLeft(order, this.clock), lost: order.offers.every((offer) => isLate(order, offer, this.clock)) };
   }
   /** The order the map shows. */
   get target() {
@@ -234,7 +238,8 @@ export class Round {
       return false;
     }
     this.balance -= cost;
-    this.out = [...this.out, { ...offer, order, began: this.clock }];
+    const late = isLate(order, offer, this.clock);
+    this.out = [...this.out, { ...offer, order, began: this.clock, late, pay: late ? order.pay / 2 : order.pay }];
     this.waiting = this.waiting.filter((o) => o !== order);
     if (!this.waiting.length) this.nextAt = Math.min(this.nextAt, this.clock + FIRST);
     this.news = `${vehicle.name} left ${order.from} for ${order.to}.`;
@@ -243,7 +248,7 @@ export class Round {
     // It was offered to another order. One of its kind takes its place there.
     for (const other of this.waiting) {
       const i = other.offers.findIndex((o) => o.vehicle === vehicle);
-      if (i >= 0) other.offers = replace(this.network!, other, i, this.busy(other), this.left, this.balance);
+      if (i >= 0) other.offers = replace(this.network!, other, i, this.busy(other), this.clock, this.balance);
     }
     if (!this.chosen || this.chosen === order) this.chosen = this.waiting[0] ?? null; // The one that has waited longest.
     this.fill(REFILL);
@@ -254,17 +259,18 @@ export class Round {
   /** Runs the round on. What arrives in the last moment still counts. */
   advance(hours: number) {
     if (this.phase !== "play" || !this.network) return;
-    const before = this.left;
+    const [before, hour] = [this.left, Math.floor(this.clock)];
     this.clock = Math.min(ROUND, this.clock + hours);
     const { left } = this;
-    let news = false;
+    // The orders' hours fall together, once an hour.
+    let news = this.waiting.length > 0 && Math.floor(this.clock) !== hour;
     for (const service of this.out) {
       if (this.clock - service.began < service.hours) continue;
       this.arrive(service);
       news = true;
     }
     if (this.waiting.length < MAX_WAITING && this.clock >= this.nextAt && left > LAST) {
-      const order = nextOrder(this.network, ++this.orders, this.waiting, this.room, this.busy(), left, this.balance);
+      const order = nextOrder(this.network, ++this.orders, this.waiting, this.room, this.busy(), this.clock, this.balance);
       this.waiting = [...this.waiting, order];
       this.nextAt = this.clock + (this.orders < 3 ? FIRST : LATER);
       // A new order never changes the choice.
@@ -292,13 +298,12 @@ export class Round {
   }
 
   private arrive(service: Service) {
-    const { order, vehicle, cost } = service;
-    const pay = earned(order, service);
+    const { order, vehicle, cost, pay, late } = service;
     this.balance = Math.min(TOP_SCORE, this.balance + pay);
     this.goods.push(order.name);
     this.out = this.out.filter((s) => s !== service);
     if (!this.best || pay - cost > this.best.profit) this.best = { vehicle, profit: pay - cost };
-    this.news = `${order.name} arrived in ${order.to}${isLate(order, service) ? " late" : ""}: ${money(pay)}.`;
+    this.news = `${order.name} arrived in ${order.to}${late ? " late" : ""}: ${money(pay)}.`;
     this.paid = [...this.paid.filter(({ at }) => this.clock - at < 2), { id: order.id, city: order.to, pay, at: this.clock }];
   }
 }
