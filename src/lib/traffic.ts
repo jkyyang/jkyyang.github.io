@@ -1,7 +1,7 @@
 /** Seconds a vehicle takes to come in. */
 const ARRIVAL = 2.2;
-/** A plane that leaves climbs at this slope, reached after so many pixels. */
-const CLIMB = { slope: 0.24, bend: 480 };
+/** A plane that leaves climbs at this slope at most, and pulls up by so much with every pixel. */
+const CLIMB = { slope: 0.24, bend: 0.0005 };
 
 interface Orders {
   first: string;
@@ -10,6 +10,10 @@ interface Orders {
   flies: (id: string) => boolean;
   /** Seconds it waits before it leaves by itself. */
   wait: number;
+  /** The slope a plane rests at. Without one it hangs level and bobs a little. */
+  slope?: number;
+  /** The first one stands in its place already: the page's own styles bring it in, before any script runs. */
+  there?: boolean;
 }
 
 export const art = (id: string) => `/art/vehicles/${id}.svg`;
@@ -18,13 +22,13 @@ export const art = (id: string) => `/art/vehicles/${id}.svg`;
  * One place for a vehicle: it comes in from the left, waits, leaves to the right, and the next one follows.
  * It can be tugged and springs back. A click or a push to the right sends it off.
  */
-export function drive(img: HTMLImageElement, { first, next, flies, wait }: Orders) {
+export function drive(img: HTMLImageElement, { first, next, flies, wait, slope = 0, there = false }: Orders) {
   const place = img.parentElement!;
   let id = first;
   let called: string | null | undefined;
   /** The one called is still to come, and leaves as soon as it is in. */
   let passing = false;
-  let state: "coming" | "waiting" | "leaving" | "away" = "coming";
+  let state: "coming" | "waiting" | "leaving" | "away" = there ? "waiting" : "coming";
   let loading = false;
   let hurry = false;
   let width = 0;
@@ -44,12 +48,13 @@ export function drive(img: HTMLImageElement, { first, next, flies, wait }: Order
 
   function draw() {
     const up = flies(id);
-    const out = Math.max(0, x);
-    // It runs level, then pulls up. The nose always points along the path.
-    const bend = Math.min(out, CLIMB.bend);
-    const climb = (CLIMB.slope * bend * bend) / (2 * CLIMB.bend) + CLIMB.slope * (out - bend);
-    const y = up ? Math.sin(clock * 1.1) * 6 * (1 - bend / CLIMB.bend) - climb : 0;
-    const tilt = up ? (-Math.atan((CLIMB.slope * bend) / CLIMB.bend) * 180) / Math.PI : 0;
+    // It runs level, then pulls up, along one curve with its place on it. The nose always points along the path.
+    const turned = Math.min(CLIMB.slope - slope, Math.max(-slope, x * CLIMB.bend));
+    const bent = turned / CLIMB.bend;
+    const climb = bent * (slope + turned / 2) + (x - bent) * (slope + turned);
+    const bob = slope ? 0 : Math.sin(clock * 1.1) * 6 * (1 - Math.max(0, turned) / CLIMB.slope);
+    const y = up ? bob - climb : 0;
+    const tilt = up ? (-Math.atan(slope + turned) * 180) / Math.PI : 0;
     img.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${tilt.toFixed(2)}deg)`;
   }
 
@@ -153,10 +158,16 @@ export function drive(img: HTMLImageElement, { first, next, flies, wait }: Order
   addEventListener("pointercancel", onUp);
   addEventListener("resize", measure);
   measure();
-  x = from;
+  x = there ? 0 : from;
   draw();
   return {
     step,
+    /** Sends off the one that waits. The next one follows. False if none waits or somebody holds it. */
+    go() {
+      if (state !== "waiting" || held) return false;
+      leave();
+      return true;
+    },
     /** Clears the place quickly and brings this one in. */
     to(vehicle: string) {
       passing = false;

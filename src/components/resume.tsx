@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { Contact } from "@/components/contact";
-import { Discord } from "@/components/discord";
+import { Fields } from "@/components/fields";
 import { Scene } from "@/components/scene";
 import { Line } from "@/components/line";
 import { Night } from "@/components/night";
@@ -20,14 +20,26 @@ export function Resume() {
 
       <main>
         <section id="about" data-screen className={`${styles.section} ${styles.about}`}>
-          <div className="page flex flex-col justify-center py-12">
-            <h1 className="text-[clamp(2.25rem,3.4vw,4rem)] font-semibold leading-none">
+          <div className={`page ${styles.words}`}>
+            <h1 data-word>
               {aboutMe.name}
               <span className={styles.hello} aria-hidden="true">
                 <span>👋</span>😄✌️
               </span>
             </h1>
-            <p className={styles.slogan}>
+            <a href="#contact" className={styles.sign}>
+              <span data-word="92">
+                <strong>{aboutMe.seeking.what}</strong>
+                <br />
+                {aboutMe.seeking.detail}
+              </span>
+              <i>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 12H20M13 5L20 12L13 19" />
+                </svg>
+              </i>
+            </a>
+            <p className={styles.slogan} data-word>
               {aboutMe.slogan.map((clause, i) => (
                 <Fragment key={i}>
                   {i > 0 && " "}
@@ -35,54 +47,20 @@ export function Resume() {
                 </Fragment>
               ))}
             </p>
-            <a href="#contact" className={styles.sign}>
-              <span>
-                <strong>{aboutMe.seeking.what}</strong>
-                <br />
-                {aboutMe.seeking.detail}
-              </span>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M3 12H20M13 5L20 12L13 19" />
-              </svg>
-            </a>
-            <dl className={styles.facts}>
-              {aboutMe.skills.map(({ label, text }) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{text}</dd>
-                </div>
-              ))}
-            </dl>
+            <Fields />
             <div className={styles.foot}>
-              <dl className={styles.facts}>
-                <div>
-                  <dt>Based in</dt>
-                  <dd>{aboutMe.place}</dd>
-                </div>
-                <div className={styles.games}>
-                  <dt>Off duty</dt>
-                  {aboutMe.offDuty.map(({ name, logo }) => (
-                    <dd key={name}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={logo} alt={name} />
-                    </dd>
-                  ))}
-                </div>
-              </dl>
               <ul className={styles.links}>
                 {aboutMe.links.map((link) => (
                   <li key={link.url}>
-                    <a href={link.url}>
+                    <a href={link.url} data-word>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={`/art/links/${link.icon}.svg`} alt="" data-dark />
                       {link.label}
                     </a>
                   </li>
                 ))}
-                <li>
-                  <Discord name={aboutMe.discord} />
-                </li>
               </ul>
+              <p>{aboutMe.place}</p>
             </div>
           </div>
           <Scene />

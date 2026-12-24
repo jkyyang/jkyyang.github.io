@@ -1,41 +1,60 @@
-/* One landscape behind the whole section: pale under the text, in full colour to the right of --edge. */
+/* Two layers. The sky lies to the right of --edge, and one train runs along the whole foot of the page, under the words and the sky. */
+.scene,
+.rail {
+  --land-height: 28px;
+  --train-height: clamp(64px, 12svh, 116px);
+}
+
 .scene {
+  /* As high as the owner likes it, and at full strength: its drawings are quieter than the train by themselves. */
   --city: clamp(240px, 48svh, 432px);
-  --edge-home: 58.333%;
 
   position: absolute;
   inset: 0;
   z-index: 1;
   overflow: hidden;
-  border-bottom: 28px solid var(--land);
-  background: var(--sky);
-  clip-path: inset(0 0 0 var(--edge, 58.333%));
+  pointer-events: none;
 }
 
-/* The track the trains run on, over a strip of land. */
-.scene::after {
+/* The sky moves with its edge, and what is in it moves back by as much, so it stands still and is only uncovered. */
+.sky,
+.view {
   position: absolute;
-  inset: auto 0 0;
-  z-index: -1;
-  height: 12px;
-  background: var(--track);
-  content: "";
+  inset: 0;
 }
 
-/* Stars, only over the city. */
-:global([data-night]) .scene {
-  background: var(--sky) url("/art/stars.svg");
+.sky {
+  overflow: hidden;
+  background: var(--sky);
+  pointer-events: auto;
 }
 
-/* Under the text only the track and the land go on. The city begins at the line. */
-.scene.pale {
-  z-index: -1;
-  background: none;
-  clip-path: none;
-  opacity: var(--faint);
+.view {
+  isolation: isolate;
 }
 
-.scene > img {
+@media (min-width: 1024px) {
+  .sky {
+    translate: var(--edge) 0;
+  }
+
+  .view {
+    translate: calc(var(--edge) * -1) 0;
+  }
+}
+
+/* The city stands on the land, which .rail draws. */
+.view > :first-child {
+  bottom: var(--land-height);
+}
+
+/* A few stars, only over the city. */
+:global([data-night]) .view {
+  background: url("/art/stars.svg") right top / 900px;
+}
+
+.view > img,
+.rail > img {
   position: absolute;
   cursor: grab;
   touch-action: pan-y;
@@ -44,66 +63,124 @@
   will-change: transform;
 }
 
-.scene > img[data-held] {
+.view > img[data-held],
+.rail > img[data-held] {
   cursor: grabbing;
 }
 
+/*
+ * Climbing away from the end of the sign, over the train. Its middle is in the middle of the sky's width, and at the golden section of the
+ * height that the city leaves free. It keeps to the middle when the edge is pulled, and is smaller where the sky is narrow.
+ */
 .plane {
-  top: 14%;
-  /* The nose is at 0.618 of the sky, with the open air ahead of it. */
-  right: calc((100% - var(--edge-home)) * 0.382);
-  width: 24%;
+  --size: min(28vw, 45svh);
+
+  top: calc((100% - var(--land-height) - var(--city)) * 0.382);
+  left: 75%;
+  width: var(--size);
+  margin: calc(var(--size) * -0.13) 0 0 calc(var(--size) * -0.5);
+  transform: rotate(-9.09deg);
+  translate: calc((var(--edge) - 50cqw) / 2) 0;
+  scale: calc(1 - var(--more) * 0.3 + var(--less) * 0.15);
 }
 
-.train {
-  right: 3.5%;
-  bottom: 0;
-  width: auto;
-  max-width: none;
-  height: 88px;
+/* On a low window the sun is near, so the plane is at the other golden section. */
+@media (min-width: 1024px) and (max-height: 779.98px) {
+  .plane {
+    top: calc((100% - var(--land-height) - var(--city)) * 0.618);
+  }
 }
 
-/* The line between the two, a track with a station to pull it by. */
-.edge {
+/* The track with its train, over a strip of land. */
+.rail {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: var(--edge, 58.333%);
+  inset: auto 0 0;
   z-index: 2;
-  display: grid;
-  width: 48px;
-  margin-left: -24px;
-  cursor: ew-resize;
-  place-items: center;
-  touch-action: none;
+  height: calc(var(--land-height) + var(--train-height));
+  overflow: hidden;
+  border-bottom: var(--land-height) solid var(--land);
+  pointer-events: none;
 }
 
-.edge::before {
+.rail::after {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 22px;
-  width: 4px;
-  background: var(--ink);
+  inset: auto 0 0;
+  z-index: -1;
+  height: 12px;
+  background: var(--track);
   content: "";
 }
 
+.train {
+  right: clamp(20px, 4vw, 80px);
+  bottom: 0;
+  width: auto;
+  max-width: none;
+  height: var(--train-height);
+  pointer-events: auto;
+}
+
+/* The knob on the sky's edge, pulled both ways. Nothing else of the edge takes the mouse, so the sign works to its very end. */
+.edge {
+  position: absolute;
+  top: calc(56% - 8px);
+  left: -30px;
+  z-index: 3;
+  width: 60px;
+  height: 60px;
+  padding: 8px;
+  border-radius: 50%;
+  cursor: ew-resize;
+  outline: none;
+  touch-action: none;
+  translate: var(--edge) 0;
+}
+
 .edge svg {
-  position: relative;
-  width: 48px;
+  width: 44px;
+  border-radius: 50%;
   fill: var(--paper);
   stroke: var(--ink);
-  stroke-width: 4;
+  stroke-width: 3.5;
+  pointer-events: none;
   transition: scale 0.25s cubic-bezier(0.3, 1.9, 0.5, 1);
 }
 
 .edge path {
   fill: none;
+  transition:
+    translate 0.2s,
+    opacity 0.2s;
 }
 
 .edge:hover svg,
 .edge[data-held] svg {
   scale: 1.2;
+}
+
+/* The arrow leans the way a press goes. */
+[data-at="full"] > .edge:hover path:first-of-type {
+  translate: -3px 0;
+}
+
+[data-at="light"] > .edge:hover path:last-of-type {
+  translate: 3px 0;
+}
+
+/* Nothing more lies that way. */
+[data-at="full"] > .edge:not([data-held]) path:last-of-type {
+  opacity: 0.3;
+}
+
+/* Without scripts nothing can be pulled, and all the words stand there already. */
+:global(html:not([data-script])) .edge {
+  display: none;
+}
+
+@media print {
+  .edge {
+    display: none;
+  }
 }
 
 /* Far enough: let go now and the game opens. */
@@ -116,33 +193,158 @@
   stroke: #fff;
 }
 
-.edge:focus-visible {
-  outline-offset: -4px;
+/* Only for the keyboard, and only around the knob, never around the whole height. */
+.edge:focus-visible svg {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
 }
 
-/* On a phone or tablet the landscape is a strip over the name, as high as --strip in resume.module.css. */
+/* On a phone or tablet the sky lies under the words. Its upper edge is pulled down for the full page, and up for the game. */
 @media (max-width: 1023.98px) {
+  /* Pulled down, all of it goes down into the room that the page has made: resume.module.css. */
+  .scene,
+  .rail {
+    --train-height: clamp(56px, 7svh, 84px);
+
+    translate: 0 var(--down);
+  }
+
   .scene {
-    --city: 88px;
+    --city: calc(var(--strip) * 0.78);
 
-    bottom: auto;
+    inset: auto 0 0;
     height: var(--strip);
-    border-bottom-width: 12px;
-    clip-path: inset(0 0 0 var(--edge, 12.5%));
+    overflow: visible;
   }
 
+  /* Pulled up, only the upper edge rises, over the words. What is in the sky stays where it is. */
+  .sky {
+    top: calc(var(--up) * -1);
+  }
+
+  .view {
+    top: var(--up);
+  }
+
+  :global([data-night]) .view {
+    background: none;
+  }
+
+  :global([data-night]) .sky {
+    background: var(--sky) url("/art/stars.svg") right bottom / 480px;
+  }
+
+  /* At the golden section on the left: the CN Tower, where a visit starts, stands on the right. */
   .plane {
-    display: none;
-  }
+    --size: clamp(190px, 46vw, 420px);
 
-  .train {
-    height: 40px;
+    top: calc((100% - var(--land-height) - var(--train-height)) * 0.5);
+    left: 38.2%;
+    translate: none;
+    scale: none;
   }
 
   .edge {
-    bottom: auto;
-    left: var(--edge, 12.5%);
-    height: var(--strip);
-    touch-action: pan-y;
+    top: auto;
+    bottom: calc(var(--strip) - 30px);
+    left: calc(50% - 30px);
+    cursor: ns-resize;
+    translate: 0 calc(var(--down) - var(--up));
+  }
+
+  .edge svg {
+    rotate: 90deg;
+  }
+}
+
+/*
+ * The first two seconds. The train runs the length of the page, the sign runs along above it, and where the sign meets the sky the plane climbs out.
+ * Only styles, so it starts with the first picture of the page and needs no script. Then everything rests.
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .train {
+    animation: arrive 1.8s cubic-bezier(0.33, 1, 0.68, 1) backwards;
+  }
+
+  .plane {
+    --way: 48vw;
+
+    animation: climb 1.5s 0.4s linear backwards;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) and (max-width: 1023.98px) {
+  .plane {
+    --way: 100vw;
+  }
+}
+
+/* A screen that can't show movement. Asked this way round, as Safari 16 doesn't know the question: src/lib/motion.ts. */
+@media (update: slow), (update: none) {
+  .train,
+  .plane {
+    animation: none;
+  }
+}
+
+@keyframes arrive {
+  from {
+    translate: -100vw 0;
+  }
+}
+
+/* Along one curve, level at first. Steps of (1 - t)³, made with the slope of 0.16 it rests at. */
+@keyframes climb {
+  0% {
+    rotate: 9.09deg;
+    translate: calc(var(--way) * -1.0000) calc(var(--way) * 0.0800);
+  }
+  8.3% {
+    rotate: 6.99deg;
+    translate: calc(var(--way) * -0.7703) calc(var(--way) * 0.0758);
+  }
+  16.7% {
+    rotate: 5.23deg;
+    translate: calc(var(--way) * -0.5787) calc(var(--way) * 0.0658);
+  }
+  25% {
+    rotate: 3.81deg;
+    translate: calc(var(--way) * -0.4219) calc(var(--way) * 0.0533);
+  }
+  33.3% {
+    rotate: 2.67deg;
+    translate: calc(var(--way) * -0.2963) calc(var(--way) * 0.0404);
+  }
+  41.7% {
+    rotate: 1.78deg;
+    translate: calc(var(--way) * -0.1985) calc(var(--way) * 0.0286);
+  }
+  50% {
+    rotate: 1.12deg;
+    translate: calc(var(--way) * -0.1250) calc(var(--way) * 0.0187);
+  }
+  58.3% {
+    rotate: 0.65deg;
+    translate: calc(var(--way) * -0.0723) calc(var(--way) * 0.0112);
+  }
+  66.7% {
+    rotate: 0.33deg;
+    translate: calc(var(--way) * -0.0370) calc(var(--way) * 0.0058);
+  }
+  75% {
+    rotate: 0.14deg;
+    translate: calc(var(--way) * -0.0156) calc(var(--way) * 0.0025);
+  }
+  83.3% {
+    rotate: 0.04deg;
+    translate: calc(var(--way) * -0.0046) calc(var(--way) * 0.0007);
+  }
+  91.7% {
+    rotate: 0.01deg;
+    translate: calc(var(--way) * -0.0006) calc(var(--way) * 0.0001);
+  }
+  100% {
+    rotate: 0.00deg;
+    translate: calc(var(--way) * -0.0000) calc(var(--way) * 0.0000);
   }
 }

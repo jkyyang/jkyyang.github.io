@@ -12,19 +12,33 @@ const planes = vehicles.filter(({ kind, role }) => kind === "plane" && role !== 
 const trains = vehicles.filter(({ kind }) => kind === "train").map(({ id }) => id as string);
 const after = (ids: string[]) => (id: string) => ids[(ids.indexOf(id) + 1) % ids.length];
 
-/** Sky with planes, and trains on the land below. The line at its left can be pulled. */
+/** Seconds between one departure and the next. A train and a plane take turns, so only one of them ever moves. */
+const REST = 16;
+/** How steeply the plane climbs where it rests. The same slope is in scene.module.css. */
+const SLOPE = 0.16;
+
+/** The sky with a plane, and one train along the whole foot of the page. The sky's edge can be pulled both ways: edge.tsx. */
 export function Scene() {
-  const root = useRef<HTMLDivElement>(null);
+  const sky = useRef<HTMLDivElement>(null);
+  const plane = useRef<HTMLImageElement>(null);
+  const train = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
-    const scene = root.current!;
     if (still()) return;
-    const [plane, train] = scene.querySelectorAll<HTMLImageElement>(":scope > img");
     const traffic = [
-      drive(plane, { first: "porter", next: after(planes), flies: () => true, wait: 9 }),
-      drive(train, { first: "cpkc", next: after(trains), flies: () => false, wait: 6 }),
+      drive(train.current!, { first: "cpkc", next: after(trains), flies: () => false, wait: Infinity, there: true }),
+      drive(plane.current!, { first: "porter", next: after(planes), flies: () => true, wait: Infinity, slope: SLOPE, there: true }),
     ];
-    const rest = whileSeen(scene, (seconds) => traffic.forEach(({ step }) => step(seconds)));
+    let clock = 0;
+    let turn = 0;
+    const rest = whileSeen(sky.current!, (seconds) => {
+      clock += seconds;
+      if (clock > REST && traffic[turn].go()) {
+        clock = 0;
+        turn = 1 - turn;
+      }
+      traffic.forEach(({ step }) => step(seconds));
+    });
     return () => {
       rest();
       traffic.forEach(({ stop }) => stop());
@@ -33,13 +47,18 @@ export function Scene() {
 
   return (
     <>
-      <div className={`${styles.scene} ${styles.pale}`} aria-hidden="true" />
-      <div ref={root} className={styles.scene} aria-hidden="true">
-        <Cities />
+      <div ref={sky} className={styles.scene} aria-hidden="true">
+        <div className={styles.sky}>
+          <div className={styles.view}>
+            <Cities />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img ref={plane} src={art("porter")} alt="" draggable={false} className={styles.plane} />
+          </div>
+        </div>
+      </div>
+      <div className={styles.rail} data-rail aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={art("porter")} alt="" draggable={false} className={styles.plane} />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={art("cpkc")} alt="" draggable={false} className={styles.train} />
+        <img ref={train} src={art("cpkc")} alt="" draggable={false} className={styles.train} />
       </div>
       <Edge />
     </>

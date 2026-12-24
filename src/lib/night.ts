@@ -1,7 +1,7 @@
 import { calm, still } from "./motion";
 
-/** Runs before the page is drawn, so that it never flashes. The visitor's own choice comes first, then the system's setting. */
-export const NIGHT = `{const dark=matchMedia("(prefers-color-scheme: dark)");
+/** Runs before the page is drawn, so that it never flashes. The visitor's own choice comes first, then the system's setting. It also marks that scripts run. */
+export const NIGHT = `{document.documentElement.setAttribute("data-script","");const dark=matchMedia("(prefers-color-scheme: dark)");
 const set=()=>{let own;try{own=localStorage.getItem("night")}catch{}
 document.documentElement.toggleAttribute("data-night",own?own==="on":dark.matches);dispatchEvent(new Event("night"))};
 set();dark.addEventListener("change",set);addEventListener("storage",set)}`;

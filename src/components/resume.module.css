@@ -11,51 +11,100 @@
   outline: none;
 }
 
+/*
+ * The words on paper, the sky over their right part, and one train along the foot of both: src/components/scene.tsx. Four sizes of type.
+ * The words are laid out once, for the widest paper. The sky's edge lies over them and can be pulled: src/components/edge.tsx. It sets --edge,
+ * where the sky begins, --more, how far it is on the way from "light" to "full", and --less, how far on the way from "light" to the game, both
+ * from 0 to 1. Whatever the edge would cut has gone before the edge arrives, and comes at its own place once there is room.
+ */
 .about {
-  /* The labels' column. The first link takes it too, so the second starts under the skills. */
-  --label: 80px;
+  --name: clamp(36px, 3.4vw, 64px);
+  --strong: clamp(25px, 2.8vw, 52px);
+  --text: clamp(16px, 0.6vw + 13.6px, 28px);
+  --small: clamp(16px, 1.15vw, 21px);
+  --page: clamp(20px, 4vw, 80px);
+  --more: 0;
+  --less: 0;
+
+  /* How far the sky has risen over the words of a phone or tablet on the way to the game: edge.tsx. */
+  --up: 0px;
+
+  /* The height of the sky on a phone or tablet. */
+  --strip: clamp(196px, 44svh - 170px, 420px);
+
+  /* There the fields open downwards: a name of --row, then --lines of text. The page grows by five more of these blocks. */
+  --row: 40px;
+  --lines: 2;
+  --line: 24px;
+  --block: calc(var(--row) + var(--lines) * var(--line) + 8px);
+  --grow: calc(5 * var(--block));
 
   position: relative;
   isolation: isolate;
   display: grid;
+  container-type: inline-size;
 }
 
-.slogan {
-  /* Lines end where clauses end: three lines at every size. */
-  max-width: 26em;
-  margin-top: 20px;
-  font-size: clamp(18px, 4.8vw, 22px);
-  font-weight: 500;
-  line-height: 1.3;
-  text-wrap: balance;
+.about[data-at="full"] {
+  --more: 1;
 }
 
-/* What Jack is looking for: a station sign, the only solid shape beside the landscape. */
-.sign {
+.words {
   display: flex;
-  max-width: 520px;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 40px calc(var(--strip) + 12px);
+}
+
+.words fieldset {
+  min-width: 0;
+}
+
+.words h1 {
+  font-size: var(--name);
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* What Jack is looking for. The one solid shape: it runs on to the right until it meets the sky, and its arrow stands where they meet. */
+.sign {
+  position: relative;
+  isolation: isolate;
+  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-top: 28px;
-  padding: 16px 12px;
-  font-size: clamp(16px, 1.25vw, 20px);
+  margin-top: 20px;
+  padding: 16px 4px 16px 16px;
+  font-size: var(--text);
   font-weight: 500;
-  line-height: 1.25;
-  text-wrap: balance;
+  line-height: 1.3;
   color: #fff;
+  clip-path: inset(0 calc(var(--page) * -1) 0 0);
+}
+
+.sign::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  width: calc(100% + var(--page));
   background: #0f5bd0;
+  content: "";
 }
 
 .sign strong {
-  font-size: clamp(24px, 2.2vw, 36px);
+  font-size: var(--strong);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.15;
+}
+
+.sign i {
+  flex: none;
 }
 
 .sign svg {
   width: 40px;
-  flex: none;
   fill: none;
   stroke: #fff;
   stroke-width: 2.5;
@@ -66,70 +115,41 @@
   transform: translateX(8px);
 }
 
-/* The second read: small and grey, only the labels in ink. */
-.facts {
-  display: grid;
-  gap: 12px;
-  margin-top: 40px;
-  font-size: clamp(16px, 1.15vw, 22px);
+.slogan {
+  /* Lines end where clauses end: three lines at every size. */
+  max-width: 24em;
+  margin-block: 20px;
+  font-size: var(--text);
+  font-weight: 500;
   line-height: 1.35;
 }
 
-.facts > div {
-  display: grid;
-  grid-template-columns: var(--label) 1fr;
-  gap: 12px;
-}
-
-.facts dt {
-  font-weight: 600;
-}
-
-.facts dd {
+/* One line at the foot: the ways to find him. Where he is stands at its far end, for the full page. */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 24px;
+  margin-top: 8px;
+  font-size: var(--small);
   font-weight: 500;
-  text-wrap: pretty;
+}
+
+.foot p {
+  white-space: nowrap;
   color: var(--muted);
 }
 
-/* The small things at the foot of the screen: the place and the games, then the links. */
-.foot .facts {
-  margin-top: 28px;
-}
-
-.facts .games {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.games dt {
-  width: var(--label);
-  margin-right: -8px;
-}
-
-.games img {
-  width: auto;
-  height: 32px;
-}
-
-/* Every way to find Jack: plain words of one size, each with its logo. */
 .links {
-  display: grid;
-  max-width: 520px;
-  /* Google Scholar, the longest name, stands in the second column and always fits. */
-  grid-template-columns: minmax(0, 1fr) minmax(max-content, 1fr);
-  column-gap: 12px;
-  margin-top: 20px;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.25;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: clamp(16px, 2vw, 36px);
 }
 
-.links a,
-.links button {
+.links a {
   display: flex;
-  width: 100%;
-  height: 44px;
+  height: 40px;
   align-items: center;
   gap: 8px;
   padding-right: 4px;
@@ -147,115 +167,182 @@
   transform: translateX(4px);
 }
 
-/* The landscape's strip stands over the name. */
-@media (max-width: 1023.98px) {
+@media screen {
+  :global([data-script]) .foot p {
+    opacity: calc((var(--more) - 0.95) * 20);
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023.98px) {
   .about {
-    --strip: 128px;
-  }
-
-  .about > :first-child {
-    padding-top: calc(var(--strip) + 24px);
+    --lines: 1;
+    --line: 32px;
   }
 }
 
-@media (min-width: 640px) {
-  .links {
-    grid-template-columns: repeat(3, 1fr);
+@media (max-width: 359.98px) {
+  .about {
+    --lines: 3;
   }
 }
 
+/*
+ * On a phone or tablet the sky lies under the words. Pulled down, it makes room for all the fields: the page is longer by --grow, and the foot
+ * and the sky move down into that room over the first four fifths of the pull. The last fifth brings the last field. The same 1.25 is in edge.tsx.
+ */
+@media screen and (max-width: 1023.98px) {
+  .about {
+    --down: calc(var(--grow) * min(1, var(--more) * 1.25));
+  }
+
+  .about:is([data-moving], [data-at="full"]) {
+    margin-bottom: var(--grow);
+  }
+
+  :global([data-script]) .foot {
+    translate: 0 var(--down);
+  }
+}
+
+/* On a computer the sky begins at half the window when the page is light, and at three quarters when it is full. The same numbers are in edge.tsx. */
 @media (min-width: 1024px) {
   .about {
-    --label: clamp(84px, 6.6vw, 132px);
+    --light: 50cqw;
+    --full: 75cqw;
+    --edge: var(--light);
+    --air: 32px;
+    --light-room: calc(var(--light) - var(--page) - var(--air));
+    --full-room: calc(var(--full) - var(--page) - var(--air));
 
-    grid-template-columns: 7fr 5fr;
+    /* The fields stand at steps of --step when the page is light, and --pitch when it is full: fields.module.css. */
+    --step: calc((var(--light-room) + 8px) / 6);
+    --pitch: calc(var(--full-room) / 6);
+    --name: clamp(34px, min(3.4vw, 6.6svh), 64px);
+    --strong: clamp(25px, min(2.8vw, 5.4svh), 52px);
+    --text: clamp(16px, min(1.5vw, 2.7svh), 28px);
+    --small: clamp(16px, min(1.15vw, 1.9svh), 21px);
   }
 
-  /* Clear of the line's handle on the right and of the land below. Free height goes above the name and, a little more, above the foot. */
-  .about > :first-child {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 1fr auto auto auto auto 2.6fr;
-    padding-block: 40px 64px;
-    padding-right: 32px;
+  .about[data-at="full"] {
+    --edge: var(--full);
   }
 
-  .about > :first-child::before {
+  /* Without scripts nobody can pull the edge, so the page is full. */
+  :global(html:not([data-script])) .about {
+    --more: 1;
+    --edge: var(--full);
+  }
+
+  /* Free height goes above the name and above the foot, and where it is short the air above the name goes first. The train's height is the same as in scene.module.css. */
+  .words {
+    height: calc(max(100svh, 592px) - var(--bar));
+    padding-block: 12px calc(28px + clamp(64px, 12svh, 116px) + clamp(12px, 2.2svh, 28px));
+    justify-content: flex-start;
+  }
+
+  .words > * {
+    flex: none;
+  }
+
+  .words::before {
+    flex: 1 9 clamp(0px, 32svh - 188px, 116px);
     content: "";
   }
 
-  .slogan {
-    font-size: clamp(20px, 1.7vw, 32px);
+  .words::after {
+    flex: 1 1 16px;
+    min-height: 4px;
+    order: 1;
+    content: "";
   }
 
   .sign {
-    padding-inline: 16px;
+    margin-top: clamp(12px, 2.2svh, 28px);
+    padding-block: clamp(8px, 4svh - 16px, 24px);
   }
 
-  /* Both lines at the foot share their columns. */
+  .sign::before {
+    width: 100%;
+  }
+
+  /* The arrow rides on the sky's edge. */
+  .sign i {
+    position: absolute;
+    left: -40px;
+    translate: calc(var(--edge) - var(--page) - var(--air)) 0;
+  }
+
+  .slogan {
+    max-width: min(24em, var(--light-room));
+    margin-block: clamp(12px, 5svh - 20px, 36px);
+  }
+
   .foot {
-    --gap: 24px;
-
-    display: grid;
-    align-self: end;
-    justify-content: start;
-    column-gap: var(--gap);
-    row-gap: 12px;
-    padding-top: 24px;
-    grid-template-columns: minmax(calc(var(--label) + 12px - var(--gap)), max-content) repeat(2, max-content);
-  }
-
-  .foot .facts,
-  .links {
-    display: grid;
-    max-width: none;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-    column-gap: var(--gap);
+    max-width: var(--full-room);
+    order: 2;
     margin-top: 0;
-  }
-
-  .foot .facts {
-    align-items: center;
-  }
-
-  .foot .facts > div:first-child {
-    display: contents;
-  }
-
-  .games dt {
-    width: auto;
-    margin-right: 0;
-  }
-
-  .facts .games {
-    gap: 12px;
+    flex-wrap: nowrap;
+    gap: 16px;
   }
 
   .links {
-    font-size: clamp(15px, 1.1vw, 20px);
+    column-gap: clamp(12px, 5.6vw - 44px, 36px);
+    flex-wrap: nowrap;
   }
 
-  .links a,
-  .links button {
+  .links a {
     height: 32px;
   }
 }
 
-/* All six links in one line. The place takes two columns, then the games one each. */
+/* On wide paper too. */
+@media print and (min-width: 1024px) {
+  .about {
+    --more: 1;
+    --edge: var(--full);
+  }
+}
+
+/* Pulled towards the game, each word goes just before the sky comes to it. --end is how far on that way the sky is then: src/components/edge.tsx. */
+@media screen {
+  .words h1,
+  .sign,
+  .slogan,
+  .links a {
+    --gone: calc((var(--end, 1) - var(--less)) / min(var(--end, 1), 0.08));
+  }
+
+  .words h1,
+  .sign > :is(span, i),
+  .slogan,
+  .links a {
+    opacity: var(--gone);
+  }
+}
+
 @media (min-width: 1200px) {
-  .foot {
-    --gap: clamp(16px, 1.6vw, 32px);
-
-    grid-template-columns: minmax(calc(var(--label) + 12px - var(--gap)), max-content) repeat(5, max-content);
+  .about {
+    --step: calc((var(--light-room) + 24px) / 6);
   }
+}
 
-  .foot .facts > div {
-    display: contents;
+/* A laptop's window. */
+@media (min-width: 1024px) and (max-height: 839.98px) {
+  .about {
+    --small: 15px;
   }
+}
 
-  .foot .facts > :first-child dd {
-    grid-column: span 2;
+/* A small laptop, or Windows at 150%, or a narrow window. */
+@media (min-width: 1024px) and (max-height: 659.98px), (min-width: 1024px) and (max-width: 1199.98px) {
+  .about {
+    --small: 14px;
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 659.98px) {
+  .words {
+    padding-top: 8px;
   }
 }
 
@@ -266,15 +353,14 @@
   white-space: nowrap;
 }
 
-/* Waves when the page opens, and again when pointed at. */
+/* Waves when pointed at. */
 .hello > span {
   display: inline-block;
   transform-origin: 70% 80%;
-  animation: wave 1s 0.4s ease-in-out;
 }
 
 h1:hover .hello > span {
-  animation: wave-again 1s ease-in-out 2;
+  animation: wave 1s ease-in-out 2;
 }
 
 @keyframes wave {
@@ -286,75 +372,63 @@ h1:hover .hello > span {
   }
 }
 
-@keyframes wave-again {
-  25% {
-    rotate: 18deg;
-  }
-  75% {
-    rotate: -10deg;
-  }
-}
-
-/* A laptop's window. */
-@media (min-width: 1024px) and (max-height: 839.98px) {
-  .about > :first-child {
-    padding-block: 28px 56px;
+/* The name is there from the start. The rest comes along with the train, all of it in a little more than a second: scene.module.css. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .sign::before {
+    animation: run 1.8s cubic-bezier(0.33, 1, 0.68, 1) backwards;
   }
 
-  .sign {
-    margin-top: 20px;
-    padding-block: 12px;
-  }
-
-  .facts {
-    gap: 8px;
-    margin-top: 28px;
-    font-size: 15px;
-  }
-}
-
-/* A small laptop, or Windows at 150%. */
-@media (min-width: 1024px) and (max-height: 659.98px) {
-  .about > :first-child {
-    padding-block: 16px 44px;
+  .sign > span {
+    animation: come 0.4s 0.1s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
   }
 
   .slogan {
-    margin-top: 12px;
-  }
-
-  .sign {
-    margin-top: 16px;
-    padding-block: 8px;
-  }
-
-  .facts {
-    gap: 4px;
-    margin-top: 20px;
-    font-size: 14px;
-  }
-
-  .games img {
-    height: 28px;
+    animation: come 0.4s 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
   }
 
   .foot {
-    row-gap: 4px;
-    padding-top: 12px;
+    animation: come 0.4s 0.8s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  }
+
+  /* The last to move, once the plane has its place. */
+  .sign svg {
+    animation:
+      come 0.4s 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) backwards,
+      nudge 0.5s 1.7s ease-in-out;
+  }
+
+  .words fieldset {
+    animation: come 0.4s 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
   }
 }
 
-/* Every skill on one line beside the narrowest landscape. */
-@media (min-width: 1024px) and (max-width: 1199.98px) {
-  .about {
-    --label: 68px;
+/* A screen that can't show movement: scene.module.css says why it is asked this way round. */
+@media (update: slow), (update: none) {
+  .sign::before,
+  .sign > span,
+  .sign svg,
+  .slogan,
+  .foot,
+  .words fieldset {
+    animation: none;
   }
+}
 
-  .about > :first-child {
-    padding-right: 28px;
+@keyframes run {
+  from {
+    translate: -100vw 0;
   }
+}
 
-  .facts {
-    font-size: 14px;
+@keyframes come {
+  from {
+    opacity: 0;
+    translate: -16px 0;
+  }
+}
+
+@keyframes nudge {
+  50% {
+    translate: 10px 0;
   }
 }
