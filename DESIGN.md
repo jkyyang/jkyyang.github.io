@@ -70,7 +70,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 - About is read in this order: the name, the sign, the slogan, the row of fields, and one line at the foot with Email, LinkedIn, GitHub and Google Scholar. Four sizes of type.
 - The sign is the only solid shape beside the sky. It runs on to it, its arrow stands where they meet, and by day both are one blue. It leads to Contact. The slogan is all ink, always smaller than the sign.
 - The fields on About are Software, Data, AI, Cloud, IoT and, last, Off duty. Their names stand at equal steps in one row. The skills are plain text without logos, a column under the name on a computer, lines under the row on a phone. Every skill is always in the page. In projects and papers a tool or venue shows its logo before the name, from `src/components/names.tsx`.
-- Every opening of the page is reported to the owner's service, `src/components/visit.tsx`, with the nickname once one is given in the game. The footer says what is recorded and for how long, on one line at 1280px. When one changes, change the other, and the `notice` rule with them. A page that Chrome loads ahead is reported once it is shown. There is no dialog for it: the start of the game says under its button that the nickname is sent.
+- Every opening of the page is reported to the owner's service, `src/components/visit.tsx`, with the nickname once one is given in the game. "Privacy" in the footer opens a small sheet that says what is recorded and for how long, `src/components/footer.tsx`. When one changes, change the other, and the `notice` rule with them. The footer itself has only the name and that button. A page that Chrome loads ahead is reported once it is shown. There is no dialog for it: the start of the game says under its button that the nickname is sent.
 - If a script fails to load, the page loads itself again once the files are there.
 - The ways to find Jack are plain ink words of one size, each with its logo and no tile behind it. Those for work stand at the foot of About. Those for free time, Steam and Discord, stand in About's last field, Off duty, under the logos of the two Cities: Skylines games, each about two lines high. Contact does not repeat them.
 - On a wide window every screen fits the window. The lint measures it.
@@ -165,7 +165,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 | | | `wording`: em dashes, worn-out words, "not just X but Y", "from X to Y". Paper titles are left out |
 | | | `density`: the first screen's edge goes to full by the keyboard, every word shows there, that page passes the same checks, and it goes back to light |
 | | | `skyline`: every city has its picture, by day and at night. `skyline row`: the cities fill the width all the time |
-| | | `notice`: the footer names everything that is recorded of a visit |
+| | | `notice`: "Privacy" in the footer opens, fits the window and names everything that is recorded of a visit |
 | | | The game: `game type`, `frame` (a box's plain colour is its picture's), `focus` (a line inside every control), `bays` and `steady` (nothing moves for another order or a pause), `clock` |
 | | | Movement and speed: trains and their track, the night switch, nothing shifts when a button's word changes, frames, sizes |
 
