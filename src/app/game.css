@@ -638,6 +638,19 @@
   margin: 0;
 }
 
+.stack .note .hours {
+  min-width: calc(17 * var(--u));
+}
+
+/* "San Francisco" to "Mississauga" still fits. */
+.stack.narrow .note {
+  padding-inline: calc(2 * var(--u));
+}
+
+.stack.narrow .note :is(.what, .way) {
+  gap: calc(2 * var(--u));
+}
+
 .stack .note .clock {
   margin: calc(-1 * var(--u)) 0;
 }
