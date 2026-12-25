@@ -269,6 +269,7 @@ export class Round {
       this.arrive(service);
       news = true;
     }
+    if (this.expire()) news = true;
     if (this.waiting.length < MAX_WAITING && this.clock >= this.nextAt && left > LAST) {
       const order = nextOrder(this.network, ++this.orders, this.waiting, this.room, this.busy(), this.clock, this.balance);
       this.waiting = [...this.waiting, order];
@@ -295,6 +296,23 @@ export class Round {
       news = true;
     }
     if (news) this.changed();
+  }
+
+  /** Orders whose hours are over are gone, and another one comes soon. True if there were any. */
+  private expire() {
+    const over = this.waiting.filter((order) => !hoursLeft(order, this.clock));
+    if (!over.length) return false;
+    this.waiting = this.waiting.filter((order) => !over.includes(order));
+    this.nextAt = Math.min(this.nextAt, this.clock + FIRST);
+    this.news = over.map(({ name, from }) => `${name} in ${from}: too late, the order is gone.`).join(" ");
+    if (this.over && over.includes(this.over)) this.over = null;
+    if (this.chosen && over.includes(this.chosen)) {
+      this.chosen = this.waiting[0] ?? null;
+      // Other vehicles come into the bays by themselves, so a press meant for the old ones does nothing. One in the hand stays there.
+      this.lockedTill = performance.now() + LOCK;
+      if (!this.held) this.fill();
+    }
+    return true;
   }
 
   private arrive(service: Service) {
