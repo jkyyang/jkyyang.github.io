@@ -4,11 +4,12 @@ import type { FormEvent } from "react";
 import { Board, useBoard } from "@/components/board";
 import { Place } from "@/components/place";
 import type { Layout } from "@/lib/layout";
+import { money } from "@/lib/round";
 import { lastName, NAME_LENGTH } from "@/lib/scores";
 
 /** Before the first round: a nickname for those who give one. Nothing here waits for the network. */
 export function Start({ layout, night, onStart }: { layout: Layout; night: boolean; onStart: (name: string) => void }) {
-  const [rows] = useBoard();
+  const [rows, , failed] = useBoard();
 
   function start(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -29,7 +30,7 @@ export function Start({ layout, night, onStart }: { layout: Layout; night: boole
         </button>
       </div>
       <div className="leaf">
-        <Board rows={rows} best={3} blanks />
+        <Board rows={rows} best={3} blank={failed ? "" : money(0)} />
       </div>
     </Place>
   );
