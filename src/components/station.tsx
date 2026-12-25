@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type FocusEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
-import { CargoIcon, vars } from "@/components/bits";
+import { CargoIcon, Hours, vars } from "@/components/bits";
 import type { Spots } from "@/components/signs";
 import { vehicles } from "@/data/vehicles";
 import { fleet, isLate, MAX_RUNNING, wholeHours, type Offer, type Order } from "@/lib/game";
@@ -86,7 +86,7 @@ export function Station({ round, layout, spots, inert }: { round: Round; layout:
   return (
     <>
       <section className="station" aria-label="Trains and planes" inert={inert}>
-        <div className="roof">{noted && <Note order={noted} />}</div>
+        <div className="roof">{noted && <Note round={round} order={noted} />}</div>
         <div className="slots">
           {BAYS.map((kind, i) => (
             <Slot key={i} round={round} kind={kind} bay={i} onPress={press} onSend={choose} />
@@ -98,7 +98,7 @@ export function Station({ round, layout, spots, inert }: { round: Round; layout:
   );
 }
 
-function Note({ order }: { order: Order }) {
+function Note({ round, order }: { round: Round; order: Order }) {
   return (
     <div className="note">
       <CargoIcon name={order.name} />
@@ -114,7 +114,7 @@ function Note({ order }: { order: Order }) {
         <p className="pay large">+{money(order.pay)}</p>
         <p className="due large">
           <i className="clock" />
-          {order.within} h
+          <Hours round={round} order={order} />
         </p>
       </div>
     </div>
@@ -155,7 +155,7 @@ function Slot({ round, kind, bay, onPress, onSend }: {
       </button>
     );
   const obstacle = gone ? null : round.obstacle(offer);
-  const late = isLate(noted, offer);
+  const late = isLate(noted, offer, round.clock);
   const tag = gone ? "" : warning(obstacle, noted, late);
   const { vehicle, cost } = offer;
   return (

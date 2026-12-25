@@ -12,8 +12,10 @@ export interface Order {
   name: Cargo;
   from: string;
   to: string;
-  /** Hours allowed. Late orders earn half. */
+  /** Hours it has when it lands. */
   within: number;
+  /** The hour of the round it must arrive by. Late orders earn half. */
+  due: number;
   pay: number;
   /** A slow train, a faster and dearer train, and a plane, in this order. */
   offers: Offer[];
@@ -36,6 +38,9 @@ export interface Service extends Offer {
   order: Order;
   /** The hour of the round it left in. */
   began: number;
+  /** What it earns, settled when it leaves. */
+  pay: number;
+  late: boolean;
 }
 
 /** What an order pays. The money is made up. Speeds and costs belong to each vehicle: src/data/vehicles.ts. */
@@ -95,28 +100,34 @@ export function planTrip(network: Network, vehicle: Vehicle, { from, to }: Pick<
 
 /** Hours as the visitor reads them. */
 export const wholeHours = ({ hours }: Pick<Trip, "hours">) => Math.max(1, Math.round(hours));
-export const isLate = (order: Pick<Order, "within">, trip: Pick<Trip, "hours">) => wholeHours(trip) > order.within;
-export const earned = (order: Order, trip: Pick<Trip, "hours">) => (isLate(order, trip) ? order.pay / 2 : order.pay);
+/** The hours an order still has, as the visitor reads them. They fall in step with the round clock. */
+export const hoursLeft = ({ due }: Pick<Order, "due">, clock: number) => Math.max(0, Math.ceil(due - clock));
+/** Whether a vehicle that leaves now comes too late. */
+export const isLate = (order: Pick<Order, "due">, trip: Pick<Trip, "hours">, clock: number) => wholeHours(trip) > hoursLeft(order, clock);
 
 const pick = <T>(items: readonly T[]) => items[Math.floor(Math.random() * items.length)];
 const ROLES: Role[] = ["freight", "passenger", "private"];
 /** An order that isn't urgent is timed for a train of one of these speeds, so slower ones come late. */
 const PACES = [59, 68, 75, 96, 125];
+/** Hours an order has on top of its trip, to choose in. */
+const PATIENCE = 10;
 const FASTEST = Math.max(...fleet.train.map((v) => v.speed));
 
-/** What must be true of an order's three vehicles: each is dearer than the one before and no slower, and one is on time and leaves a profit. */
+/** What must be true of an order's three vehicles: each is dearer than the one before and no slower, and when the order lands one is on time and leaves a profit. */
 export const fair = (order: Omit<Order, "offers">, offers: Offer[]) =>
   offers.every((offer, i) => !i || (offer.cost > offers[i - 1].cost && offer.hours < offers[i - 1].hours)) &&
-  offers.some((offer) => !isLate(order, offer) && offer.cost < order.pay);
+  offers.some((offer) => wholeHours(offer) <= order.within && offer.cost < order.pay);
 
 /** An order's vehicles after the one in `bay` has left with another order. The other two stay, unless no vehicle goes with them. */
-export function replace(network: Network, order: Order, bay: number, busy: Set<Vehicle>, left: number, balance: number) {
+export function replace(network: Network, order: Order, bay: number, busy: Set<Vehicle>, clock: number, balance: number) {
+  const left = ROUND - clock;
   const free = fleet[bay < 2 ? "train" : "plane"].filter((v) => !busy.has(v) && order.offers.every(({ vehicle }) => vehicle !== v));
   const sets = free.map((v) => order.offers.map((offer, i) => (i === bay ? planTrip(network, v, order) : offer))).filter((offers) => fair(order, offers));
-  // Better one that can still arrive.
-  const intime = sets.filter((offers) => offers[bay].hours < left);
-  if (sets.length) return pick(intime.length ? intime : sets);
-  const urgent = fleet.train.every((v) => isLate(order, planTrip(network, v, order)));
+  // Better one that is still on time, or at least arrives before the end.
+  const arrives = sets.filter((offers) => offers[bay].hours < left);
+  const intime = arrives.filter((offers) => !isLate(order, offers[bay], clock));
+  if (sets.length) return pick(intime.length ? intime : arrives.length ? arrives : sets);
+  const urgent = fleet.train.every((v) => wholeHours(planTrip(network, v, order)) > order.within);
   return offersFor(network, order, busy, urgent, left, balance);
 }
 
@@ -152,10 +163,11 @@ function offersFor(network: Network, order: Omit<Order, "offers">, busy: Set<Veh
 /** Numbers every order ever made, so that what is kept by an order's id never belongs to one of another round. */
 let made = 0;
 
-/** The round's next order, its `nth`. `room` is what an order's sign needs on this screen, in map units: it lands clear of the others. `left` is in hours. */
+/** The round's next order, its `nth`. `room` is what an order's sign needs on this screen, in map units: it lands clear of the others. */
 export function nextOrder(
-  network: Network, nth: number, waiting: Order[], room: { w: number; h: number }, busy: Set<Vehicle>, left: number, balance: number,
+  network: Network, nth: number, waiting: Order[], room: { w: number; h: number }, busy: Set<Vehicle>, clock: number, balance: number,
 ): Order {
+  const left = ROUND - clock;
   const place = (city: string) => network.cities[city];
   const clear = (a: string, b: string) => Math.abs(place(a)[1] - place(b)[1]) > room.w || Math.abs(place(a)[2] - place(b)[2]) > room.h;
   const cities = Object.keys(network.cities);
@@ -172,10 +184,12 @@ export function nextOrder(
   const role = ROLES[(nth - 1) % ROLES.length];
   const name = role === "freight" ? (freight[from] ?? "Parcels") : pick(people[role].filter((one) => waiting.every((o) => o.name !== one)));
   const length = km("train", to);
-  // Some orders are too urgent for any train.
+  // Some orders are urgent: soon, or from the start, only a plane is fast enough.
   const urgent = nth > 2 && Math.random() < (role === "private" ? 0.7 : 0.3);
   const hours = urgent ? (length / FASTEST) * (0.4 + Math.random() * 0.4) : (length / pick(PACES)) * 1.08;
   const { base, perKm } = PAY[role];
-  const order = { id: ++made, name, from, to, within: Math.max(6, Math.ceil(hours)), pay: Math.round((base + length * perKm) / 10) * 10 };
+  const within = Math.ceil(hours) + PATIENCE;
+  // From a whole hour on, so that all the clocks change at the same moment.
+  const order = { id: ++made, name, from, to, within, due: Math.floor(clock) + within, pay: Math.round((base + length * perKm) / 10) * 10 };
   return { ...order, offers: offersFor(network, order, busy, urgent, left, balance) };
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { CargoIcon } from "@/components/bits";
+import { CargoIcon, Hours } from "@/components/bits";
 import { isLate, planTrip, wholeHours, type Order } from "@/lib/game";
 import { coverOf, flagAt, paidAt, placeName, placeSign, type Box, type Layout, type Spot } from "@/lib/layout";
 import type { Network } from "@/lib/rail";
@@ -58,7 +58,7 @@ export function Signs({ root, round, layout, spots }: { root: RefObject<HTMLElem
               className="order"
               style={spot && { left: spot.x * u, top: spot.y * u }}
               aria-pressed={order === target}
-              aria-label={`${order.name}, ${order.from} to ${order.to}, pays ${money(order.pay)} within ${order.within} hours`}
+              aria-label={`${order.name}, ${order.from} to ${order.to}, pays ${money(order.pay)} within ${round.timeOf(order).hours} hours`}
               onClick={() => round.choose(order)}
             >
               <CargoIcon name={order.name} />
@@ -72,7 +72,7 @@ export function Signs({ root, round, layout, spots }: { root: RefObject<HTMLElem
                       <span className="way">
                         <i className="arrow" />
                         <span>{order.to}</span>
-                        <span>{order.within} h</span>
+                        <Hours round={round} order={order} />
                       </span>
                     )}
                   </>
@@ -99,7 +99,7 @@ export function Signs({ root, round, layout, spots }: { root: RefObject<HTMLElem
 function Estimate({ round, network, order, brief }: { round: Round; network: Network; order: Order; brief: boolean }) {
   const offer = planTrip(network, round.held!.vehicle, order);
   const obstacle = round.obstacle(offer);
-  const late = isLate(order, offer);
+  const late = isLate(order, offer, round.clock);
   return (
     <>
       <span className={`pay${obstacle === "dear" ? " bad" : ""}`}>{money(offer.cost)}</span>
