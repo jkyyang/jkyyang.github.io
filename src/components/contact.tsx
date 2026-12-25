@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
-import { aboutMe, service } from "@/data/aboutme";
+import { aboutMe } from "@/data/aboutme";
 import { vehicles } from "@/data/vehicles";
+import { sendMessage } from "@/lib/message";
 import { still } from "@/lib/motion";
 import { art, drive, whileSeen } from "@/lib/traffic";
 import { Cities } from "./cities";
@@ -64,16 +65,9 @@ export function Contact() {
 
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const { name, email, message, _gotcha } = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
     setStatus("sending");
     try {
-      const response = await fetch(`${service}/api/messages`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, message, _gotcha }),
-      });
-      if (!response.ok) throw new Error(`form: ${response.status}`);
-      setSender({ name: name.trim(), email: email.trim() });
+      setSender(await sendMessage(event.currentTarget));
       setStatus("sent");
       traffic.current?.depart();
     } catch {

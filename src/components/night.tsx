@@ -21,15 +21,20 @@ export const Moon = () => <path d="M20.6 14.6A9.2 9.2 0 1 1 10 2.6a7.4 7.4 0 0 0
 export function Night() {
   const night = useSyncExternalStore(onNight, isNight, () => false);
   return (
-    <button type="button" className={styles.night} aria-label="Night mode" aria-pressed={night} onClick={turn}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <g className={styles.sun}>
-          <Sun />
-        </g>
-        <g className={styles.moon}>
-          <Moon />
-        </g>
-      </svg>
-    </button>
+    <>
+      <a href="/simple" className={styles.simple}>
+        Simple version
+      </a>
+      <button type="button" className={styles.night} aria-label="Night mode" aria-pressed={night} onClick={turn}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <g className={styles.sun}>
+            <Sun />
+          </g>
+          <g className={styles.moon}>
+            <Moon />
+          </g>
+        </svg>
+      </button>
+    </>
   );
 }

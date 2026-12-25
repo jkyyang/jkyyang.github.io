@@ -8,7 +8,7 @@ import http from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FAULTS } from "./design-lint/faults.mjs";
-import { bays, clock, dense, focus, follows, forward, frames, inspect, lives, notice, play, returns, scene, skylines, steady, tour, turns, unseen, whole } from "./design-lint/page.mjs";
+import { bays, clock, dense, focus, follows, forward, frames, inspect, lives, notice, play, reel, returns, scene, skylines, steady, tour, turns, unseen, whole } from "./design-lint/page.mjs";
 import { palette } from "./palette.mjs";
 
 const OUT = new URL("../out", import.meta.url).pathname;
@@ -63,10 +63,12 @@ async function main() {
   if (!CHROME) throw new Error("Chrome was not found. Set CHROME to its path.");
   if (!existsSync(join(OUT, "index.html"))) throw new Error("Nothing is built. Run `npm run build` first.");
   const server = http.createServer(async (request, response) => {
-    const path = decodeURIComponent(request.url.split("?")[0]);
+    const asked = decodeURIComponent(request.url.split("?")[0]);
+    // GitHub Pages finds simple.html for /simple too.
+    const path = asked === "/" ? "/index.html" : asked === "/simple" ? "/simple.html" : asked;
     try {
-      const body = await readFile(join(OUT, path === "/" ? "index.html" : path));
-      response.writeHead(200, { "content-type": TYPES[path === "/" ? "html" : path.split(".").pop()] || "text/plain" }).end(body);
+      const body = await readFile(join(OUT, path));
+      response.writeHead(200, { "content-type": TYPES[path.split(".").pop()] || "text/plain" }).end(body);
     } catch {
       response.writeHead(404).end();
     }
@@ -87,7 +89,7 @@ async function main() {
     });
 
     /** A fresh tab at one size, with the leaderboard and messages answered locally. */
-    const open = async (width, height, motion = false, night = false) => {
+    const open = async (width, height, motion = false, night = false, at = "#game") => {
       const target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })).json();
       const socket = new WebSocket(target.webSocketDebuggerUrl);
       await new Promise((done) => (socket.onopen = done));
@@ -111,8 +113,8 @@ async function main() {
       await send("Page.addScriptToEvaluateOnNewDocument", {
         source: `${motion ? "" : STILL}{const real=fetch;window.fetch=(url,...rest)=>String(url).includes("/api/")?Promise.resolve(new Response(String(url).includes("scores")?'[{"name":"Alex","city":"Toronto","country":"CA","score":5200}]':'{"sent":true}')):real(url,...rest)}`,
       });
-      await send("Page.navigate", { url: `${site}#game` });
-      for (let i = 0; i < 100 && !(await run('document.readyState==="complete"&&!!document.querySelector("dialog[open] .leaders li")')); i++) await wait(100);
+      await send("Page.navigate", { url: site + at });
+      for (let i = 0; i < 100 && !(await run('document.readyState==="complete"&&(!!document.querySelector("dialog[open] .leaders li")||location.pathname==="/simple")')); i++) await wait(100);
       await run('Promise.all([document.fonts.ready,...[...document.images].map((image)=>(image.loading="eager",image.decode().catch(()=>{})))]).then(()=>0)');
       await wait(300);
       const close = async () => {
@@ -150,6 +152,17 @@ async function main() {
         const caught = (await speed(tab, ["about"])).found.some((line) => line.includes(name));
         if (!caught) missed++;
         console.log(`${caught ? "caught" : "MISSED"}  speed, ${name}`);
+        await tab.close();
+      }
+      for (const [name, fault] of [
+        ["words too long", 'document.querySelector("#papers ol").style.marginTop="100vh"'],
+        ["wrong picture", '{const box=document.querySelector("#projects > div").lastElementChild;box.append(box.firstElementChild)}'],
+      ]) {
+        const tab = await open(1440, 900, false, false, "simple");
+        await tab.run(`{${fault}}`);
+        const caught = (await tab.run(`(${reel})(${inspect}, ${JSON.stringify(COLOURS)})`)).some((line) => line.startsWith("reel:"));
+        if (!caught) missed++;
+        console.log(`${caught ? "caught" : "MISSED"}  reel, ${name}`);
         await tab.close();
       }
       const visit = await open(1440, 900);
@@ -209,8 +222,20 @@ async function main() {
       note(tab.errors, where);
       await tab.close();
     };
+    /** The simple page at one size. */
+    const second = async (width, height, night) => {
+      const where = `simple, ${width}x${height}${night ? ", night" : ""}`;
+      const tab = await open(width, height, false, night, "simple");
+      note(await tab.run(`(${reel})(${inspect}, ${JSON.stringify(COLOURS)})`), where);
+      note(await recorded(tab), where);
+      note(tab.errors, where);
+      await tab.close();
+    };
     // Tabs of one browser share what the visitor chose, so day and night take turns.
-    for (const [width, height] of SIZES) for (const night of [false, true]) await check(width, height, night);
+    for (const [width, height] of SIZES) for (const night of [false, true]) {
+      await check(width, height, night);
+      await second(width, height, night);
+    }
     for (const [line, where] of problems) console.log(`${line}\n    at ${[...new Set(where)].join(", ")}`);
     console.log(seen.join("\n"));
     console.log(problems.size ? `\n${problems.size} design problems` : `No design problems at ${SIZES.length} sizes, by day and at night`);
