@@ -19,6 +19,17 @@
   --pale-blue: #c3d6f3;
   --pale-green: #c6ddd1;
 
+  /* The drawings that explain a paper: two more colours beside blue and green, and three on dark film. --word is the same on the page. */
+  --part-3: #b3261e;
+  --part-4: #7a3fb0;
+  --film-1: #7db0ff;
+  --film-2: #5fc493;
+  --film-3: #ffb3a8;
+  --film-hole: #e4eff8;
+  --word-1: #0f5bd0;
+  --word-2: #24694a;
+  --word-3: #b3261e;
+
   /* The landscape, behind white text. */
   --sky: #0f5bd0;
   --land: #2b7a52;
@@ -66,6 +77,11 @@
   --green: #5fc493;
   --pale-blue: #274778;
   --pale-green: #245443;
+  --part-3: #ff9d8f;
+  --part-4: #cda8ff;
+  --word-1: #7db0ff;
+  --word-2: #5fc493;
+  --word-3: #ffb3a8;
   --sky: #0b1f4b;
   --land: #1f5f40;
   --track: url("/art/track-night.svg");
