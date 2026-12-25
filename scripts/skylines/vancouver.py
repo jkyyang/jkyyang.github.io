@@ -71,8 +71,9 @@ def shangri_la(x):
             + by_night(strips(WINDOW, 2.5, [(x - 24, 326, 24)])) + beacon(x - 12, 334))
 
 
-def skytrain(x0, x1, at, up=22, color=NEAR, car=31):
-    """The elevated guideway on single columns, and a short white train with a dark window band. Lifted `up` to clear the train in front."""
+def skytrain(x0, x1, at, seen, up=22, color=NEAR, car=31):
+    """The elevated guideway on single columns, and a short white train with a dark window band. Lifted `up` to clear the train in front.
+    The train stops at `at` and is seen from one side to the other of `seen`, between the buildings before it."""
     out = box(color, x0, x1 - x0, 68 + up, 61 + up) + "".join(poly(color, (c - 4, 0), (c - 4, 52 + up), (c - 11, 61 + up), (c + 11, 61 + up), (c + 4, 52 + up), (c + 4, 0))
                                                             for c in range(x0 + 24, x1, 58))
     cars, band, lit_band = "", [], []
@@ -82,7 +83,9 @@ def skytrain(x0, x1, at, up=22, color=NEAR, car=31):
         cars += poly(LIGHT, (a, 68 + up), (a, 83 + up - l), (a + l, 85 + up), (a + car - r, 85 + up), (a + car, 83 + up - r), (a + car, 68 + up))
         band.append((a + 4 + l / 2, 80 + up, car - 8 - (l + r) / 2))
         lit_band += [(a + 4 + l / 2 + j * 8, 80 + up, 6) for j in range(3)]
-    return out + cars + strips(NEAR, 4, band) + by_day(strips(FAR, 2, [(at, 72 + up, 3 * car + 4)])) + by_night(strips(WINDOW, 4, lit_band))
+    train = cars + strips(NEAR, 4, band) + by_day(strips(FAR, 2, [(at, 72 + up, 3 * car + 4)])) + by_night(strips(WINDOW, 4, lit_band))
+    stop, window = (at, 85 + up, 3 * car + 4, 17), (seen[0], 85 + up, seen[1] - seen[0], 17)
+    return out + live(train, stop, passing(stop, window), 20, window)
 
 
 def science_world(x):
@@ -140,7 +143,9 @@ def downtown():
 
 
 def vancouver():
-    return (mountains() + downtown() + skytrain(1100, 1300, 1124)
-            + lions_gate(322, 532) + canada_place(550) + harbour_centre(830) + shangri_la(930) + vancouver_house(1090) + science_world(1272)
+    # The train runs from behind Vancouver House to behind the ball of Science World, whose edge stands in front of it.
+    ball, edge = science_world(1272), (1216, 107, 6, 17)
+    return (mountains() + downtown() + skytrain(1100, 1300, 1124, (1090 + 32, 1222))
+            + lions_gate(322, 532) + canada_place(550) + harbour_centre(830) + shangri_la(930) + vancouver_house(1090) + ball + live(cut(ball, edge), edge, shown=False)
             + firs(NEAR, (244, 66), (260, 92), (278, 72), (1362, 84), (1376, 62))
             + land(10, 120) + water(170, 850, 4, [(322, 26), (532, 26), (645, 150)]) + water(1150, 1450, 4, [(1272, 90)]))

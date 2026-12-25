@@ -91,7 +91,10 @@ def panda(x, edge):
     arms = limb(f"M{x - 12} {edge - 12} L{x - 21} {edge + 5} M{x + 12} {edge - 12} L{x + 21} {edge + 5}")
     legs = limb(f"M{x - 11} {edge - 42} L{x - 25} {edge - 36} L{x - 27} {edge - 25} M{x + 11} {edge - 45} L{x + 19} {edge - 62}", 12)
     ears = "".join(f(circle(color, x + s * 10, edge + 23, 5.5)) for s in (-1, 1) for f, color in ((by_day, NEAR), (by_night, WATER)))
-    return legs + poly(LIGHT, *back) + arms + circle(LIGHT, x, edge + 12, 12.5) + ears
+    # Now and then it pulls itself up a little and sinks back, while its paws keep hold of the edge.
+    climb = [(0, 0, 0), (.14, 0, 0), (.3, 0, 9), (.52, 0, 9), (.74, 0, 0), (1, 0, 0)]
+    return (live(legs + circle(LIGHT, x, edge + 12, 12.5) + ears + poly(LIGHT, *back), (x - 36, edge + 30, 72, 100), climb, 9)
+            + live(arms, (x - 28, edge + 12, 56, 32)))
 
 
 def ifs(x, roof=110):

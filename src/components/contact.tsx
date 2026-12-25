@@ -47,7 +47,7 @@ export function Contact() {
     };
     const run = drive(img, { first: FIRST, next, flies, wait: Infinity });
     traffic.current = run;
-    const rest = whileSeen(img.parentElement!, run.step);
+    const rest = whileSeen(img.parentElement!, run.step, run.see);
     return () => {
       rest();
       run.stop();

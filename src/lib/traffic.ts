@@ -1,12 +1,17 @@
+import { within } from "./wait";
+
 /** Seconds a vehicle takes to come in. */
 const ARRIVAL = 2.2;
 /** A plane that leaves climbs at this slope at most, and pulls up by so much with every pixel. */
 const CLIMB = { slope: 0.24, bend: 0.0005 };
 
+/** Milliseconds the next one waits outside for its picture. */
+const PATIENCE = 2500;
+
 interface Orders {
   first: string;
   /** Which vehicle follows this one. Null leaves the place empty until `to` calls one in. */
-  next: (id: string) => string | null;
+  next: (id: string) => string | null | Promise<string | null>;
   flies: (id: string) => boolean;
   /** Seconds it waits before it leaves by itself. */
   wait: number;
@@ -14,6 +19,10 @@ interface Orders {
   slope?: number;
   /** The first one stands in its place already: the page's own styles bring it in, before any script runs. */
   there?: boolean;
+  /** One leaves. */
+  leaves?: () => void;
+  /** The next one comes in. */
+  comes?: () => void;
 }
 
 export const art = (id: string) => `/art/vehicles/${id}.svg`;
@@ -22,7 +31,7 @@ export const art = (id: string) => `/art/vehicles/${id}.svg`;
  * One place for a vehicle: it comes in from the left, waits, leaves to the right, and the next one follows.
  * It can be tugged and springs back. A click or a push to the right sends it off.
  */
-export function drive(img: HTMLImageElement, { first, next, flies, wait, slope = 0, there = false }: Orders) {
+export function drive(img: HTMLImageElement, { first, next, flies, wait, slope = 0, there = false, leaves, comes }: Orders) {
   const place = img.parentElement!;
   let id = first;
   let called: string | null | undefined;
@@ -30,6 +39,11 @@ export function drive(img: HTMLImageElement, { first, next, flies, wait, slope =
   let passing = false;
   let state: "coming" | "waiting" | "leaving" | "away" = there ? "waiting" : "coming";
   let loading = false;
+  /** The next one has to be chosen again. */
+  let again = false;
+  /** Nobody sees the place before `see` says so, and nothing comes in unseen. */
+  let seen = false;
+  let reveal = () => {};
   let hurry = false;
   let width = 0;
   let from = 0;
@@ -39,14 +53,28 @@ export function drive(img: HTMLImageElement, { first, next, flies, wait, slope =
   let clock = 0;
   let held: { id: number; x: number; start: number; moved: boolean } | null = null;
   let tug = 0;
+  let front = 0;
+  let stopped = false;
+  /** A train that comes in. The browser plays it by itself, so that a busy page doesn't hold it up. */
+  let glide: Animation | null = null;
+
+  /** Takes a train out of its glide, where it is. */
+  function catchUp() {
+    if (!glide) return;
+    x = new DOMMatrix(getComputedStyle(img).transform).e;
+    glide.cancel();
+    glide = null;
+  }
 
   function measure() {
     width = place.clientWidth;
+    front = img.offsetLeft + img.offsetWidth;
     // The front of a train is all that shows, so it needs only the width of the place.
     from = flies(id) ? -(img.offsetLeft + img.offsetWidth + 20) : -width;
   }
 
   function draw() {
+    if (glide) return;
     const up = flies(id);
     // It runs level, then pulls up, along one curve with its place on it. The nose always points along the path.
     const turned = Math.min(CLIMB.slope - slope, Math.max(-slope, x * CLIMB.bend));
@@ -59,50 +87,64 @@ export function drive(img: HTMLImageElement, { first, next, flies, wait, slope =
   }
 
   function leave(fast = false) {
+    leaves?.();
+    catchUp();
     state = "leaving";
     hurry = fast;
     held = null;
     tug = 0;
   }
 
+  /** Waits until the picture is there, but not for ever. */
+  const ready = (picture: HTMLImageElement) => within(PATIENCE, picture.decode().catch(() => {}));
+
   async function change() {
     if (loading) return;
     state = "away";
-    let coming = called === undefined ? next(id) : called;
-    called = passing ? null : undefined;
-    passing = false;
+    img.style.visibility = "hidden";
     loading = true;
-    while (coming) {
+    let coming: string | null = null;
+    // Another one can be called, or the choice change, while one is chosen, loads or waits until somebody looks.
+    do {
+      again = false;
+      if (called === undefined) coming = await next(id);
+      else {
+        coming = called;
+        called = passing ? null : undefined;
+        passing = false;
+      }
+      if (!coming || stopped || called || again) continue;
       const picture = new Image();
       picture.src = art(coming);
-      await picture.decode().catch(() => {});
-      if (!called) break;
-      // Another one was called while this one loaded.
-      coming = called;
-      called = passing ? null : undefined;
-      passing = false;
-    }
+      await ready(picture);
+      img.src = art(coming);
+      img.dataset.kind = flies(coming) ? "plane" : "train";
+      await ready(img);
+      if (!seen && !stopped) await new Promise<void>((done) => (reveal = done));
+    } while (!stopped && (called || again));
     loading = false;
-    if (!coming) return;
+    if (!coming || stopped) return;
     id = coming;
-    img.src = art(id);
-    img.dataset.kind = flies(id) ? "plane" : "train";
-    await img.decode().catch(() => {});
+    img.style.visibility = "";
     measure();
     x = from;
     time = speed = 0;
     state = "coming";
     draw();
+    if (!flies(id)) glide = img.animate({ transform: [`translateX(${from}px)`, "none"] }, { duration: ARRIVAL * 1000, easing: "cubic-bezier(.33,1,.68,1)", fill: "both" });
+    comes?.();
     if (called !== undefined) leave(called !== null);
   }
 
   function step(seconds: number) {
     clock += seconds;
     if (state === "coming") {
-      time += seconds;
+      time = glide ? Number(glide.currentTime) / 1000 : time + seconds;
       const t = Math.min(1, time / ARRIVAL);
       x = from * (1 - t) ** 3;
       if (t === 1) {
+        glide?.cancel();
+        glide = null;
         state = "waiting";
         time = speed = 0;
       }
@@ -127,6 +169,7 @@ export function drive(img: HTMLImageElement, { first, next, flies, wait, slope =
     if (event.button !== 0 || (state !== "waiting" && state !== "coming")) return;
     event.preventDefault();
     if (state === "coming") {
+      catchUp();
       state = "waiting";
       speed = 0;
     }
@@ -184,13 +227,37 @@ export function drive(img: HTMLImageElement, { first, next, flies, wait, slope =
       called = null;
       if (state !== "away") leave();
     },
+    /** The next one may be another by now. If it is still outside, it is chosen again. */
+    anew() {
+      again = true;
+    },
+    /** Milliseconds until the front of one that comes in passes x, in pixels of its place. Null if none comes. */
+    passes(x: number) {
+      if (state !== "coming") return null;
+      const t = 1 - Math.cbrt(Math.max(0, (front - x) / -from));
+      return Math.max(0, Math.min(1, t) * ARRIVAL - time) * 1000;
+    },
+    /** The place is empty, or will be. */
+    gone: () => state === "leaving" || state === "away",
+    held: () => held !== null,
+    /** Off the screen nothing moves. */
+    see(on: boolean) {
+      seen = on;
+      if (on) {
+        reveal();
+        glide?.play();
+      } else glide?.pause();
+    },
     stop() {
+      stopped = true;
+      reveal();
+      glide?.cancel();
       img.removeEventListener("pointerdown", onDown);
       removeEventListener("pointermove", onMove);
       removeEventListener("pointerup", onUp);
       removeEventListener("pointercancel", onUp);
       removeEventListener("resize", measure);
-      img.style.transform = "";
+      img.style.transform = img.style.visibility = "";
     },
   };
 }
@@ -198,8 +265,11 @@ export function drive(img: HTMLImageElement, { first, next, flies, wait, slope =
 /** The game lies over the page. A "game" event on the window tells when that changes. */
 export const playing = () => document.getElementById("game")!.hasAttribute("data-open");
 
-/** Calls `step` with the seconds since the last frame, only while the element is on the screen and the game is closed. */
-export function whileSeen(element: Element, step: (seconds: number) => void) {
+/**
+ * Calls `step` with the seconds since the last frame, only while the element is on the screen, the tab in front and the game closed.
+ * `turned` hears whenever that changes.
+ */
+export function whileSeen(element: Element, step: (seconds: number) => void, turned?: (seen: boolean) => void) {
   let frame = 0;
   let last = 0;
   const tick = (now: number) => {
@@ -212,16 +282,24 @@ export function whileSeen(element: Element, step: (seconds: number) => void) {
   const check = () => {
     cancelAnimationFrame(frame);
     last = 0;
-    if (near && !playing()) frame = requestAnimationFrame(tick);
+    const on = near && !playing() && !document.hidden;
+    if (on) frame = requestAnimationFrame(tick);
+    turned?.(on);
   };
-  const seen = new IntersectionObserver(([entry]) => {
-    near = entry.isIntersecting;
-    check();
-  });
+  // What lies under the bar, or touches the window's lower edge, is out of view.
+  const seen = new IntersectionObserver(
+    ([entry]) => {
+      near = entry.isIntersecting;
+      check();
+    },
+    { rootMargin: "-53px 0px -1px" },
+  );
   seen.observe(element);
   addEventListener("game", check);
+  document.addEventListener("visibilitychange", check);
   return () => {
     removeEventListener("game", check);
+    document.removeEventListener("visibilitychange", check);
     seen.disconnect();
     cancelAnimationFrame(frame);
   };

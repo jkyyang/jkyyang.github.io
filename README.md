@@ -32,6 +32,10 @@ The design rules are in [DESIGN.md](DESIGN.md).
 | The switch between game and résumé | `src/components/modules.tsx`, with `edge.tsx` for the way in and `leave.tsx` for the way back |
 | The résumé's order and layout | `src/components/resume.tsx` |
 | The first screen: its words and fields, its picture, and the edge between them | `src/components/resume.tsx` and `fields.tsx`, `scene.tsx`, `edge.tsx` |
+| The living skyline: the board that turns, its tiles, the evening | `src/components/skyline.ts`, `flaps.ts`, `evening.ts` |
+| The stations and the name board | `src/components/stations.tsx`, `letters.ts` |
+| Which trains and planes go to which city | `src/data/rides.ts` |
+| How trains and planes come, wait and leave | `src/lib/traffic.ts` |
 | The timeline | `src/components/timeline.tsx`, with its geometry in `timeline-plan.ts` and its movement in `timeline-motion.ts` |
 | What moves on the map | `src/lib/use-loop.ts`, `src/lib/paint.ts`, `src/lib/track.ts` |
 | How routes are found | `src/lib/rail.ts` (trains), `src/lib/flight.ts` (planes) |
@@ -41,7 +45,7 @@ The design rules are in [DESIGN.md](DESIGN.md).
 | Files | Made by |
 |---|---|
 | `public/art/vehicles/` | `python3 scripts/draw_vehicles.py` |
-| `public/art/skylines/` | `python3 scripts/draw_skylines.py` |
+| `public/art/skylines/`, `src/data/skylines.ts` | `python3 scripts/draw_skylines.py` |
 | `public/art/sprites/` | `node scripts/build_pixel_vehicles.mjs`, after the vehicles |
 | `public/art/game/` | `python3 scripts/draw_game_ui.py` |
 | `public/rail/` map and network | `python3 scripts/build_rail_network.py <VisNARN>/public/data <Natural Earth folder>` |

@@ -1,0 +1,95 @@
+/*
+ * The city behind the train, one at a time: src/components/skyline.ts. All of it is measured in --unit, one unit of a drawing, so it follows
+ * the window by itself. --centre is where the middle of a city stands half way through its stay.
+ */
+.city {
+  --unit: calc(var(--city) / 480);
+
+  position: absolute;
+  inset: auto 0 var(--land-height);
+  height: var(--city);
+  pointer-events: none;
+}
+
+/* Two of them only while the city turns over: the new one up to the tiles, the old one from there on. */
+.part {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+}
+
+.part[data-cut] {
+  overflow: hidden;
+  will-change: transform;
+}
+
+/* The city and what comes next on both sides, so that the land goes on. A hair of overlap, so no gap shows between two pictures. */
+.row {
+  position: absolute;
+  top: 0;
+  left: calc(var(--centre) - var(--unit) * (var(--middle) - 62 + 4800) + 3px);
+  display: flex;
+  height: 100%;
+  will-change: transform;
+}
+
+.row > div {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  width: calc(var(--unit) * 1600);
+  margin-right: -1px;
+}
+
+/* A background, so that only the picture in use is loaded, and the right one from the first paint. */
+.picture {
+  position: absolute;
+  inset: 0;
+  background: var(--day) 0 0 / 100% 100% no-repeat;
+}
+
+:global([data-night]) .picture,
+[data-show="night"] .picture {
+  background-image: var(--night);
+}
+
+/* The scene stays with one time of day while the pictures of the other are on their way, and while evening falls. */
+[data-show="day"] .picture {
+  background-image: var(--day);
+}
+
+/* What lives in a city: a box, and in it the thing that moves. */
+.live,
+.live > div {
+  position: absolute;
+}
+
+.live[data-cut] {
+  overflow: hidden;
+}
+
+/* The board: columns of three tiles, one after another. */
+.column,
+.tile {
+  position: absolute;
+}
+
+.column {
+  height: 100%;
+}
+
+.tile {
+  left: 0;
+  width: 100%;
+}
+
+.tile > i {
+  background-color: var(--sky);
+}
+
+/* Half a tile shows its part of a picture, as large as the row does. */
+.tile > i > .picture {
+  inset: auto;
+}

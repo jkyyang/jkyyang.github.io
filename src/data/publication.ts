@@ -39,7 +39,7 @@ export const publications: Item[] = [
     facts: [
       { label: "Keywords", text: "Hand gesture recognition, Visible light sensing, Visible light communication, Integrated sensing and communication, Human-computer interaction" },
       { label: "Method", text: "Photodiode, Domain adaptation" },
-      { label: "Result", text: "Over 90% accuracy, Real time" },
+      { label: "Result", text: "Over 90% accuracy" },
     ],
     links: [{ label: "Read the paper", url: "https://doi.org/10.1109/tmc.2025.3545340" }],
   },

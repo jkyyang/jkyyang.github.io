@@ -9,6 +9,7 @@
   height: 44px;
   place-items: center;
   color: var(--ink);
+  view-transition-name: night;
 }
 
 .night svg {
@@ -19,12 +20,6 @@
 
 .night:hover svg {
   rotate: 30deg;
-}
-
-.sun path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
 }
 
 .moon,
@@ -48,5 +43,10 @@
 
   .night svg {
     width: 52px;
+  }
+
+  /* On its way it goes behind the city: the scene has one of its own for that. */
+  :global([data-evening]) .night svg {
+    visibility: hidden;
   }
 }

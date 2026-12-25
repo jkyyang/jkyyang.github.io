@@ -94,6 +94,19 @@ def lighthouse(x):
     return station + light + lamps([(x, 122)], 9, WINDOW) + lights([[(x - 62, 24, 6), (x - 48, 24, 6), (x - 34, 24, 6), (x + 18, 18, 6)]], 6, .9, 1)
 
 
+def airliner(x, h, end):
+    """A small airliner, high and level on its way to Pearson. It waits behind a tower at x, passes behind the others and is gone at `end`."""
+    at = lambda *pairs: [(x + a, h + b) for a, b in pairs]
+    body = trace(f"M{x + 1} {h + 1.6} C{x + 8} {h - .6} {x + 12} {h - 1.5} {x + 18} {h - 1.5} L{x + 38} {h - 1.5} C{x + 42} {h - 1.4} {x + 44} {h - .2} {x + 44} {h + .6} "
+                 f"C{x + 43} {h + 2.4} {x + 40} {h + 3} {x + 37} {h + 3} L{x + 1} {h + 3}Z", 4)
+    plane = (poly(LIGHT, *body) + poly(LIGHT, *at((0, 11), (4, 11), (11, 3), (3, 2.6))) + box(MID, x + 25, 7, h - 1.4, h - 4)
+             + poly(NEAR, *at((17, -3.6), (20, -3.6), (30, .6), (24, .6))) + poly(MID, *at((0, 3.4), (3, 3.4), (8, 1.6), (5, 1.6)))
+             + by_day(strips(MID, 1.2, [(x + 13 + i * 3, h + 2.2, 1.6) for i in range(8)])) + by_night(strips(WINDOW, 1.2, [(x + 13, h + 2.2, 23)]))
+             + lamps([(x + 17, h - 3.4)], 2.6, RED) + lamps([(x + 2, h + 11)], 2, WINDOW))
+    place = (x - 1, h + 13, 46, 18)
+    return live(plane, place, [(0, 0, 0), (.6, end - x + 1, 0), (1, end - x + 1, 0)], 40, (place[0], place[1], end - place[0], 18), "linear", behind=True, shown=False)
+
+
 def mass(*steps):
     """The condo towers behind, as one outline: (left edge, height) of each roof in turn, then the right end."""
     out = [(steps[0][0], 0)]
@@ -111,7 +124,7 @@ def mississauga():
     crowns = [(1004, 220, 36)]
     m3, m1, m2 = m_three(640), zigzag(736, 288, 22, 4, 4, 6), zigzag(794, 290, 20, -2, 4, 6, -1)
     two, one = absolute(1182, 230, 35, 22, -60, 200, -3), absolute(1266, 256, 37, 21, 8, 209, 4)
-    return (poly(FAR, *behind) + by_night(strips(WINDOW, 3.5, crowns))
+    return (airliner(616, 312, WIDTH) + poly(FAR, *behind) + by_night(strips(WINDOW, 3.5, crowns))
             + lights([[(x + c * 10, h - r * 12, 5) for c in range(cols)] for x, h, cols, rows in
                       [(360, 110, 2, 3), (402, 138, 2, 4), (496, 150, 2, 4), (578, 186, 2, 5),
                        (672, 112, 2, 2), (1010, 200, 2, 3), (1040, 152, 2, 4), (1308, 114, 2, 3)]
