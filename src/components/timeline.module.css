@@ -753,3 +753,23 @@
     padding-top: 0.2em;
   }
 }
+
+/* The simple page has no trains: src/app/simple. Only the line itself stays. */
+:global([data-simple]) :is(.car, .yard > i:not(.through)) {
+  display: none;
+}
+
+:global([data-simple]) .plan h2 {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+@media (max-width: 1099.98px) {
+  :global([data-simple]) .yard {
+    height: 96px;
+  }
+
+  :global([data-simple]) .yard > .through {
+    --y: 48px !important;
+  }
+}

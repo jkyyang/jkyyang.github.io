@@ -12,6 +12,24 @@
   view-transition-name: night;
 }
 
+/* The way to the simple page. */
+.simple {
+  position: absolute;
+  z-index: 3;
+  top: 4px;
+  right: calc(clamp(20px, 4vw, 80px) + 40px);
+  display: flex;
+  height: 44px;
+  align-items: center;
+  padding-inline: 8px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.simple:hover {
+  color: var(--blue);
+}
+
 .night svg {
   width: 28px;
   transition: rotate 0.6s cubic-bezier(0.2, 0.9, 0.3, 1);
@@ -43,6 +61,14 @@
 
   .night svg {
     width: 52px;
+  }
+
+  /* At the end of the paper, so it goes with the sky's edge. */
+  .simple {
+    top: 8px;
+    right: auto;
+    left: 0;
+    translate: calc(var(--edge) - 100% - 16px) 0;
   }
 
   /* On its way it goes behind the city: the scene has one of its own for that. */

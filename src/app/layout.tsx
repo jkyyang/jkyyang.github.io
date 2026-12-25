@@ -41,7 +41,7 @@ const retry=async left=>{try{const page=await get(location.pathname);await Promi
 retry(60)},true)}`;
 
 /** A page loaded at the game, as after a refresh, shows it from the first paint, without the résumé's opening before it. */
-const FIRST = `if(location.hash==="#game")document.documentElement.setAttribute("data-first","")`;
+const FIRST = `if(location.pathname==="/"&&location.hash==="#game")document.documentElement.setAttribute("data-first","")`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

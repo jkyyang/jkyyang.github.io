@@ -12,6 +12,17 @@ The one place for this site's rules. Read it before changing how anything looks,
 - Every screen fits a window of 1280×593, which is Windows at 150%. Below 660px high the air goes first, then the pictures. Text stays at 14px or more.
 - Check at 1215×756, 1440×900, 1288×700, 1142×720, 1280×593, 1920×1000, 2560×1300, 1024×768, 820×1180, 390×844, 390×664 and 320×640.
 
+## The simple page
+
+`/simple` is the same résumé as another theme, `src/app/simple` and `src/components/simple`: no trains, no planes, no game. It has its own address, so nothing of the full page loads there. Each page links to the other at the top of its first screen. Its words come from the same files in `src/data`, and search engines are sent to the full page.
+
+- Ink on paper. Blue is only for links and for the one stroke that shows the way: under the bar's word, and beside the open project.
+- Five parts: the name, the timeline without its trains, projects, papers, writing. Headings are ink, not blue or green, and one weight lighter than on the full page.
+- The skyline stands at the foot of the first and the last screen, pale, and drifts. On the first it is drawn from left to right once.
+- Projects and papers show one item at a time. The screen stays while the page scrolls through them: the stroke beside the open name fills, then the next name opens and its picture follows from below. A press on a name goes there. The page scrolls freely, no script holds it.
+- An item says what it is, what it is built with or where it was published, and its links. Nothing else.
+- `reel` in the design check opens every item at every size and expects it to fit.
+
 ## Look
 
 | Colour | Day | Night | For |

@@ -228,6 +228,38 @@ export function notice(sent) {
   ];
 }
 
+/** The simple page: with the way through its projects and papers each opens in turn, and its words fit under or beside the picture. Leaves the page at the end. */
+export async function reel(inspect, palette) {
+  const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+  const found = new Set();
+  const look = () => inspect(palette).forEach((line) => found.add(line));
+  const reels = ["projects", "papers"].map((id) => document.getElementById(id));
+  if (!document.querySelector("[data-simple]") || reels.includes(null)) return ["reel: the simple page has no projects or papers"];
+  look();
+  for (const box of [document.getElementById("experience"), ...reels]) {
+    const screen = box.firstElementChild;
+    const names = box.matches("section") ? [...screen.querySelectorAll(":scope > ol > li")] : [null];
+    for (const [n, name] of names.entries()) {
+      const top = parseFloat(getComputedStyle(box).scrollMarginTop);
+      scrollTo({ top: box.getBoundingClientRect().top + scrollY - top + ((n + 0.5) / names.length) * (name ? box.offsetHeight - screen.offsetHeight : 0), behavior: "instant" });
+      await pause(120);
+      look();
+      if (!name) continue;
+      const open = names.filter((li) => li.hasAttribute("data-chosen"));
+      if (open.length !== 1 || open[0] !== name) found.add(`reel: ${box.id} shows ${open.map((li) => li.querySelector("button").textContent)}, not ${name.querySelector("button").textContent}`);
+      const [list, frame] = [screen.querySelector(":scope > ol"), screen.lastElementChild].map((el) => el.getBoundingClientRect());
+      if (Math.max(list.bottom, frame.bottom) > innerHeight || frame.height < innerHeight / 4) found.add(`reel: ${name.querySelector("button").textContent} does not fit, its words end at ${Math.round(list.bottom)}px`);
+      const picture = [...screen.lastElementChild.children].find((el) => Math.abs(el.getBoundingClientRect().top - frame.top) < 2);
+      if (picture !== screen.lastElementChild.children[n]) found.add(`reel: ${box.id} shows the wrong picture at ${n + 1}`);
+    }
+  }
+  scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+  await pause(120);
+  look();
+  if (document.querySelector("nav [aria-current]")?.hash !== "#contact") found.add("reel: the bar does not mark the last part");
+  return [...found];
+}
+
 /** Goes past the start and the countdown, and waits for two orders. */
 export async function play() {
   const press = (words) => [...document.querySelectorAll("button")].find((el) => el.textContent.trim() === words)?.click();
