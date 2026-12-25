@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import type { Explanation } from "@/data/item";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import type { Explanation, Item } from "@/data/item";
 import { still } from "@/lib/motion";
 import { onNight } from "@/lib/night";
 import type { Spot } from "@/lib/explain";
@@ -12,8 +12,9 @@ const LONG = 6000;
 /** How far back the drawing of a hand looks, in samples of 40 ms: the paper's gestures take up to four seconds. */
 const [SAMPLE, KEPT] = [40, 100];
 
-/** What a paper does, drawn in three steps that play one after another when it comes into view. A step can be chosen. On the lamp the pointer is the hand. */
-export function Explain({ scene, steps }: Explanation) {
+/** What a paper does: its own figure, then a drawing in three steps. They play one after another when it comes into view, and any can be chosen. On the lamp the pointer is the hand. */
+export function Explain({ scene, figure, steps, image }: Explanation & { image: Item["image"] }) {
+  const parts = [figure, ...steps];
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const go = useRef<(step: number) => void>(() => {});
@@ -54,7 +55,7 @@ export function Explain({ scene, steps }: Explanation) {
       paint();
       if (hand) wake();
       else if (p < 1) wake();
-      else if (auto && now < steps.length - 1) start(now + 1, "itself");
+      else if (auto && now < steps.length) start(now + 1, "itself");
     };
     const wake = () => {
       if (!frame && seen && !over) frame = requestAnimationFrame(tick);
@@ -98,7 +99,7 @@ export function Explain({ scene, steps }: Explanation) {
           g.setTransform(dense, 0, 0, dense, 0, 0);
           g.clearRect(0, 0, w, h);
           const css = getComputedStyle(box);
-          scenes[scene]({ g, w, h, color: (name) => css.getPropertyValue(name), font: css.fontFamily }, now, p, trail);
+          if (now) scenes[scene]({ g, w, h, color: (name) => css.getPropertyValue(name), font: css.fontFamily }, now - 1, p, trail);
         };
         paint();
         box.dataset.ready = "";
@@ -118,6 +119,7 @@ export function Explain({ scene, steps }: Explanation) {
         clean.push(() => sharp.removeEventListener("change", onSharp));
         if (scene !== "reflex" || still()) return;
         const move = (event: PointerEvent) => {
+          if (!now) return;
           const { left, top } = sheet.getBoundingClientRect();
           hand = handAt(sheet.clientWidth, sheet.clientHeight, event.clientX - left, event.clientY - top);
           if (!trail) {
@@ -156,10 +158,12 @@ export function Explain({ scene, steps }: Explanation) {
     <div ref={root} className={styles.explain}>
       <div className={styles.sheet}>
         <canvas ref={canvas} aria-hidden="true" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={image.src} alt="" loading="lazy" decoding="sync" draggable={false} data-whole={image.whole} data-off={step > 0 || undefined} />
       </div>
       <ol>
-        {steps.map(({ name, text }, i) => (
-          <li key={name}>
+        {parts.map(({ name, text }, i) => (
+          <li key={name} style={{ "--n": i } as CSSProperties}>
             <button type="button" aria-pressed={i === step} onClick={() => go.current(i)}>
               <span className={styles.name}>{name}</span>
               <span className={styles.text}>{text}</span>

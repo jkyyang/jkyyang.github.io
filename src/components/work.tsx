@@ -146,7 +146,7 @@ function Entry({ item: { when, title, short, image, explain, place, facts, links
       <div className={styles.picture} data-explained={explain ? "" : undefined}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={image.src} alt={image.alt} loading="lazy" decoding="sync" draggable={false} data-whole={image.whole} data-top={image.top} />
-        {explain && <Explain {...explain} />}
+        {explain && <Explain {...explain} image={image} />}
       </div>
       <div className={styles.about}>
         <p className={styles.year}>{when}</p>
