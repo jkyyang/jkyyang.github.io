@@ -9,6 +9,7 @@ export const publications: Item[] = [
     image: { src: "/images/papers/storyboard.webp", alt: "Part of figure 5: one frame of a storyboard our model wrote, with two faces drawn as key points", keep: "left" },
     explain: {
       scene: "video",
+      figure: { name: "Figure 5", text: "Part of one frame our model wrote, with two faces." },
       steps: [
         { name: "Film", text: "Only the places of people and things stay. The pixels go." },
         { name: "Numbers", text: "Every place becomes numbers in a text." },
@@ -29,6 +30,7 @@ export const publications: Item[] = [
     image: { src: "/images/papers/reflexgest.webp", alt: "Figure 1: a lamp shines on a moving hand, a sensor in the lamp reads the reflection, and the screen shows the gesture", whole: true },
     explain: {
       scene: "reflex",
+      figure: { name: "Figure 1", text: "A hand moves under a lamp, and the screen shows the gesture." },
       steps: [
         { name: "Lamp", text: "Four parts of one lamp flicker at four speeds." },
         { name: "Hand", text: "One sensor tells them apart, so it knows where the hand goes." },
@@ -50,6 +52,7 @@ export const publications: Item[] = [
     image: { src: "/images/papers/podcast.webp", alt: "The top of the paper's first page, with its title, authors and abstract", whole: true, keep: "left" },
     explain: {
       scene: "podcast",
+      figure: { name: "Page 1", text: "A study with 14 creators, by interviews and diaries." },
       steps: [
         { name: "Story", text: "Ideas lie in many tools. A Story Architect could join them." },
         { name: "Recording", text: "Plans wear people out. A Live Collaborator could help as they talk." },

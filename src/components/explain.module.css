@@ -26,6 +26,23 @@
   touch-action: pan-y;
 }
 
+/* The paper's own figure lies over the drawing until the first step is over. */
+.explain .sheet > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 16px 16px 8px;
+  object-fit: contain;
+  object-position: center;
+  transition: opacity 0.5s;
+}
+
+.explain .sheet > img[data-off] {
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* Where the drawn hand takes the place of the pointer. */
 .sheet canvas[data-hand] {
   cursor: none;
@@ -34,18 +51,19 @@
 .explain ol {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   padding: 0 0 8px;
 }
 
 /* A line with a station for each step. */
 .explain li button {
   position: relative;
-  display: block;
+  display: grid;
+  align-content: start;
   width: 100%;
   height: 100%;
   min-height: 44px;
-  padding: 24px 12px 0 16px;
+  padding: 24px 8px 0 16px;
   font-size: 16px;
   line-height: 1.3;
   text-align: left;
@@ -89,8 +107,8 @@
   color: var(--ink);
 }
 
-/* Too narrow for three columns of words: the chosen step says its own under the line. */
-@container (max-width: 639.98px) {
+/* Too narrow for four columns of words: the chosen step says its own under the line. */
+@container (max-width: 799.98px) {
   .explain ol {
     padding-bottom: calc(2.6em + 12px);
   }
@@ -103,18 +121,10 @@
   .text {
     position: absolute;
     top: 48px;
-    left: 0;
+    left: calc(var(--n) * -25cqw);
     width: 100cqw;
     padding-inline: 16px;
     visibility: hidden;
-  }
-
-  .explain li:nth-child(2) .text {
-    left: -33.3333cqw;
-  }
-
-  .explain li:nth-child(3) .text {
-    left: -66.6667cqw;
   }
 
   /* Not "visible": a drawing out of view hides its words too. */
@@ -131,6 +141,7 @@
 
   .explain li button {
     padding-left: 8px;
+    font-size: 14px;
   }
 
   .explain li button::after {
