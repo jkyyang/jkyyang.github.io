@@ -60,6 +60,7 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
 
     /** Lays the game over the résumé, or takes it away. */
     const play = (open: boolean) => {
+      if (!open) document.documentElement.removeAttribute("data-first");
       if (open === playing()) return;
       box.toggleAttribute("data-open", open);
       box.inert = !open;
@@ -245,9 +246,12 @@ export function Modules({ game, children }: { game: ReactNode; children: ReactNo
     window.addEventListener("popstate", onHistory);
     document.addEventListener("click", onClick);
     onHistory();
+    // The game was there from the first paint. Its edge moves again once it has settled.
+    const settled = window.setTimeout(() => document.documentElement.removeAttribute("data-first"), 700);
     onScroll();
     return () => {
       play(false);
+      clearTimeout(settled);
       window.removeEventListener("popstate", onHistory);
       cancelAnimationFrame(frame);
       for (const use of uses) window.removeEventListener(use, onUse, { capture: true });
