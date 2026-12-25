@@ -96,9 +96,11 @@ def water_wheel(x, hub, r, spokes=20):
     blades = "".join(f"M{x + (r - 3) * math.cos(t):.1f} {hub + (r - 3) * math.sin(t):.1f} L{x + (r + 7) * math.cos(t + .05):.1f} {hub + (r + 7) * math.sin(t + .05):.1f} "
                      for t in (math.tau * (i + .5) / spokes for i in range(spokes)))
     rim = [(x + (r - 1) * math.cos(t), hub + (r - 1) * math.sin(t)) for t in (math.tau * i / 10 for i in range(-1, 7))]
-    return (ring(NEAR, 3.6, x, hub, r) + ring(NEAR, 2.4, x, hub, r * .8) + stroke(NEAR, 2, rays) + stroke(NEAR, 4.4, blades)
+    # The river runs to the right, so it turns the wheel against the clock.
+    turning = ring(NEAR, 3.6, x, hub, r) + ring(NEAR, 2.4, x, hub, r * .8) + stroke(NEAR, 2, rays) + stroke(NEAR, 4.4, blades) + lamps(rim, 3.4)
+    return (live(turning, (x - r - 10, hub + r + 10, 2 * r + 20, 2 * r + 20), seconds=r + 5)
             + poly(NEAR, *mirror(x, (r * .27, 0), (r * .17, hub - 8), (9, hub - 8), (9, hub + 5), (5, hub + 9))) + by_day(circle(MID, x, hub, 4))
-            + lamps(rim, 3.4) + lamps([(x, hub)], 5))
+            + lamps([(x, hub)], 5))
 
 
 def loess(x, k=1, flip=False):

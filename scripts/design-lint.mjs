@@ -8,7 +8,7 @@ import http from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FAULTS } from "./design-lint/faults.mjs";
-import { bays, clock, dense, focus, follows, forward, frames, inspect, notice, play, returns, skylines, steady, turns, unseen, whole } from "./design-lint/page.mjs";
+import { bays, clock, dense, focus, follows, forward, frames, inspect, lives, notice, play, returns, scene, skylines, steady, tour, turns, unseen, whole } from "./design-lint/page.mjs";
 import { palette } from "./palette.mjs";
 
 const OUT = new URL("../out", import.meta.url).pathname;
@@ -28,7 +28,7 @@ function visitFields() {
   return [...sent.matchAll(/(?:^|,)\s*(\w+)\s*(?=[:,]|$)/g)].map(([, field]) => field);
 }
 
-/** What the page may cost. Sizes are in KB before compression. The skylines of the night come once the page has settled, and are left out. A slow build machine can't judge frames, so those count only elsewhere. */
+/** What the page may cost. Sizes are in KB before compression. The skylines of the night come once the page has settled, and are left out. The layers of an evening count only if one has fallen. A slow build machine can't judge frames, so those count only elsewhere. */
 const LIMITS = { busy: 0.5, frames: 50, scripts: 700, pictures: 1800, elements: 2000 };
 
 /** Holds a page at rest, so that it can be measured. */
@@ -129,6 +129,7 @@ async function main() {
     const look = async (tab) => {
       const found = [...(await screen(tab)), ...(await recorded(tab))];
       for (const rule of [skylines, steady, clock, bays, turns]) found.push(...(await tab.run(`(${rule})()`)));
+      found.push(...(await tab.run(`(${tour})(${scene})`)));
       return [...found, ...(await tab.run(`(${dense})(${inspect}, ${JSON.stringify(COLOURS)})`))];
     };
 
@@ -157,12 +158,12 @@ async function main() {
       console.log(`${unknown ? "caught" : "MISSED"}  notice, a new field`);
       await visit.close();
       for (const [rule, fault, phone] of FAULTS) {
-        const moving = { fill: follows, back: returns }[rule];
+        const moving = { fill: follows, back: returns, "scene moves": `${lives})(${scene}` }[rule];
         const tab = await open(...(phone ? [390, 844] : [1440, 900]), Boolean(moving));
         if (!moving) await tab.run(`(${play})()`);
         const before = new Set(moving ? [] : await look(tab));
         await tab.run(`{${fault}}`);
-        const caught = (moving ? await tab.run(`(${moving})()`) : await look(tab)).some((line) => line.startsWith(`${rule}:`) && !before.has(line));
+        const caught = (moving ? await tab.run(typeof moving === "string" ? `(${moving})` : `(${moving})()`) : await look(tab)).some((line) => line.startsWith(`${rule.split(" moves")[0]}:`) && !before.has(line));
         if (!caught) missed++;
         console.log(`${caught ? "caught" : "MISSED"}  ${rule}`);
         await tab.close();
@@ -176,6 +177,7 @@ async function main() {
     const vehicles = readdirSync(join(OUT, "art/vehicles")).filter((name) => name.endsWith(".svg"));
     note(await moving.run(`(${whole})(${JSON.stringify(vehicles)})`), "public/art/vehicles");
     note(await moving.run(`(${follows})()`), "1440x900, moving");
+    note(await moving.run(`(${lives})(${scene})`), "1440x900, moving");
     const { found, seen } = await speed(moving);
     note(found, "1440x900, moving");
     note(moving.errors, "1440x900, moving");
@@ -183,6 +185,7 @@ async function main() {
     for (const [width, height] of [[390, 844], [820, 1180]]) {
       const tab = await open(width, height, true);
       note(await tab.run(`(${returns})()`), `${width}x${height}, moving`);
+      note(await tab.run(`(${lives})(${scene})`), `${width}x${height}, moving`);
       note(tab.errors, `${width}x${height}, moving`);
       await tab.close();
     }

@@ -7,10 +7,12 @@ Heights keep the real proportions among the towers of one city, or those seen fr
 or the train would hide them.
 
 A colour is a name such as NEAR, which finish() turns into its day or night value. So a city is drawn once and comes out twice. What
-belongs to one time only goes through by_day() or by_night().
+belongs to one time only goes through by_day() or by_night(). For the evening, evening.py takes the lights off the night again.
+What moves by itself goes through live(), in the place where it rests, so the full picture shows it there and still() leaves it out.
 An `outline` is a list of (x, height) points. mirror(), rect() and trace() make one, and poly(), facade() and glow() use it.
 The light falls from the left. finish() joins neighbours of one colour into one path: draw the bodies of a group first, then their windows.
 """
+import json
 import math
 import re
 import zlib
@@ -30,8 +32,13 @@ def finish(svg, night):
     """Turn a drawing into its day or its night version, with neighbours of one colour in one path."""
     colours = NIGHT if night else DAY
     keep, drop = ("night", "day") if night else ("day", "night")
+    svg = LIVE.sub(lambda found: found[3] if found[1] == "live" else "", svg)
     svg = re.sub(rf"<{drop}>.*?</{drop}>|</?{keep}>", "", svg)
-    svg = re.sub(r"@\w+", lambda name: colours[name[0]], svg)
+    return join(re.sub(r"@\w+", lambda name: colours[name[0]], svg), colours)
+
+
+def join(svg, colours):
+    """Neighbours of one colour in one path."""
     lit_up = re.compile(f'stroke="({colours[WINDOW]}|{colours[WARM]})"')
     out = []
     for tag in re.findall(r"<[^>]+>", svg):
@@ -64,6 +71,62 @@ def by_night(svg):
 def chance(*seed):
     """A number from 0 to 1 that is always the same for the same seed."""
     return zlib.crc32(repr(seed).encode()) / 2 ** 32
+
+
+# ---------------------------------------------------------------- what moves by itself
+
+LIVE = re.compile(r"<(live|spare) (.*?)>(.*?)</\1>")
+
+
+def live(svg, box, path=None, seconds=0, window=None, ease="ease-in-out", behind=False, shown=True):
+    """A part of a drawing that moves by itself and gets a picture of its own. `box` is where it rests, and `window` the box outside of which
+    it is not seen: (left, top height, width, height) each. In `seconds` it goes along `path`: [(share of the time, units right, units up)],
+    from its resting place and back to it, or turns once against the clock if there is no path. Without `seconds` it stands, in front of
+    the parts before it. `behind` puts it behind the whole city. `shown` is False if it can't be seen at its resting place, or repeats
+    what is in the drawing: then it is in no other picture."""
+    place = lambda b: b and [round(v, 1) for v in (b[0], HEIGHT - b[1], b[2], b[3])]
+    facts = {"box": place(box), "window": place(window), "behind": behind, "seconds": seconds, "ease": path and ease,
+             "path": path and [[when, round(right, 1), round(-up, 1)] for when, right, up in path]}
+    tag = "live" if shown else "spare"
+    return f"<{tag} {json.dumps({key: value for key, value in facts.items() if value})}>{svg}</{tag}>"
+
+
+def passing(box, window):
+    """The path of a train that stands a while, leaves through the right side of its window and comes in again at the left. It goes on
+    a little out of sight, so that it neither starts nor stops there."""
+    out, back = window[0] + window[2] - box[0], window[0] - box[0] - box[2]
+    return [(0, 0, 0), (.12, 0, 0), (.42, out * 1.5, 0), (.42, back * 1.5, 0), (.5, back * 1.5, 0), (.8, 0, 0), (1, 0, 0)]
+
+
+def still(svg):
+    """A drawing without what moves by itself."""
+    return LIVE.sub("", svg)
+
+
+def living(svg):
+    """What moves by itself in a drawing: [(facts, drawing)], from back to front."""
+    return [(json.loads(found[2]), found[3]) for found in LIVE.finditer(svg)]
+
+
+def cut(svg, box):
+    """Only the pieces of a drawing that reach into a box, (left, top height, width, height). For lines, corners and rows of windows."""
+    left, right, top, foot = box[0], box[0] + box[2], HEIGHT - box[1], HEIGHT - box[1] + box[3]
+
+    def near(piece):
+        if "a" in piece:  # a circle, which begins at its left end
+            x, y, r = (float(n) for n in re.findall(r"-?[\d.]+", piece)[:3])
+            spots = [(x, y - r), (x + 2 * r, y + r)]
+        else:
+            n = [float(n) for n in re.findall(r"-?[\d.]+", piece.replace("h0", ""))]
+            spots = list(zip(n[::2], n[1::2]))
+        xs, ys = zip(*spots)
+        return min(xs) - 3 < right and max(xs) + 3 > left and min(ys) - 3 < foot and max(ys) + 3 > top
+
+    def path(found):
+        d = "".join(piece for piece in re.findall(r"M[^M]*", found[2]) if near(piece))
+        return f'{found[1]} d="{d}"/>' if d else ""
+
+    return re.sub(r'(<path[^>]*?) d="([^"]*)"/>', path, svg)
 
 
 # ---------------------------------------------------------------- shapes
@@ -151,13 +214,31 @@ def ring(color, width, x, h, r):
     return f'<circle fill="none" stroke="{color}" stroke-width="{num(width)}" cx="{num(x)}" cy="{num(HEIGHT - h)}" r="{num(r)}"/>'
 
 
-def strips(color, tall, rects):
-    """Many small boxes of one height, as one very short path. Each is (left, top, width)."""
+def dashed(dashes):
+    """A path of short level lines, each (left, y, width), every one told from the end of the last."""
     d, x, y = "", 0, 0
-    for left, top, w in rects:
-        a, b = round(left, 1), round(HEIGHT - top + tall / 2, 1)
+    for a, b, w in dashes:
         d += (f"m{num(a - x)} {num(b - y)}" if d else f"M{num(a)} {num(b)}") + f"h{num(w)}"
         x, y = round(a + float(num(w)), 1), b
+    return d
+
+
+def dashes(d):
+    """The lines that dashed() made into a path, also when several paths were joined."""
+    out, x, y = [], 0, 0
+    for command, rest in re.findall(r"([Mmh])([^Mmh]*)", d):
+        v = [float(n) for n in re.findall(r"-?(?:\d+\.?\d*|\.\d+)", rest)]
+        if command == "h":
+            out.append((x, y, v[0]))
+            x = round(x + v[0], 1)
+        else:
+            x, y = v if command == "M" else (round(x + v[0], 1), round(y + v[1], 1))
+    return out
+
+
+def strips(color, tall, rects):
+    """Many small boxes of one height, as one very short path. Each is (left, top, width)."""
+    d = dashed((round(left, 1), round(HEIGHT - top + tall / 2, 1), w) for left, top, w in rects)
     return f'<path fill="none" stroke="{color}" stroke-width="{num(tall)}" d="{d}"/>' if d else ""
 
 

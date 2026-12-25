@@ -30,10 +30,7 @@
   --word-2: #24694a;
   --word-3: #b3261e;
 
-  /* The landscape, behind white text. */
-  --sky: #0f5bd0;
-  --land: #2b7a52;
-  --track: url("/art/track.svg");
+  /* The ground under white text. */
   --tile: #0e1a30;
 
   /* How strongly a landscape shows through the page. */
@@ -63,6 +60,23 @@
   --sea: #0f5bd0;
 }
 
+/* The landscape. While evening falls on the first screen, a part of it can have another time of day than the page: src/components/evening.ts. */
+:root,
+[data-show="day"] {
+  --sky: #0f5bd0;
+  --land: #2b7a52;
+  --track: url("/art/track.svg");
+  --stars: none;
+}
+
+:root[data-night],
+[data-show="night"] {
+  --sky: #0b1f4b;
+  --land: #1f5f40;
+  --track: url("/art/track-night.svg");
+  --stars: url("/art/stars.svg");
+}
+
 /* Night: ink and paper change places, the sky goes dark and the windows stay lit. Set by the script in layout.tsx. */
 :root[data-night] {
   color-scheme: dark;
@@ -82,9 +96,6 @@
   --word-1: #7db0ff;
   --word-2: #5fc493;
   --word-3: #ffb3a8;
-  --sky: #0b1f4b;
-  --land: #1f5f40;
-  --track: url("/art/track-night.svg");
   --tile: #0f5bd0;
   --faint: 0.45;
   --timber: #482b22;
@@ -134,11 +145,23 @@ html {
   filter: brightness(0.86);
 }
 
-/* Night spreads from the moon: src/lib/night.ts. */
+/* Between day and night the page fades: src/lib/night.ts. What moves on the first screen is left out, as it has its own evening. */
+::view-transition-group(*),
 ::view-transition-old(root),
 ::view-transition-new(root) {
+  animation-duration: 0.3s;
+}
+
+::view-transition-old(scene),
+::view-transition-old(rail),
+::view-transition-old(stations) {
+  display: none;
+}
+
+::view-transition-new(scene),
+::view-transition-new(rail),
+::view-transition-new(stations) {
   animation: none;
-  mix-blend-mode: normal;
 }
 
 /* The game comes in from the right, the way the line on the first screen is pulled. */

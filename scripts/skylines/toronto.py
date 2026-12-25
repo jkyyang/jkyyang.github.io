@@ -19,10 +19,14 @@ def cn_tower(x):
     top = [(5.5, 438), (9, 442), (9, 451), (5.5, 455), (3.6, 460), (3.4, 498), (2.4, 501), (2, 528), (1.2, 530), (1, 553)]
     outline = mirror(x, *((w, h * k) for w, h in shaft + pod + top))
     ring = [(x - 30, 345 * k + 2.5, 60)]
+    # The lift on its glass shaft: it waits inside the pod, unseen, and goes down to the foot, behind the train.
+    under, foot = 333 * k, 36
+    lift = live(by_day(box(LIGHT, x, 5, under + 10, under + 1)) + by_night(box(WINDOW, x - 2, 7, under + 10, under + 1)), (x - 2, under + 10, 7, 9), seconds=22, shown=False,
+                window=(x - 2, under, 7, under - foot), path=[(0, 0, 0), (.04, 0, 0), (.36, 0, foot - under - 1), (.46, 0, foot - under - 1), (.78, 0, 0), (1, 0, 0)])
     return (facade(NEAR, outline, floor=0, sun=.36)
             + by_day(strips(LIGHT, 5, ring) + strips(MID, 2.4, [(x - 24, 357 * k + 1, 48)]) + stroke(MID, 2, f"M{x + 2.5} 30 L{x + 2.5} 222"))
             + by_night(strips(WINDOW, 4, ring) + strips(WARM, 2.4, [(x - 24, 357 * k + 1, 48)]))
-            + lamps(along((x, 40), (x, 220), 15) + along((x, 262), (x, 296), 17), 3, WINDOW) + lamps([(x - 7, 448 * k), (x + 7, 448 * k)], 3, RED) + beacon(x, 380))
+            + lamps(along((x, 40), (x, 220), 15) + along((x, 262), (x, 296), 17), 3, WINDOW) + lamps([(x - 7, 448 * k), (x + 7, 448 * k)], 3, RED) + beacon(x, 380) + lift)
 
 
 def rogers_centre(x, s=.8):

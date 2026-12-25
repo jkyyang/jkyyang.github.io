@@ -76,9 +76,11 @@ def liziba(x, ground, a, b):
     out = facade(NEAR, block, floor=0, sun=.24) + boxes(NEAR, (x + 84, 22, top + 9, top), (x + 14, 3, top + 16, top)) + box(FAR, x, w, rail + 22, rail - 2) + box(NEAR, a, b - a, rail + 6, rail)
     out += "".join(poly(NEAR, (c - 3.5, 0), (c - 3.5, rail - 8), (c - 9, rail), (c + 9, rail), (c + 3.5, rail - 8), (c + 3.5, 0)) for c in (x - 50, x + w + 26))
     cars = [x - 36 + i * 37 for i in range(3)]
-    out += "".join(poly(LIGHT, (c, rail + 6), (c, rail + 20), (c + (29 if i == 2 else 35), rail + 20), (c + 35, rail + 13), (c + 35, rail + 6)) for i, c in enumerate(cars))
+    train = "".join(poly(LIGHT, (c, rail + 6), (c, rail + 20), (c + (29 if i == 2 else 35), rail + 20), (c + 35, rail + 13), (c + 35, rail + 6)) for i, c in enumerate(cars))
     panes = [(c + 4 + j * 10, rail + 17, 6) for c in cars for j in range(3)]
-    out += by_day(strips(NEAR, 5, panes)) + by_night(strips(WARM, 5, panes))
+    train += by_day(strips(NEAR, 5, panes)) + by_night(strips(WARM, 5, panes))
+    stop, window = (cars[0], rail + 20, 109, 14), (a, rail + 20, b - a, 14)
+    out += live(train, stop, passing(stop, window), 24, window)
     out += glow(block, share=.45, warm=.4, gap=11, floor=12, w=5, base=rail + 28, day=MID) + glow(block, share=.3, warm=.4, gap=11, floor=12, w=5, base=ground + 6, top=rail, day=MID) + lights([[(x + 8 + i * 12, rail + 19, 8) for i in range(10) if x + 8 + i * 12 > cars[2] + 38]], 6, .97, 0)
     return out
 

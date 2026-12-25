@@ -427,7 +427,7 @@ export async function skylines() {
   const rest = [...document.styleSheets].find((sheet) => sheet.ownerNode.textContent.startsWith("*{animation:none"));
   if (rest) rest.disabled = true;
   let drifting = 0;
-  for (const row of new Set([...document.querySelectorAll('[style*="--day"]')].map((el) => el.parentElement))) {
+  for (const row of new Set([...document.querySelectorAll('[style*="--day"]')].filter((el) => !el.closest("[data-skyline]")).map((el) => el.parentElement))) {
     // What cuts the row off is not always its parent: that one may sway with it.
     let frame = row.parentElement;
     while (getComputedStyle(frame).overflowX === "visible") frame = frame.parentElement;
@@ -451,6 +451,149 @@ export async function skylines() {
   if (rest) rest.disabled = false;
   if (!drifting) found.push("skyline row: no row of cities moves");
   return found.filter(Boolean);
+}
+
+/**
+ * What the first screen shows: one city and nothing left from the one before, its name on the board and its station marked. The city fills the
+ * sky at every place of the edge, and nothing lies on a word or a control. Returns what is wrong.
+ */
+export function scene() {
+  const found = [];
+  const about = document.querySelector("#about");
+  const box = about.querySelector("[data-skyline]");
+  const rows = box.querySelectorAll("[data-row]");
+  if (rows.length !== 1 || box.childElementCount !== 1) found.push(`scene: ${rows.length} rows of cities and ${box.childElementCount - rows.length} other parts stand there, not one row alone`);
+  const [row] = rows;
+  if (!row) return found;
+  const layers = row.querySelectorAll("[data-here] > i").length - 1 + about.querySelectorAll("[data-rail] > i, [data-skyline] ~ i").length - 1;
+  if (layers || about.hasAttribute("data-evening") || about.querySelector("[data-show]")) found.push(`scene: ${layers} layers of an evening are left`);
+  if (row.childElementCount !== 6 || !row.querySelector("[data-here]")) found.push("scene: the row is not complete");
+  const marked = [...about.querySelectorAll("[data-stations] input")].filter((el) => el.checked);
+  const plain = (text) => text.toLowerCase().replace(/[^a-z]/g, "");
+  const name = plain(about.querySelector("[data-stations] p").textContent);
+  const wanted = plain(marked[0]?.getAttribute("aria-label") ?? "");
+  if (marked.length !== 1 || name !== wanted || row.dataset.row !== wanted) found.push(`scene: the city is ${row.dataset.row}, the board says ${name} and the station is ${wanted}`);
+
+  const sky = box.parentElement.parentElement.getBoundingClientRect();
+  const cells = [...row.children].map((cell) => cell.getBoundingClientRect());
+  if (cells[0]?.left > sky.left + 1 || cells.at(-1).right < sky.right - 1) found.push("scene: the city leaves a part of the sky empty");
+  cells.slice(1).forEach(({ left }, i) => left > cells[i].right && found.push("scene: a gap shows between two cities"));
+
+  const { left, right } = about.querySelector("[data-stations]").getBoundingClientRect();
+  if (left < 0 || right > innerWidth + 0.5) found.push("scene: the stations run past the window");
+  for (const el of about.querySelectorAll("[data-stations] input")) {
+    const { width, height } = el.getBoundingClientRect();
+    const need = innerWidth < 1024 ? 44 : 24;
+    if (width < 24 || height < need) found.push(`scene: a station takes a press on ${Math.round(width)}x${Math.round(height)}px, at least 24x${need}`);
+  }
+  for (const el of about.querySelectorAll("h1, p, a, button, input, [role=slider]")) {
+    if (el.closest("[aria-hidden=true]") || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    // Words are laid out for the widest paper, so it is their first line that counts, not their box.
+    const range = document.createRange();
+    const text = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode();
+    if (text) range.selectNodeContents(text);
+    const { left: x, top: y, width, height } = text ? range.getClientRects()[0] : el.getBoundingClientRect();
+    const at = [x + width / 2, y + height / 2];
+    // Under the bar or off the window.
+    if (at[1] < 60 || at[1] > innerHeight || at[0] > innerWidth) continue;
+    const top = document.elementFromPoint(...at);
+    if (top && !el.contains(top) && !top.contains(el)) found.push(`scene: <${el.tagName.toLowerCase()}> "${(el.getAttribute("aria-label") || el.textContent).trim().slice(0, 24)}" lies under something`);
+  }
+  // The board keeps clear of the words and the knob, with the longest name too.
+  const board = [...about.querySelectorAll("[data-stations] p > span")].map((el) => el.getBoundingClientRect());
+  for (const el of [about.querySelector("[role=slider] svg"), ...about.querySelectorAll("h1, a, fieldset button")]) {
+    if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    const word = el.getBoundingClientRect();
+    if (board.some((tile) => tile.right > word.left + 1 && tile.left < word.right - 1 && tile.bottom > word.top + 1 && tile.top < word.bottom - 1)) found.push(`scene: the board lies on "${(el.getAttribute("aria-label") || el.textContent).trim().slice(0, 24) || "the knob"}"`);
+  }
+  return [...new Set(found)];
+}
+
+/** Goes to every city by its station, at rest, and with the edge at both places. `scene` checks each. */
+export async function tour(scene) {
+  const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+  scrollTo({ top: 0, behavior: "instant" });
+  // The game lies over the page here, and the page under it takes no press. It keeps its size: its round goes on, and a sign that lands is measured.
+  const game = document.querySelector("#game");
+  const page = document.querySelector("[inert]");
+  game.style.visibility = "hidden";
+  page.inert = false;
+  await pause(60);
+  const edge = document.querySelector("#about [role=slider]");
+  const press = (key) => edge.dispatchEvent(new KeyboardEvent("keydown", { key }));
+  const found = scene();
+  const stations = [...document.querySelectorAll("[data-stations] input")];
+  for (const station of [...stations.slice(1), stations[0]]) {
+    station.click();
+    const file = station.getAttribute("aria-label").toLowerCase().replace(" ", "");
+    for (let i = 0; i < 60 && document.querySelector("[data-skyline] [data-row]")?.dataset.row !== file; i++) await pause(25);
+    found.push(...scene());
+    if (station === stations[4]) {
+      press("End");
+      await pause(80);
+      found.push(...scene());
+      press("ArrowLeft");
+      await pause(80);
+    }
+  }
+  game.style.visibility = "";
+  page.inert = true;
+  return [...new Set(found)];
+}
+
+/** Sends the train off, waits for the next one, and lets evening fall and morning come. Each has to be seen, and has to leave nothing behind. Needs motion. */
+export async function lives(scene) {
+  const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+  const about = document.querySelector("#about");
+  document.querySelector('nav a[href="#about"]').click();
+  await pause(1500);
+  scrollTo({ top: 0, behavior: "instant" });
+  const row = () => about.querySelector("[data-skyline] [data-row]").dataset.row;
+  /** Watches until the first screen has shown something and rests again. */
+  const watch = async (what, seen) => {
+    let was = false;
+    for (let i = 0; i < 200; i++) {
+      await pause(50);
+      const now = Boolean(seen());
+      was ||= now;
+      if (was && !now) break;
+    }
+    await pause(900);
+    return was ? scene().map((line) => `${line}, after ${what}`) : [`scene: ${what} does not show`];
+  };
+  const tiles = () => about.querySelector("[data-skyline]").childElementCount > 2;
+  const other = (what) => {
+    for (const move of document.getAnimations()) {
+      if (!move.effect.target?.closest?.("#about [aria-hidden=true]") || move instanceof CSSAnimation || move instanceof CSSTransition) continue;
+      for (const frame of move.effect.getKeyframes()) {
+        const extra = Object.keys(frame).filter((key) => !["offset", "computedOffset", "easing", "composite", "transform", "opacity"].includes(key));
+        if (extra.length) found.push(`scene: ${what} moves ${extra}, not only transform and opacity`);
+      }
+    }
+  };
+  const found = [];
+  const before = row();
+  const plane = about.querySelector("[data-skyline] ~ img");
+  const { src } = plane;
+  const train = about.querySelector("[data-rail] img");
+  const press = { bubbles: true, button: 0, pointerId: 1, clientX: 9, clientY: 9 };
+  train.dispatchEvent(new PointerEvent("pointerdown", press));
+  dispatchEvent(new PointerEvent("pointerup", press));
+  found.push(...(await watch("a train", () => (other("a train"), tiles()))));
+  if (row() === before) found.push("scene: the next train brings no city");
+  for (let i = 0; i < 60 && (plane.src === src || !plane.checkVisibility({ visibilityProperty: true })); i++) await pause(50);
+  await pause(2500);
+  const { left, right } = plane.getBoundingClientRect();
+  if (plane.src === src || !plane.checkVisibility({ visibilityProperty: true }) || right < 0 || left > innerWidth) found.push("scene: no plane follows the train");
+  about.querySelectorAll("[data-stations] input")[7].click();
+  found.push(...(await watch("a press on a station", tiles)));
+  for (const what of ["evening", "morning"]) {
+    about.querySelector('[aria-label="Night mode"]').click();
+    found.push(...(await watch(what, () => (other(what), about.hasAttribute("data-evening")))));
+  }
+  localStorage.removeItem("night");
+  if (about.querySelector("[data-skyline] [data-row]").getAnimations().length !== 1) found.push("scene: the city does not drift");
+  return [...new Set(found)];
 }
 
 /** Sends a train back along the timeline and expects the solid colour to end at its front. Needs motion. */

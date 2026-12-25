@@ -61,8 +61,10 @@ def wheel(x, h=88, r=38):
     spokes = "".join(f"M{x} {h} L{x + r * c:.1f} {h + r * s:.1f} " for c, s in turn)
     cabins = "".join(circle(NEAR, x + (r + 1) * c, h + (r + 1) * s - 2, 3.4) for c, s in turn)
     rim = [(x + r * math.cos(math.tau * i / 28), h + r * math.sin(math.tau * i / 28)) for i in range(28)]
-    return (by_day(stroke(FAR, 1.8, spokes)) + by_night(stroke(LIGHT, 1.6, spokes)) + ring(LIGHT, 2.4, x, h, r) + cabins
-            + stroke(NEAR, 4, f"M{x - 28} 18 L{x} {h} L{x + 28} 18") + circle(NEAR, x, h, 5) + lamps(rim, 3, WINDOW))
+    turning = by_day(stroke(FAR, 1.8, spokes)) + by_night(stroke(LIGHT, 1.6, spokes)) + ring(LIGHT, 2.4, x, h, r) + cabins + lamps(rim, 3, WINDOW)
+    # It turns behind its legs, which carry a lamp of their own where they cross the rim.
+    return (live(turning, (x - r - 8, h + r + 8, 2 * r + 16, 2 * r + 16), seconds=60, behind=True)
+            + stroke(NEAR, 4, f"M{x - 28} 18 L{x} {h} L{x + 28} 18") + circle(NEAR, x, h, 5) + lamps([rim[19], rim[23]], 3, WINDOW))
 
 
 def profile(*blocks):

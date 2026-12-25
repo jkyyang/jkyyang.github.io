@@ -14,28 +14,40 @@ export function onNight(change: () => void) {
   return () => window.removeEventListener("night", change);
 }
 
-/** Changes between day and night, and remembers it. The new one spreads in a circle from `from`. */
-export function turn(from: Element) {
-  const night = !isNight();
+/** Changes the page. The new one fades in over the old, and the first screen, which has its own evening, is left out: globals.css. */
+function page(night: boolean, atOnce = false) {
   const set = () => {
     document.documentElement.toggleAttribute("data-night", night);
     window.dispatchEvent(new Event("night"));
   };
+  if (atOnce || !("startViewTransition" in document) || calm() || still()) return set();
+  document.startViewTransition(set).ready.catch(() => {});
+}
+
+/** Plays the change on the first screen, and calls `page` when the rest has to follow. False if it can't now. */
+type Evening = (night: boolean, page: (night: boolean, atOnce?: boolean) => void) => boolean;
+let evening: Evening | null = null;
+/** Where the last press leads, until the page has got there. */
+let heading: boolean | null = null;
+
+/** The first screen offers its evening. */
+export function offerEvening(offer: Evening) {
+  evening = offer;
+  const there = onNight(() => (heading = null));
+  return () => {
+    there();
+    evening = null;
+  };
+}
+
+/** Changes between day and night, and remembers it. */
+export function turn() {
+  const night = !(heading ?? isNight());
+  heading = night;
   try {
     localStorage.setItem("night", night ? "on" : "off");
   } catch {
     // Private windows may keep nothing.
   }
-  if (!("startViewTransition" in document) || calm() || still()) return set();
-  const box = from.getBoundingClientRect();
-  const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
-  const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  document.startViewTransition(set).ready.then(
-    () =>
-      document.documentElement.animate(
-        { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
-        { duration: 700, easing: "cubic-bezier(0.4, 0, 0.2, 1)", pseudoElement: "::view-transition-new(root)" },
-      ),
-    () => {},
-  );
+  if (!evening?.(night, page)) page(night);
 }

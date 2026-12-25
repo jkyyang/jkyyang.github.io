@@ -1,0 +1,23 @@
+/* One half of a tile on a split-flap board: src/components/flaps.ts. */
+.flap {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  overflow: hidden;
+  font-style: normal;
+  backface-visibility: hidden;
+}
+
+/* A half that falls goes into the shadow, and one that lands comes out of the light. */
+.flap::after {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: #0e1a30;
+  content: "";
+}
+
+.low::after {
+  background: #fff;
+}

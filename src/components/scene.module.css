@@ -9,15 +9,21 @@
   /* As high as the owner likes it, and at full strength: its drawings are quieter than the train by themselves. */
   --city: clamp(240px, 48svh, 432px);
 
+  /* Where the middle of a city stands: skyline.module.css. */
+  --centre: 75cqw;
+
   position: absolute;
   inset: 0;
   z-index: 1;
   overflow: hidden;
   pointer-events: none;
+  view-transition-name: scene;
 }
 
 /* The sky moves with its edge, and what is in it moves back by as much, so it stands still and is only uncovered. */
 .sky,
+.dusk,
+.stars,
 .view {
   position: absolute;
   inset: 0;
@@ -33,24 +39,50 @@
   isolation: isolate;
 }
 
+/* A few stars at night. They stand still too. */
+.stars {
+  background: var(--stars) right top / 900px;
+}
+
+/* The other time of day comes in over the sky that shows: evening.ts. */
+.dusk {
+  background: var(--sky);
+}
+
 @media (min-width: 1024px) {
   .sky {
     translate: var(--edge) 0;
   }
 
-  .view {
+  .view,
+  .stars {
     translate: calc(var(--edge) * -1) 0;
   }
 }
 
-/* The city stands on the land, which .rail draws. */
-.view > :first-child {
-  bottom: var(--land-height);
+/* The middle of a city keeps to the middle of the sky when the edge is pulled, like the plane. */
+@media (min-width: 1024px) {
+  .view > [data-skyline] {
+    translate: calc((var(--edge) - 50cqw) / 2) 0;
+  }
 }
 
-/* A few stars, only over the city. */
-:global([data-night]) .view {
-  background: url("/art/stars.svg") right top / 900px;
+/* The sun and the moon on their way behind the city. At rest the button shows them: night.tsx. */
+.glyph {
+  position: absolute;
+  top: 30px;
+  right: 34px;
+  width: 52px;
+  height: 52px;
+  color: #fff;
+  fill: currentColor;
+  visibility: hidden;
+}
+
+@media (min-width: 1024px) {
+  [data-evening] .glyph {
+    visibility: visible;
+  }
 }
 
 .view > img,
@@ -98,22 +130,20 @@
   z-index: 2;
   height: calc(var(--land-height) + var(--train-height));
   overflow: hidden;
-  border-bottom: var(--land-height) solid var(--land);
   pointer-events: none;
+  view-transition-name: rail;
 }
 
-.rail::after {
+.land {
   position: absolute;
   inset: auto 0 0;
-  z-index: -1;
-  height: 12px;
-  background: var(--track);
-  content: "";
+  height: calc(var(--land-height) + 12px);
+  background: var(--track) repeat-x var(--land);
 }
 
 .train {
   right: clamp(20px, 4vw, 80px);
-  bottom: 0;
+  bottom: var(--land-height);
   width: auto;
   max-width: none;
   height: var(--train-height);
@@ -133,6 +163,7 @@
   cursor: ew-resize;
   outline: none;
   touch-action: none;
+  view-transition-name: knob;
   translate: var(--edge) 0;
 }
 
@@ -211,6 +242,7 @@
 
   .scene {
     --city: calc(var(--strip) * 0.78);
+    --centre: 80cqw;
 
     inset: auto 0 0;
     height: var(--strip);
@@ -226,12 +258,8 @@
     top: var(--up);
   }
 
-  :global([data-night]) .view {
-    background: none;
-  }
-
-  :global([data-night]) .sky {
-    background: var(--sky) url("/art/stars.svg") right bottom / 480px;
+  .stars {
+    background: var(--stars) right bottom / 480px;
   }
 
   /* At the golden section on the left: the CN Tower, where a visit starts, stands on the right. */
