@@ -50,6 +50,7 @@
 }
 
 .picture {
+  position: relative;
   overflow: hidden;
 }
 
@@ -195,6 +196,12 @@
   .picture {
     grid-row: 2;
     aspect-ratio: 3 / 2;
+  }
+
+  /* Room for the steps under the drawing. */
+  .picture[data-explained] {
+    aspect-ratio: auto;
+    height: clamp(420px, 112vw, 480px);
   }
 
   .about h3 {
@@ -489,9 +496,21 @@
     pointer-events: none;
   }
 
-  .picture img {
+  .picture > * {
     transform: translateX(calc((var(--n) - var(--chosen)) * (100% + 4px)));
     transition: transform 0.6s var(--ease);
+  }
+
+  /* Only the drawing in view takes the pointer and the keys. */
+  .picture[data-explained] {
+    visibility: hidden;
+    transition: visibility 0s 0.6s;
+  }
+
+  [data-chosen] .picture[data-explained] {
+    pointer-events: auto;
+    transition: none;
+    visibility: visible;
   }
 
   .work[data-away] {

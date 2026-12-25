@@ -6,6 +6,7 @@ import { projects } from "@/data/portfolio";
 import { publications } from "@/data/publication";
 import { still } from "@/lib/motion";
 import { Cities, placeOf } from "./cities";
+import { Explain } from "./explain";
 import { Names } from "./names";
 import styles from "./work.module.css";
 
@@ -28,8 +29,8 @@ export function Work() {
   // The bar's train stands at the chosen item's group.
   useEffect(() => {
     window.dispatchEvent(new Event("work"));
-    // The keys move on from the item that was clicked, so the outline goes with them.
-    if (document.activeElement?.matches("[data-work] button[aria-pressed]")) root.current!.querySelector<HTMLElement>("button[aria-pressed=true]")!.focus({ preventScroll: true });
+    // The keys move on from the item that was clicked, so the outline goes with them, also out of a drawing that leaves.
+    if (document.activeElement?.matches("[data-work] button")) root.current!.querySelector<HTMLElement>("[data-chosen] > button")!.focus({ preventScroll: true });
   }, [chosen]);
 
   useEffect(() => {
@@ -130,7 +131,7 @@ export function Work() {
   );
 }
 
-function Entry({ item: { when, title, short, image, place, facts, links }, n, chosen, choose }: { item: Item; n: number; chosen: boolean; choose: (n: number) => void }) {
+function Entry({ item: { when, title, short, image, explain, place, facts, links }, n, chosen, choose }: { item: Item; n: number; chosen: boolean; choose: (n: number) => void }) {
   // Without decoding="sync" Safari can leave the small picture empty while the large one waits outside the frame.
   return (
     <li className={styles.entry} data-chosen={chosen || undefined} style={{ "--n": n } as CSSProperties}>
@@ -142,9 +143,10 @@ function Entry({ item: { when, title, short, image, place, facts, links }, n, ch
           {short}
         </span>
       </button>
-      <div className={styles.picture}>
+      <div className={styles.picture} data-explained={explain ? "" : undefined}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={image.src} alt={image.alt} loading="lazy" decoding="sync" draggable={false} data-whole={image.whole} data-top={image.top} />
+        {explain && <Explain {...explain} />}
       </div>
       <div className={styles.about}>
         <p className={styles.year}>{when}</p>
