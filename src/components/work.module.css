@@ -281,25 +281,44 @@
   .city {
     --fade: 1;
     --city: calc(var(--low) * 1.14);
-    --car: min(160%, var(--city) * 3.3333);
+    --car: calc(var(--city) * 3.3333);
+    --sway: calc((min(160%, var(--car)) - 100%) / 2);
+    /* Where the tile begins. Closed, that is past the edge of the screen. */
+    --tile: calc(var(--edge) + var(--words) + 32px - min(0px, var(--room)));
 
     position: absolute;
     z-index: -1;
-    right: 0;
-    bottom: 0;
-    /* Closed, it lies past the edge of the screen. */
-    left: calc(var(--edge) + var(--words) + 32px - min(0px, var(--room)));
+    inset: auto 0 0;
     height: var(--low);
     overflow: hidden;
-    background: var(--sky);
   }
 
-  :global([data-night]) .city {
+  .city::before {
+    position: absolute;
+    z-index: -2;
+    inset: 0 0 0 var(--tile);
+    background: var(--sky);
+    content: "";
+  }
+
+  :global([data-night]) .city::before {
     background: var(--sky) url("/art/stars.svg");
   }
 
+  /* Left of the tile the city goes on behind the words and the index, as pale as it is on a phone. */
+  .city::after {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--tile);
+    background: var(--paper);
+    opacity: calc(1 - var(--faint));
+    content: "";
+  }
+
+  /* The tile is at least ten letters wide where there is one. */
   .city > div {
     bottom: calc(var(--low) * -0.1);
+    left: min(var(--tile), 100% - var(--text) * 10);
     overflow: visible;
     animation: sway 30s ease-in-out infinite alternate paused;
   }
@@ -312,14 +331,13 @@
     width: 100%;
     margin-left: 0;
     animation: none;
-    transform: translateX(calc((100% - var(--car)) / 2 - var(--city-at) * (var(--car) + 4px)));
+    transform: translateX(calc((100% - var(--car)) / 2 - var(--city-at) * (var(--car) - 1px)));
     transition: transform 0.6s var(--ease);
   }
 
   .city > div > div > * {
     width: var(--car);
     flex: none;
-    margin-right: 4px;
     aspect-ratio: auto;
     background-position: center;
     background-size: cover;
@@ -553,11 +571,11 @@
 
 @keyframes sway {
   from {
-    transform: translateX(calc((var(--car) - 100%) / 2));
+    transform: translateX(var(--sway));
   }
 
   to {
-    transform: translateX(calc((100% - var(--car)) / 2));
+    transform: translateX(calc(var(--sway) * -1));
   }
 }
 
