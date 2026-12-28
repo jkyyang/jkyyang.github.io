@@ -2,7 +2,7 @@
 
 # jkyyang.github.io
 
-Jack Yang's homepage has two parts: a résumé, and a small transport game that lies over it once the sky's edge on the first screen is pulled far enough over the words. A round lasts two minutes. Cargo, passengers and private-jet customers drop onto cities. Pick one, compare three vehicles, and send it by train (cheap, slow) or plane (fast, costly) to get it there in time. Trains follow the real Class I rail network. Planes fly the great circle.
+Jack Yang's homepage is a simple résumé. The [full version](https://jkyyang.github.io/full) has trains, planes and a small transport game that lies over it once the sky's edge on the first screen is pulled far enough over the words. A round lasts two minutes. Cargo, passengers and private-jet customers drop onto cities. Pick one, compare three vehicles, and send it by train (cheap, slow) or plane (fast, costly) to get it there in time. Trains follow the real Class I rail network. Planes fly the great circle.
 
 **[Open the site](https://jkyyang.github.io)**
 
@@ -30,7 +30,8 @@ The design rules are in [DESIGN.md](DESIGN.md).
 | The game's look and sizes | `src/app/game.css`, `src/lib/layout.ts` |
 | The start and the end of a round | `src/components/start.tsx`, `src/components/finish.tsx`, on the board in `place.tsx` |
 | The switch between game and résumé | `src/components/modules.tsx`, with `edge.tsx` for the way in and `leave.tsx` for the way back |
-| The résumé's order and layout | `src/components/resume.tsx` |
+| The simple page at `/` | `src/components/simple/` |
+| The full page at `/full`: its order and layout | `src/components/resume.tsx` |
 | The first screen: its words and fields, its picture, and the edge between them | `src/components/resume.tsx` and `fields.tsx`, `scene.tsx`, `edge.tsx` |
 | The living skyline: the board that turns, its tiles, the evening | `src/components/skyline.ts`, `flaps.ts`, `evening.ts` |
 | The stations and the name board | `src/components/stations.tsx`, `letters.ts` |

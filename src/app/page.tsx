@@ -1,11 +1,8 @@
-import { Game } from "@/components/game";
-import { Modules } from "@/components/modules";
-import { Resume } from "@/components/resume";
+import type { Metadata } from "next";
+import { Simple } from "@/components/simple/simple";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
-  return (
-    <Modules game={<Game />}>
-      <Resume />
-    </Modules>
-  );
+  return <Simple />;
 }

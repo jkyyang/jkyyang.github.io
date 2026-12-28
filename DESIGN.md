@@ -14,7 +14,7 @@ The one place for this site's rules. Read it before changing how anything looks,
 
 ## The simple page
 
-`/simple` is the same résumé as another theme, `src/app/simple` and `src/components/simple`: no trains, no planes, no game. It has its own address, so nothing of the full page loads there. Each page links to the other at the top of its first screen. Its words come from the same files in `src/data`, and search engines are sent to the full page.
+`/` is the simple page, `src/components/simple`: no trains, no planes, no game. The full page has its own address, `/full`, so nothing of it loads here. `/simple` was the first address of this page and still answers. Each page links to the other at the top of its first screen. Its words come from the same files in `src/data`, and search engines are sent to the simple page.
 
 - Ink on paper. Blue is only for links and for the one stroke that shows the way: under the bar's word, and beside the open project.
 - Five parts: the name, the timeline without its trains, projects, papers, writing. Headings are ink, not blue or green, and one weight lighter than on the full page.
