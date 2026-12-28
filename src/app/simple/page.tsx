@@ -1,10 +1,2 @@
-import type { Metadata } from "next";
-import { Simple } from "@/components/simple/simple";
-import { aboutMe } from "@/data/aboutme";
-
-/** The same résumé without trains, planes and the game. Search engines are sent to the full page. */
-export const metadata: Metadata = { title: aboutMe.fullName, alternates: { canonical: "/" } };
-
-export default function Page() {
-  return <Simple />;
-}
+/** The simple page's first address. Links to it are out in the world, so it still answers. */
+export { default, metadata } from "../page";

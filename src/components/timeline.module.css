@@ -754,7 +754,7 @@
   }
 }
 
-/* The simple page has no trains: src/app/simple. Only the line itself stays. */
+/* The simple page has no trains: src/components/simple. Only the line itself stays. */
 :global([data-simple]) :is(.car, .yard > i:not(.through)) {
   display: none;
 }

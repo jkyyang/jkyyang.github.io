@@ -22,7 +22,8 @@ export function Night() {
   const night = useSyncExternalStore(onNight, isNight, () => false);
   return (
     <>
-      <a href="/simple" className={styles.simple}>
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- The simple page starts fresh, without the scripts of this one. */}
+      <a href="/" className={styles.simple}>
         Simple version
       </a>
       <button type="button" className={styles.night} aria-label="Night mode" aria-pressed={night} onClick={turn}>
